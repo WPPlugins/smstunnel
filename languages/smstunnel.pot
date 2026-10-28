@@ -85,3 +85,80 @@ msgstr ""
 #: smstunnel.php
 msgid "Verification Code"
 msgstr ""
+
+#. Description of the plugin
+#: smstunnel.php
+msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins."
+msgstr ""
+
+#: smstunnel.php
+msgid "Received texts stay private"
+msgstr ""
+
+#: smstunnel.php
+msgid "For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. You can read and answer them on your computer at smstunnel.io."
+msgstr ""
+
+#: smstunnel.php
+msgid "Texts show up there once \"Sync received texts\" is turned on in the SMSTunnel app."
+msgstr ""
+
+#: smstunnel.php
+msgid "Open Messages on smstunnel.io"
+msgstr ""
+
+#. translators: 1: "API Keys" link to the smstunnel.io dashboard, 2: name of the switch on that page
+#: smstunnel.php
+#, php-format
+msgid "If this site uses a personal API key that you created on smstunnel.io, the owner of the key can allow it to read received texts: open %1$s in the smstunnel.io dashboard and turn on \"%2$s\" for that key."
+msgstr ""
+
+#: smstunnel.php
+msgid "API Keys"
+msgstr ""
+
+#: smstunnel.php
+msgid "Allow reading received messages"
+msgstr ""
+
+#: smstunnel.php
+msgid "The API key saved on this site is no longer valid"
+msgstr ""
+
+#: smstunnel.php
+msgid "smstunnel.io did not accept it: the key may have been revoked, deleted or deactivated. Link the site again with Quick Setup, or enter a new API key in Settings. Until then, this site cannot send texts either."
+msgstr ""
+
+#: smstunnel.php
+msgid "This site is not linked to SMSTunnel yet."
+msgstr ""
+
+#: smstunnel.php
+msgid "Could not reach smstunnel.io"
+msgstr ""
+
+#: smstunnel.php
+msgid "Check that this site can connect to the internet, then try again in a few minutes."
+msgstr ""
+
+#: smstunnel.php
+msgid "smstunnel.io is temporarily unavailable"
+msgstr ""
+
+#: smstunnel.php
+msgid "Please try again in a few minutes."
+msgstr ""
+
+#: smstunnel.php
+msgid "Could not load received texts"
+msgstr ""
+
+#. translators: %s: technical error details, e.g. "cURL error 28: Operation timed out"
+#: smstunnel.php
+#, php-format
+msgid "Details: %s"
+msgstr ""
+
+#: smstunnel.php
+msgid "Try again"
+msgstr ""

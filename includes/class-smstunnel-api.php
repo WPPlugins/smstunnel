@@ -551,18 +551,27 @@ class SMSTunnel_API {
     /**
      * Get received SMS messages (inbox)
      *
+     * Reading received texts needs the 'sms:inbox' permission on the API key.
+     * Keys issued when a website is linked to SMSTunnel never get it, so for
+     * those the server answers 403 with code PERMISSION_REQUIRED. A failed
+     * result carries 'error_code' (not_configured, network, unauthorized,
+     * permission_required, rate_limited, server_error or request_failed) and
+     * the HTTP 'status' (0 when no HTTP answer was received).
+     *
      * @param int $limit Number of messages to retrieve (default 50, max 100)
      * @param int $page Page number for pagination
      * @param string $since ISO date string - only return messages after this date
      * @param string $phone Filter by sender phone number
      * @param string $device_id Filter by device ID
-     * @return array Received messages
+     * @return array Received messages, or 'success' => false with 'error', 'error_code' and 'status'
      */
     public function get_received_messages($limit = 50, $page = 1, $since = null, $phone = null, $device_id = null) {
         if (empty($this->api_key)) {
             return array(
-                'success' => false,
-                'error'   => __('API key not configured.', 'smstunnel')
+                'success'    => false,
+                'error'      => __('API key not configured.', 'smstunnel'),
+                'error_code' => 'not_configured',
+                'status'     => 0,
             );
         }
 
@@ -589,31 +598,51 @@ class SMSTunnel_API {
 
         if (is_wp_error($response)) {
             return array(
-                'success' => false,
-                'error'   => $response->get_error_message()
+                'success'    => false,
+                'error'      => $response->get_error_message(),
+                'error_code' => 'network',
+                'status'     => 0,
             );
         }
 
-        $code = wp_remote_retrieve_response_code($response);
+        $code = (int) wp_remote_retrieve_response_code($response);
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
-        if ($code === 200 && isset($body['success']) && $body['success']) {
+        if ($code === 200 && is_array($body) && !empty($body['success'])) {
+            $data = (isset($body['data']) && is_array($body['data'])) ? $body['data'] : array();
             return array(
                 'success'  => true,
-                'messages' => isset($body['data']['messages']) ? $body['data']['messages'] : array(),
-                'total'    => isset($body['data']['total']) ? $body['data']['total'] : 0,
-                'page'     => isset($body['data']['page']) ? $body['data']['page'] : 1,
-                'hasMore'  => isset($body['data']['hasMore']) ? $body['data']['hasMore'] : false,
+                'messages' => (isset($data['messages']) && is_array($data['messages'])) ? $data['messages'] : array(),
+                'total'    => isset($data['total']) ? (int) $data['total'] : 0,
+                'page'     => isset($data['page']) ? (int) $data['page'] : 1,
+                'hasMore'  => !empty($data['hasMore']),
             );
         }
 
         if ($code === 429) {
-            return $this->rate_limited_response($response);
+            $result               = $this->rate_limited_response($response);
+            $result['error_code'] = 'rate_limited';
+            $result['status']     = $code;
+            return $result;
+        }
+
+        if ($code === 403 && is_array($body) && isset($body['code']) && $body['code'] === 'PERMISSION_REQUIRED') {
+            // Valid key without 'sms:inbox': always the case for keys of linked websites.
+            $error_code = 'permission_required';
+        } elseif ($code === 401) {
+            // Invalid, revoked, deleted or deactivated key.
+            $error_code = 'unauthorized';
+        } elseif ($code >= 500) {
+            $error_code = 'server_error';
+        } else {
+            $error_code = 'request_failed';
         }
 
         return array(
-            'success' => false,
-            'error'   => $this->extract_error_message($body, __('Failed to get received messages.', 'smstunnel'))
+            'success'    => false,
+            'error'      => $this->extract_error_message($body, __('Failed to get received messages.', 'smstunnel')),
+            'error_code' => $error_code,
+            'status'     => $code,
         );
     }
 
@@ -632,8 +661,8 @@ class SMSTunnel_API {
         $retry_after = is_numeric($retry_after) ? (int) $retry_after : 0;
 
         if ($retry_after > 0) {
-            /* translators: %d: number of seconds to wait before retrying */
             $message = sprintf(
+                /* translators: %d: number of seconds to wait before retrying */
                 __('Rate limit reached. Please try again in %d seconds.', 'smstunnel'),
                 $retry_after
             );
@@ -666,7 +695,8 @@ class SMSTunnel_API {
         if (is_array($body) && isset($body['message'])) {
             $message = $body['message'];
             if (is_array($message)) {
-                return implode(', ', array_map('strval', $message));
+                // Skip anything that is not a plain value (e.g. a nested array).
+                return implode(', ', array_map('strval', array_filter($message, 'is_scalar')));
             }
             if (is_string($message)) {
                 return $message;

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/plugins/smstunnel
- * Description: SMS gateway using your own phone. Provides API integration, settings, and SMS-based Two-Factor Authentication for WordPress login.
- * Version: 1.0.9
+ * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins.
+ * Version: 1.0.10
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.9');
+define('SMSTUNNEL_VERSION', '1.0.10');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -1072,6 +1072,10 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
 
     /**
      * Render Inbox page (received SMS messages)
+     *
+     * Reading received texts needs an API key with the 'sms:inbox' permission,
+     * which keys of linked websites never get: for most sites this page explains
+     * where to read the texts (smstunnel.io) instead of listing them.
      */
     public function render_inbox_page() {
         if (!current_user_can('manage_options')) {
@@ -1095,27 +1099,20 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
 
         $messages = array();
         $total_items = 0;
-        $has_more = false;
-        $error = '';
 
-        if ($result['success']) {
+        if (!empty($result['success'])) {
             $messages = $result['messages'];
-            $total_items = $result['total'];
-            $has_more = $result['hasMore'];
-        } else {
-            $error = $result['error'];
+            $total_items = (int) $result['total'];
         }
 
-        $total_pages = ceil($total_items / $per_page);
+        $total_pages = (int) ceil($total_items / $per_page);
         ?>
         <div class="wrap">
             <h1><?php esc_html_e('Inbox - Received SMS', 'smstunnel'); ?></h1>
 
-            <?php if (!empty($error)): ?>
-            <div class="notice notice-error">
-                <p><?php echo esc_html($error); ?></p>
-            </div>
-            <?php endif; ?>
+            <?php if (empty($result['success'])): ?>
+                <?php $this->render_inbox_notice($result, $phone_filter, $current_page); ?>
+            <?php else: ?>
 
             <div class="tablenav top">
                 <form method="get" style="display: inline-block;">
@@ -1155,27 +1152,39 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
                     </tr>
                     <?php else: ?>
                     <?php foreach ($messages as $msg): ?>
+                    <?php
+                    if (!is_array($msg)) {
+                        continue;
+                    }
+                    // Only scalar fields are shown: anything else (e.g. an array) is left blank.
+                    $sender       = (isset($msg['sender']) && is_scalar($msg['sender'])) ? (string) $msg['sender'] : '';
+                    $message_text = (isset($msg['message']) && is_scalar($msg['message'])) ? (string) $msg['message'] : '';
+                    $device_name  = (isset($msg['deviceName']) && is_scalar($msg['deviceName'])) ? (string) $msg['deviceName'] : '';
+                    $received_at  = (!empty($msg['receivedAt']) && is_scalar($msg['receivedAt'])) ? strtotime((string) $msg['receivedAt']) : false;
+                    ?>
                     <tr>
                         <td>
-                            <a href="<?php echo esc_url(admin_url('admin.php?page=smstunnel-inbox&phone=' . urlencode($msg['sender']))); ?>">
-                                <?php echo esc_html($msg['sender']); ?>
+                            <?php if ($sender !== ''): ?>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=smstunnel-inbox&phone=' . rawurlencode($sender))); ?>">
+                                <?php echo esc_html($sender); ?>
                             </a>
+                            <?php endif; ?>
                         </td>
                         <td>
-                            <?php if ($msg['isEncrypted']): ?>
+                            <?php if (!empty($msg['isEncrypted'])): ?>
                                 <em style="color: #999;">
                                     <span class="dashicons dashicons-lock" style="font-size: 14px; vertical-align: middle;"></span>
                                     <?php esc_html_e('[E2E Encrypted - Viewable only in mobile app]', 'smstunnel'); ?>
                                 </em>
                             <?php else: ?>
-                                <?php echo esc_html($msg['message']); ?>
+                                <?php echo esc_html($message_text); ?>
                             <?php endif; ?>
                         </td>
-                        <td><?php echo esc_html($msg['deviceName']); ?></td>
+                        <td><?php echo esc_html($device_name); ?></td>
                         <td>
                             <?php
-                            $received_at = strtotime($msg['receivedAt']);
-                            echo esc_html(date_i18n('Y-m-d H:i', $received_at));
+                            // receivedAt is UTC (ISO 8601): show it in the site's time zone.
+                            echo esc_html($received_at ? get_date_from_gmt(gmdate('Y-m-d H:i:s', $received_at), 'Y-m-d H:i') : '');
                             ?>
                         </td>
                     </tr>
@@ -1204,6 +1213,123 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
                 </div>
             </div>
             <?php endif; ?>
+
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+
+    /**
+     * Explain on the Inbox page why received texts could not be loaded.
+     *
+     * @param array  $result       Failed result of SMSTunnel_API::get_received_messages().
+     * @param string $phone_filter Current phone filter, kept on the "Try again" link.
+     * @param int    $current_page Current page, kept on the "Try again" link.
+     */
+    private function render_inbox_notice($result, $phone_filter, $current_page) {
+        $error_code = isset($result['error_code']) ? (string) $result['error_code'] : 'request_failed';
+        $details    = isset($result['error']) ? (string) $result['error'] : '';
+        $status     = isset($result['status']) ? (int) $result['status'] : 0;
+
+        $quick_setup_url = admin_url('admin.php?page=smstunnel-quick-setup');
+        $settings_url    = admin_url('admin.php?page=smstunnel');
+
+        $retry_args = array('page' => 'smstunnel-inbox');
+        if ($phone_filter !== '') {
+            $retry_args['phone'] = $phone_filter;
+        }
+        if ($current_page > 1) {
+            $retry_args['paged'] = $current_page;
+        }
+        $retry_url = add_query_arg(array_map('rawurlencode', $retry_args), admin_url('admin.php'));
+
+        if ('permission_required' === $error_code) {
+            // By design: keys of linked websites can never read received texts.
+            ?>
+            <div class="notice notice-info">
+                <p><strong><?php esc_html_e('Received texts stay private', 'smstunnel'); ?></strong></p>
+                <p><?php esc_html_e('For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. You can read and answer them on your computer at smstunnel.io.', 'smstunnel'); ?></p>
+                <p><?php esc_html_e('Texts show up there once "Sync received texts" is turned on in the SMSTunnel app.', 'smstunnel'); ?></p>
+                <p>
+                    <a href="<?php echo esc_url('https://smstunnel.io/dashboard/messages'); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open Messages on smstunnel.io', 'smstunnel'); ?></a>
+                </p>
+                <p>
+                    <?php
+                    echo wp_kses(
+                        sprintf(
+                            /* translators: 1: "API Keys" link to the smstunnel.io dashboard, 2: name of the switch on that page */
+                            __('If this site uses a personal API key that you created on smstunnel.io, the owner of the key can allow it to read received texts: open %1$s in the smstunnel.io dashboard and turn on "%2$s" for that key.', 'smstunnel'),
+                            '<a href="' . esc_url('https://smstunnel.io/dashboard/api-keys') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('API Keys', 'smstunnel') . '</a>',
+                            esc_html__('Allow reading received messages', 'smstunnel')
+                        ),
+                        array('a' => array('href' => array(), 'target' => array(), 'rel' => array()))
+                    );
+                    ?>
+                </p>
+            </div>
+            <?php
+            return;
+        }
+
+        if ('unauthorized' === $error_code) {
+            ?>
+            <div class="notice notice-error">
+                <p><strong><?php esc_html_e('The API key saved on this site is no longer valid', 'smstunnel'); ?></strong></p>
+                <p><?php esc_html_e('smstunnel.io did not accept it: the key may have been revoked, deleted or deactivated. Link the site again with Quick Setup, or enter a new API key in Settings. Until then, this site cannot send texts either.', 'smstunnel'); ?></p>
+                <p>
+                    <a href="<?php echo esc_url($quick_setup_url); ?>" class="button button-primary"><?php esc_html_e('Quick Setup', 'smstunnel'); ?></a>
+                    <a href="<?php echo esc_url($settings_url); ?>" class="button"><?php esc_html_e('Settings', 'smstunnel'); ?></a>
+                </p>
+            </div>
+            <?php
+            return;
+        }
+
+        if ('not_configured' === $error_code) {
+            ?>
+            <div class="notice notice-warning">
+                <p><?php esc_html_e('This site is not linked to SMSTunnel yet.', 'smstunnel'); ?></p>
+                <p><a href="<?php echo esc_url($quick_setup_url); ?>" class="button button-primary"><?php esc_html_e('Quick Setup', 'smstunnel'); ?></a></p>
+            </div>
+            <?php
+            return;
+        }
+
+        // Temporary problems: network, smstunnel.io unavailable, rate limit, anything else.
+        $notice_class = 'notice-error';
+        if ('network' === $error_code) {
+            $title = __('Could not reach smstunnel.io', 'smstunnel');
+            $text  = __('Check that this site can connect to the internet, then try again in a few minutes.', 'smstunnel');
+        } elseif ('server_error' === $error_code) {
+            $title = __('smstunnel.io is temporarily unavailable', 'smstunnel');
+            $text  = __('Please try again in a few minutes.', 'smstunnel');
+        } elseif ('rate_limited' === $error_code) {
+            $notice_class = 'notice-warning';
+            $title        = ($details !== '') ? $details : __('Rate limit reached. Please wait a moment and try again.', 'smstunnel');
+            $text         = '';
+            $details      = '';
+            $status       = 0;
+        } else {
+            $title = __('Could not load received texts', 'smstunnel');
+            $text  = __('Please try again in a few minutes.', 'smstunnel');
+        }
+
+        $technical = trim($details . ($status > 0 ? ' (HTTP ' . $status . ')' : ''));
+        ?>
+        <div class="notice <?php echo esc_attr($notice_class); ?>">
+            <p><strong><?php echo esc_html($title); ?></strong></p>
+            <?php if ($text !== ''): ?>
+            <p><?php echo esc_html($text); ?></p>
+            <?php endif; ?>
+            <?php if ($technical !== ''): ?>
+            <p class="description">
+                <?php
+                /* translators: %s: technical error details, e.g. "cURL error 28: Operation timed out" */
+                printf(esc_html__('Details: %s', 'smstunnel'), esc_html($technical));
+                ?>
+            </p>
+            <?php endif; ?>
+            <p><a href="<?php echo esc_url($retry_url); ?>" class="button"><?php esc_html_e('Try again', 'smstunnel'); ?></a></p>
         </div>
         <?php
     }

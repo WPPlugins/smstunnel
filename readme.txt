@@ -2,9 +2,9 @@
 Contributors: narcisbodea, nicunarcisbodea
 Tags: sms, android, notifications, two-factor authentication, 2fa
 Requires at least: 5.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,12 @@ This plugin connects to external services to provide certain functionality. Belo
 
 == Changelog ==
 
+= 1.0.10 =
+* Changed: For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. The Inbox page now explains this and links to smstunnel.io, where you can read and answer them on your computer. If the site uses a personal API key, the key's owner can allow it to read received texts in the smstunnel.io dashboard (API Keys).
+* Fix: The Inbox page now shows a clear message instead of a raw error when the site's API key is invalid or revoked, when smstunnel.io cannot be reached or is temporarily unavailable, and when the rate limit is reached.
+* Fix: Times on the Inbox page are shown in the site's time zone instead of UTC.
+* Changed: The plugin description now matches the readme.
+
 = 1.0.9 =
 * Security: Added an emergency break-glass bypass for 2FA so admins are not permanently locked out of wp-login during a total SMS outage (fail-closed fallback). Enable by adding define('SMSTUNNEL_2FA_EMERGENCY_BYPASS', true); to wp-config.php (see "Emergency 2FA recovery" in Installation), then remove it once access is restored. Every activation is written to the PHP error log.
 * Fix: API validation errors returned by the server as an array (NestJS class-validator) are now flattened to a readable string instead of storing the literal "Array" (PHP 8 "Array to string conversion").
@@ -142,6 +148,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+The Inbox page now explains that, for privacy, linked websites cannot read the texts your phone receives (read and answer them on smstunnel.io), and shows clear messages for invalid keys and connection problems.
 
 = 1.0.2 =
 Security update - removed external QR services, fixed XSS vulnerabilities, improved script enqueueing.
