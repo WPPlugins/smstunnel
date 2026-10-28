@@ -1,32 +1,45 @@
 === SMSTunnel ===
-Contributors: narboweb, narcisbodea, nicunarcisbodea
-Tags: sms, gateway, two-factor authentication, 2fa, notifications
+Contributors: narcisbodea, nicunarcisbodea
+Tags: sms, android, notifications, two-factor authentication, 2fa
 Requires at least: 5.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send SMS messages directly from WordPress using your own Android phone as the SMS gateway.
+Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime.
 
 == Description ==
 
-SMSTunnel transforms your Android phone into a powerful SMS gateway for WordPress.
+SMSTunnel links your WordPress site to your own Android phone. When your site needs to send a text - for example a form or order notification from one of the SMSTunnel add-ons, or a sign-in code - it hands the message to your phone, which sends it from your own number on your own SIM.
+
+You link the site once: open SMSTunnel > Quick Setup, scan the QR code with the SMSTunnel app and approve the connection on your phone. You can remove the connection anytime in the app (Connections); from then on the site can no longer send through your phone. If you connected by signing in or with an API key instead, delete that key anytime in your smstunnel.io dashboard (API Keys).
+
+With the same account you can also write texts on your computer at smstunnel.io and have your phone send them.
 
 = Key Features =
 
-* Use Your Own Phone - No third-party SMS gateway costs
-* Two-Factor Authentication - Secure WordPress login with SMS 2FA
-* End-to-End Encryption - Messages encrypted with RSA keys
-* Quick Setup - Scan QR code from the mobile app
+* Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
+* Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
+* Two-Factor Authentication - Optional SMS codes to secure WordPress logins
+* End-to-End Encryption - Optional; messages are encrypted for your phone (RSA keys) before they leave your site
 
 == Installation ==
 
 1. Upload the plugin to /wp-content/plugins/
 2. Activate the plugin
-3. Go to SMSTunnel > Quick Setup
-4. Download the SMSTunnel app and scan the QR code
+3. Install the SMSTunnel app on your Android phone from https://smstunnel.io/integrations/android-app
+4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
+5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
+
+== Emergency 2FA recovery ==
+
+When SMS 2FA is required and the "server fallback" option is OFF (the secure default), a total SMS outage would lock every admin out of wp-login - and the fallback option can only be changed while logged in. To recover, edit wp-config.php over FTP/SSH (or use WP-CLI) and add this line above the "That's all, stop editing" comment:
+
+    define('SMSTUNNEL_2FA_EMERGENCY_BYPASS', true);
+
+While this constant is true, admins can log in without entering a 2FA code. Every use is recorded in the PHP error log. Remove the line as soon as SMS delivery is restored. Advanced users can instead hook the 'smstunnel_2fa_emergency_bypass' filter and return true.
 
 == External Services ==
 
@@ -55,7 +68,39 @@ This plugin connects to external services to provide certain functionality. Belo
 
 **Note**: QR codes are generated locally using an embedded JavaScript library (qrcode.min.js). No external QR code generation services are used. All SMS messages are sent through your own Android phone - the SMSTunnel server only acts as a relay to connect WordPress with your phone.
 
+== Screenshots ==
+
+1. Connect SMSTunnel to your account using multiple sign-in methods - API key, Google, or Facebook - right from the plugin settings page
+2. Advanced settings panel featuring Two-Factor Authentication for WordPress login, interface language selection, end-to-end encryption toggle, and one-click connection testing
+3. Send a test SMS directly from the admin panel to verify your configuration works end-to-end
+4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
+
 == Changelog ==
+
+= 1.0.9 =
+* Security: Added an emergency break-glass bypass for 2FA so admins are not permanently locked out of wp-login during a total SMS outage (fail-closed fallback). Enable by adding define('SMSTUNNEL_2FA_EMERGENCY_BYPASS', true); to wp-config.php (see "Emergency 2FA recovery" in Installation), then remove it once access is restored. Every activation is written to the PHP error log.
+* Fix: API validation errors returned by the server as an array (NestJS class-validator) are now flattened to a readable string instead of storing the literal "Array" (PHP 8 "Array to string conversion").
+* Fix: The read endpoints (connection test, usage, message status, received messages) now handle HTTP 429 rate-limit responses consistently with the send endpoints.
+* Fix: The login 2FA code request is now idempotent - reloading the login page reuses the existing code instead of resending an SMS and burning a rate-limit slot.
+* Fix: Uninstall now also removes the locally generated RSA key pair (smstunnel_public_key, smstunnel_private_key) so no key material is left orphaned.
+
+= 1.0.8 =
+* Added: Optional hybrid end-to-end encryption (v2) using AES-256-GCM for the message payload plus RSA-OAEP for the AES key, removing the ~245 byte size limit of legacy RSA encryption for long SMS messages
+* Added: "Use hybrid encryption (v2)" toggle in End-to-End Encryption settings (default OFF; requires an up-to-date SMSTunnel app that advertises v2 support)
+* Added: Pairing now stores the device's advertised E2E version so the encryptor only uses v2 for capable devices; falls back to v1 otherwise
+* Compatibility: When the hybrid toggle is OFF (default), encryption behaviour is unchanged (RSA PKCS#1 v1.5), so existing paired devices keep working
+
+= 1.0.7 =
+* Security: Added rate limiting to public (nopriv) 2FA SMS endpoints to prevent SMS bombing (3 codes / 15 min per IP on login, 60s cooldown + 5/hour on phone-setup verification)
+* Security: Added brute-force lockout on 2FA code verification (max 5 wrong attempts, then the code is invalidated) and switched to constant-time comparison (hash_equals)
+* Security: 2FA server fallback ("login without 2FA when SMS unavailable") now defaults to OFF to avoid fail-open authentication
+* Security: Client IP detection now relies solely on REMOTE_ADDR (validated) and no longer trusts spoofable proxy headers
+* Security: REST /setup-callback site token now compared in constant time (hash_equals)
+* Security: Hardened admin-settings.js E2E pairing UI to use .text() for dynamic/i18n values (DOM XSS)
+* Security: Added rate-limit (HTTP 429) handling for the SMS API client
+* Security: Strict in_array() comparisons for role checks
+* Fix: Synchronized uninstall cleanup with the option keys actually used by the plugin
+* Added: Shared recipient validation helpers (smstunnel_validate_e164, smstunnel_is_premium_number, smstunnel_sanitize_recipient) for satellite form plugins
 
 = 1.0.6 =
 * Security: Added nonce validation (check_ajax_referer) to all nopriv AJAX endpoints including 2FA login and phone setup

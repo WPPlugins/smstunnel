@@ -187,17 +187,17 @@
                                 var fingerprint = response.data.fingerprint || '';
 
                                 var $container = $('<div style="padding: 15px; background: #e7f5e7; border: 1px solid #46b450; border-radius: 8px;"></div>');
-                                var $title = $('<strong style="color: #2e7d32;">✓ ' + (i18n.e2eComplete || 'E2E Pairing Complete!') + '</strong><br>');
-                                var $device = $('<span style="font-size: 12px;">' + (i18n.device || 'Device:') + ' </span>');
+                                var $title = $('<strong style="color: #2e7d32;"></strong>').text('✓ ' + (i18n.e2eComplete || 'E2E Pairing Complete!'));
+                                var $device = $('<span style="font-size: 12px;"></span>').text((i18n.device || 'Device:') + ' ');
                                 var $deviceName = $('<span style="font-size: 12px;"></span>').text(deviceName);
-                                var $fpLabel = $('<code style="font-size: 11px;">' + (i18n.fingerprint || 'Fingerprint:') + ' </code>');
+                                var $fpLabel = $('<code style="font-size: 11px;"></code>').text((i18n.fingerprint || 'Fingerprint:') + ' ');
                                 var $fpValue = $('<span></span>').text(fingerprint);
 
                                 $device.append($deviceName);
                                 $fpLabel.append($fpValue);
-                                $container.append($title).append($device).append('<br>').append($fpLabel);
+                                $container.append($title).append('<br>').append($device).append('<br>').append($fpLabel);
 
-                                var $refresh = $('<p style="margin-top: 10px; color: #2e7d32; font-weight: bold;">' + (i18n.refreshing || 'Refreshing page...') + '</p>');
+                                var $refresh = $('<p style="margin-top: 10px; color: #2e7d32; font-weight: bold;"></p>').text(i18n.refreshing || 'Refreshing page...');
                                 $('#smstunnel-e2e-status').empty().append($container).append($refresh);
 
                                 // Reload page to show active state

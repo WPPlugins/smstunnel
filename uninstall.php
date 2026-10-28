@@ -15,20 +15,43 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 }
 
 // Delete plugin options
+// This list is kept in sync with the option keys actually used by the plugin
+// (register_setting() calls, Quick Setup, encryption, OAuth/token storage and 2FA).
 $smstunnel_options_to_delete = array(
-    'smstunnel_api_key',
+    // API / connection
     'smstunnel_server_url',
-    'smstunnel_2fa_enabled',
-    'smstunnel_2fa_roles',
+    'smstunnel_api_key',
+    'smstunnel_device_id',
+    'smstunnel_user',
+    'smstunnel_access_token',
+    'smstunnel_refresh_token',
+    // General
     'smstunnel_language',
+    // 2FA
+    'smstunnel_wp_2fa_enabled',
+    'smstunnel_2fa_roles',
+    'smstunnel_2fa_expiry',
+    'smstunnel_2fa_length',
+    'smstunnel_2fa_message',
+    'smstunnel_2fa_server_fallback',
+    'smstunnel_2fa_remember_device',
+    'smstunnel_2fa_remember_days',
+    // Quick Setup / pairing
     'smstunnel_site_token',
     'smstunnel_setup_status',
     'smstunnel_setup_device',
     'smstunnel_setup_timestamp',
     'smstunnel_setup_error',
+    'smstunnel_pairing_token',
+    // E2E encryption
+    'smstunnel_e2e_key',
+    'smstunnel_e2e_device_id',
+    'smstunnel_e2e_hybrid',
+    'smstunnel_device_public_key',
+    'smstunnel_server_public_key',
+    // Locally generated RSA key pair (SMSTunnel_Encryption::ensure_keys_exist)
     'smstunnel_public_key',
-    'smstunnel_private_key_encrypted',
-    'smstunnel_encryption_iv',
+    'smstunnel_private_key',
 );
 
 foreach ($smstunnel_options_to_delete as $smstunnel_option) {
@@ -39,7 +62,7 @@ foreach ($smstunnel_options_to_delete as $smstunnel_option) {
 $smstunnel_users = get_users(array('fields' => 'ID'));
 foreach ($smstunnel_users as $smstunnel_user_id) {
     delete_user_meta($smstunnel_user_id, 'smstunnel_phone');
-    delete_user_meta($smstunnel_user_id, 'smstunnel_2fa_enabled');
+    delete_user_meta($smstunnel_user_id, 'smstunnel_trusted_devices');
 }
 
 // Delete transients

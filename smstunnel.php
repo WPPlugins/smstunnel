@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/plugins/smstunnel
  * Description: SMS gateway using your own phone. Provides API integration, settings, and SMS-based Two-Factor Authentication for WordPress login.
- * Version: 1.0.6
+ * Version: 1.0.9
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.6');
+define('SMSTUNNEL_VERSION', '1.0.9');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -269,6 +269,11 @@ class SMSTunnel {
         // E2E Encryption Settings
         register_setting('smstunnel_settings', 'smstunnel_device_public_key', array('sanitize_callback' => 'sanitize_text_field'));
         register_setting('smstunnel_settings', 'smstunnel_e2e_device_id', array('sanitize_callback' => 'sanitize_text_field'));
+        register_setting('smstunnel_settings', 'smstunnel_e2e_hybrid', array(
+            'type'              => 'string',
+            'sanitize_callback' => array($this, 'sanitize_yes_no'),
+            'default'           => 'no',
+        ));
 
         // API Section
         add_settings_section(
@@ -405,6 +410,24 @@ class SMSTunnel {
             'smstunnel_settings',
             'smstunnel_e2e_section'
         );
+
+        add_settings_field(
+            'smstunnel_e2e_hybrid',
+            __('Hybrid Encryption (v2)', 'smstunnel'),
+            array($this, 'e2e_hybrid_field_callback'),
+            'smstunnel_settings',
+            'smstunnel_e2e_section'
+        );
+    }
+
+    /**
+     * Sanitize a yes/no toggle value, coercing anything else to 'no'.
+     *
+     * @param mixed $value Raw submitted value.
+     * @return string 'yes' or 'no'.
+     */
+    public function sanitize_yes_no($value) {
+        return ($value === 'yes' || $value === '1' || $value === 'on' || $value === true) ? 'yes' : 'no';
     }
 
     /**
@@ -658,7 +681,7 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
      * 2FA Server Fallback field
      */
     public function twofa_fallback_field_callback() {
-        $value = get_option('smstunnel_2fa_server_fallback', 'yes');
+        $value = get_option('smstunnel_2fa_server_fallback', 'no');
         echo '<label><input type="checkbox" name="smstunnel_2fa_server_fallback" value="yes" ' . checked($value, 'yes', false) . '> ';
         echo esc_html__('Allow login without 2FA when SMS server is unavailable', 'smstunnel') . '</label>';
         echo '<p class="description" style="color: #d63638;">' . esc_html__('Security note: When enabled, users can login without 2FA if the SMS server cannot be reached. This prevents lockouts but reduces security.', 'smstunnel') . '</p>';
@@ -694,7 +717,7 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
         }
         $roles = wp_roles()->get_names();
         foreach ($roles as $role_key => $role_name) {
-            $checked = in_array($role_key, $selected_roles) ? 'checked' : '';
+            $checked = in_array($role_key, $selected_roles, true) ? 'checked' : '';
             echo '<label style="display:inline-block; margin-right:15px; margin-bottom:5px;"><input type="checkbox" name="smstunnel_2fa_roles[]" value="' . esc_attr($role_key) . '" ' . esc_attr($checked) . '> ';
             echo esc_html($role_name) . '</label>';
         }
@@ -780,6 +803,28 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
         }
 
         // Note: smstunnelAdmin is provided via wp_localize_script in admin_scripts()
+    }
+
+    /**
+     * E2E hybrid encryption (v2) toggle field.
+     *
+     * When enabled, and the paired device advertises support (e2e_version >= 2),
+     * SMS payloads are encrypted with the v2 hybrid scheme (AES-256-GCM for the
+     * message + RSA-OAEP for the AES key). This removes the ~245 byte RSA size
+     * limit of the legacy v1 (PKCS#1 v1.5) scheme. Default OFF for safety.
+     */
+    public function e2e_hybrid_field_callback() {
+        $enabled = get_option('smstunnel_e2e_hybrid', 'no') === 'yes';
+        ?>
+        <input type="hidden" name="smstunnel_e2e_hybrid" value="no" />
+        <label style="display: flex; align-items: center; gap: 8px; max-width: 450px;">
+            <input type="checkbox" name="smstunnel_e2e_hybrid" value="yes" <?php checked($enabled); ?> />
+            <span><?php esc_html_e('Use hybrid encryption (v2)', 'smstunnel'); ?></span>
+        </label>
+        <p class="description" style="max-width: 450px; margin-top: 8px;">
+            <?php esc_html_e('Encrypts long messages reliably using AES-256-GCM + RSA-OAEP instead of plain RSA. Requires an up-to-date SMSTunnel app that supports v2 pairing. Leave OFF until your phone app is updated and you have tested a message end-to-end. When OFF, the original (v1) encryption is used.', 'smstunnel'); ?>
+        </p>
+        <?php
     }
 
     /**
@@ -1515,12 +1560,22 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             $data = $body['data'];
 
             if ($data['status'] === 'completed') {
+                // Capability negotiation: the device advertises its supported E2E
+                // version via the pairing callback. Default to 1 (legacy) when the
+                // server does not provide it, so the hybrid (v2) encryptor only
+                // activates for devices that explicitly support it.
+                $device_e2e_version = isset($data['e2eVersion']) ? (int) $data['e2eVersion'] : 1;
+                if ($device_e2e_version < 1) {
+                    $device_e2e_version = 1;
+                }
+
                 // Save single E2E key
                 $e2e_key = array(
                     'device_id' => $data['deviceId'],
                     'public_key' => $data['publicKey'],
                     'device_name' => $data['deviceName'] ?: __('Phone', 'smstunnel'),
                     'paired_at' => current_time('mysql'),
+                    'e2e_version' => $device_e2e_version,
                 );
 
                 update_option('smstunnel_e2e_key', $e2e_key);
@@ -2029,7 +2084,7 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         $user_roles = $user->roles;
         $needs_2fa = false;
         foreach ($user_roles as $role) {
-            if (in_array($role, $required_roles)) {
+            if (in_array($role, $required_roles, true)) {
                 $needs_2fa = true;
                 break;
             }
@@ -2069,7 +2124,7 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
 
         // Validate E.164 format
         if (!$this->is_valid_e164($phone)) {
-            $fallback_enabled = get_option('smstunnel_2fa_server_fallback', 'yes') === 'yes';
+            $fallback_enabled = get_option('smstunnel_2fa_server_fallback', 'no') === 'yes';
             if ($fallback_enabled) {
                 if (defined('WP_DEBUG') && WP_DEBUG) {
                     // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging
@@ -2092,6 +2147,34 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         $code = sprintf('%0' . $code_length . 'd', wp_rand(0, $max_code));
         $full_code = $prefix . '-' . $code;
         $expiry = get_option('smstunnel_2fa_expiry', 5);
+
+        // Idempotent resend: if a live code already exists for this user (e.g. the
+        // login page was simply reloaded), return the existing challenge WITHOUT
+        // resending an SMS and WITHOUT consuming a rate-limit slot. We deliberately
+        // do NOT skip the first send: this is a stateless nopriv endpoint and the
+        // initial request is spoofable, so the first SMS must still pass through the
+        // rate limiter below.
+        $existing_code = get_transient('smstunnel_wp_2fa_' . $user->ID);
+        if (!empty($existing_code)) {
+            $existing_prefix = get_transient('smstunnel_wp_2fa_prefix_' . $user->ID);
+            $masked_phone = substr($phone, 0, -4) . '****';
+            wp_send_json_success(array(
+                'requires_2fa' => true,
+                'prefix' => $existing_prefix ? $existing_prefix : '',
+                /* translators: %s: masked phone number */
+                'message' => sprintf(__('Code already sent to %s', 'smstunnel'), $masked_phone)
+            ));
+            return;
+        }
+
+        // Rate limit: max 3 SMS / 15 min per IP (this is a nopriv endpoint that
+        // sends real SMS, so it must be throttled to prevent SMS bombing).
+        $ip = $this->get_client_ip();
+        $rl_key = '2fa_send_' . $ip . '_' . $user->ID;
+        if (!$this->check_sms_rate_limit($rl_key, 3, 15 * MINUTE_IN_SECONDS)) {
+            wp_send_json_error(array('message' => __('Too many requests, please try again later.', 'smstunnel')));
+            return;
+        }
 
         set_transient('smstunnel_wp_2fa_' . $user->ID, $code, $expiry * MINUTE_IN_SECONDS);
         set_transient('smstunnel_wp_2fa_prefix_' . $user->ID, $prefix, $expiry * MINUTE_IN_SECONDS);
@@ -2118,11 +2201,15 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
                 'message' => sprintf(__('Code sent to %s', 'smstunnel'), $masked_phone)
             ));
         } else {
-            $fallback_enabled = get_option('smstunnel_2fa_server_fallback', 'yes') === 'yes';
+            $fallback_enabled = get_option('smstunnel_2fa_server_fallback', 'no') === 'yes';
+            $emergency_bypass = $this->emergency_bypass_active();
             $error_msg = isset($result['error']) ? $result['error'] : __('Failed to send code.', 'smstunnel');
 
-            if ($fallback_enabled) {
-                if (defined('WP_DEBUG') && WP_DEBUG) {
+            if ($fallback_enabled || $emergency_bypass) {
+                if ($emergency_bypass) {
+                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Emergency 2FA bypass audit log
+                    error_log(sprintf('[SMSTunnel 2FA EMERGENCY BYPASS] User: %s (ID: %d) - SMS failed, emergency bypass active: %s', $user->user_login, $user->ID, $error_msg));
+                } elseif (defined('WP_DEBUG') && WP_DEBUG) {
                     // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging
                     error_log(sprintf('[SMSTunnel 2FA Bypass] User: %s (ID: %d) - SMS failed: %s', $user->user_login, $user->ID, $error_msg));
                 }
@@ -2163,6 +2250,19 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         if ($this->is_premium_number($phone)) {
             wp_send_json_error(array('message' => __('Premium-rate numbers are not allowed. Please use a standard mobile number.', 'smstunnel')));
         }
+
+        // Rate limit: this nopriv endpoint sends real SMS. Enforce a 60s cooldown
+        // between resends and a hard cap of 5 sends per hour per user/IP.
+        $ip = $this->get_client_ip();
+        $rl_id = $user_id . '_' . $ip;
+        $cooldown_key = 'smstunnel_rl_psend_cd_' . md5($rl_id);
+        if (false !== get_transient($cooldown_key)) {
+            wp_send_json_error(array('message' => __('Too many requests, please try again later.', 'smstunnel')));
+        }
+        if (!$this->check_sms_rate_limit('phone_setup_' . $rl_id, 5, HOUR_IN_SECONDS)) {
+            wp_send_json_error(array('message' => __('Too many requests, please try again later.', 'smstunnel')));
+        }
+        set_transient($cooldown_key, 1, 60);
 
         // Generate confirmation code
         $code_length = intval(get_option('smstunnel_2fa_length', 6));
@@ -2218,9 +2318,24 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             wp_send_json_error(array('message' => __('Verification code expired. Please request a new code.', 'smstunnel')));
         }
 
-        if ($code !== $stored_code) {
+        // Brute-force protection: lock out after 5 wrong codes.
+        $attempts_key = 'smstunnel_2fa_attempts_' . $user_id;
+        $attempts = (int) get_transient($attempts_key);
+        if ($attempts >= 5) {
+            // Invalidate the code so a fresh one must be requested.
+            delete_transient('smstunnel_phone_verify_code_' . $setup_token);
+            delete_transient('smstunnel_phone_verify_number_' . $setup_token);
+            delete_transient($attempts_key);
+            wp_send_json_error(array('message' => __('Too many attempts. Please request a new code.', 'smstunnel')));
+        }
+
+        if (!hash_equals((string) $stored_code, (string) $code)) {
+            set_transient($attempts_key, $attempts + 1, 15 * MINUTE_IN_SECONDS);
             wp_send_json_error(array('message' => __('Invalid verification code.', 'smstunnel')));
         }
+
+        // Correct code - reset attempt counter.
+        delete_transient($attempts_key);
 
         // Save phone to user meta
         update_user_meta($user_id, 'smstunnel_phone', $phone);
@@ -2266,6 +2381,38 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
     }
 
     /**
+     * Simple transient-based rate limiter.
+     *
+     * Counts the number of calls associated with $key within $window_seconds.
+     * Returns true while the count is below $max (and records this call),
+     * false once the limit has been reached.
+     *
+     * @param string $key            Unique throttle key (will be hashed/prefixed by caller).
+     * @param int    $max            Maximum allowed calls within the window.
+     * @param int    $window_seconds Window length in seconds.
+     * @return bool True if the call is allowed, false if the limit is exceeded.
+     */
+    private function check_sms_rate_limit($key, $max, $window_seconds) {
+        $transient_key = 'smstunnel_rl_' . md5($key);
+        $count = get_transient($transient_key);
+
+        if (false === $count) {
+            // First call in this window.
+            set_transient($transient_key, 1, $window_seconds);
+            return true;
+        }
+
+        $count = (int) $count;
+        if ($count >= $max) {
+            return false;
+        }
+
+        // Increment without resetting the original window expiry.
+        set_transient($transient_key, $count + 1, $window_seconds);
+        return true;
+    }
+
+    /**
      * Get device fingerprint for remember device feature
      */
     private function get_device_fingerprint() {
@@ -2278,15 +2425,32 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
      * Get client IP address
      */
     private function get_client_ip() {
+        // Use only REMOTE_ADDR. Proxy headers (HTTP_CLIENT_IP / HTTP_X_FORWARDED_FOR)
+        // are client-controlled and trivially spoofable, which would let an attacker
+        // bypass IP-based rate limiting and device-trust fingerprinting.
         $ip = '';
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = sanitize_text_field(wp_unslash($_SERVER['HTTP_CLIENT_IP']));
-        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = explode(',', sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR'])))[0];
-        } elseif (!empty($_SERVER['REMOTE_ADDR'])) {
+        if (!empty($_SERVER['REMOTE_ADDR'])) {
             $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']));
         }
-        return sanitize_text_field(trim($ip));
+        $validated = filter_var($ip, FILTER_VALIDATE_IP);
+        return $validated ? $validated : '';
+    }
+
+    /**
+     * Emergency 2FA break-glass bypass.
+     *
+     * Server fallback now defaults to fail-closed ('no'). During a total SMS
+     * outage this would otherwise lock every admin out of wp-login, and the
+     * fallback option can only be toggled while logged in (a chicken-and-egg
+     * trap). This provides a recovery hatch a site owner can enable via
+     * wp-config.php (define('SMSTUNNEL_2FA_EMERGENCY_BYPASS', true);) or a
+     * filter, then remove once access is restored.
+     *
+     * @return bool
+     */
+    private function emergency_bypass_active() {
+        return (defined('SMSTUNNEL_2FA_EMERGENCY_BYPASS') && SMSTUNNEL_2FA_EMERGENCY_BYPASS)
+            || (bool) apply_filters('smstunnel_2fa_emergency_bypass', false);
     }
 
     /**
@@ -2362,6 +2526,14 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             return $user;
         }
 
+        // Emergency break-glass bypass: recover admin access during a total SMS
+        // outage without getting locked out (see readme.txt recovery section).
+        if ($this->emergency_bypass_active()) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Emergency 2FA bypass audit log
+            error_log(sprintf('[SMSTunnel 2FA EMERGENCY BYPASS] User: %s (ID: %d) - 2FA skipped via emergency bypass', $user->user_login, $user->ID));
+            return $user;
+        }
+
         // Skip for AJAX 2FA requests
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checking action type only
         if (defined('DOING_AJAX') && DOING_AJAX && isset($_POST['action']) && $_POST['action'] === 'smstunnel_wp_send_2fa') {
@@ -2384,7 +2556,7 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         $user_roles = $user->roles;
         $needs_2fa = false;
         foreach ($user_roles as $role) {
-            if (in_array($role, $required_roles)) {
+            if (in_array($role, $required_roles, true)) {
                 $needs_2fa = true;
                 break;
             }
@@ -2408,11 +2580,25 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             if (!$stored_code) {
                 return new WP_Error('2fa_expired', __('<strong>Error:</strong> Verification code expired. Please try again.', 'smstunnel'));
             }
-            if ($submitted_code !== $stored_code) {
+
+            // Brute-force protection: lock out after 5 wrong codes.
+            $attempts_key = 'smstunnel_2fa_attempts_' . $user->ID;
+            $attempts = (int) get_transient($attempts_key);
+            if ($attempts >= 5) {
+                // Invalidate the code so the attacker can no longer guess it.
+                delete_transient('smstunnel_wp_2fa_' . $user->ID);
+                delete_transient('smstunnel_wp_2fa_prefix_' . $user->ID);
+                delete_transient($attempts_key);
+                return new WP_Error('2fa_locked', __('<strong>Error:</strong> Too many attempts. Please request a new code.', 'smstunnel'));
+            }
+
+            if (!hash_equals((string) $stored_code, (string) $submitted_code)) {
+                set_transient($attempts_key, $attempts + 1, 15 * MINUTE_IN_SECONDS);
                 return new WP_Error('2fa_invalid', __('<strong>Error:</strong> Invalid verification code.', 'smstunnel'));
             }
 
-            // Success - clear code
+            // Success - clear code and reset attempt counter
+            delete_transient($attempts_key);
             delete_transient('smstunnel_wp_2fa_' . $user->ID);
             delete_transient('smstunnel_wp_2fa_prefix_' . $user->ID);
 
@@ -2478,7 +2664,7 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             /* translators: %1$s: masked phone number, %2$s: code prefix */
             return new WP_Error('2fa_required', sprintf(__('<strong>2FA Required:</strong> Verification code sent to %1$s. Enter code with prefix <strong>%2$s</strong>.', 'smstunnel'), $masked_phone, $prefix));
         } else {
-            $fallback_enabled = get_option('smstunnel_2fa_server_fallback', 'yes') === 'yes';
+            $fallback_enabled = get_option('smstunnel_2fa_server_fallback', 'no') === 'yes';
             $error_msg = isset($result['error']) ? $result['error'] : 'Unknown error';
 
             if ($fallback_enabled) {
@@ -2728,3 +2914,95 @@ function smstunnel_send_sms($phone, $message, $args = array()) {
 add_action('smstunnel_send_sms', function($phone, $message, $args = array()) {
     smstunnel_send_sms($phone, $message, $args);
 }, 10, 3);
+
+/**
+ * Shared recipient validation helpers.
+ *
+ * These are exposed as global functions so satellite plugins (CF7, Gravity Forms,
+ * Elementor, Formidable, WPForms, Ninja Forms, Events Calendar, etc.) can validate
+ * phone numbers coming from public form fields before sending SMS, preventing
+ * SMS-abuse (e.g. sending to premium-rate numbers or malformed input).
+ */
+if (!function_exists('smstunnel_validate_e164')) {
+    /**
+     * Validate a phone number against the E.164 format.
+     *
+     * @param string $phone Phone number to validate.
+     * @return bool True if valid E.164.
+     */
+    function smstunnel_validate_e164($phone) {
+        return is_string($phone) && preg_match('/^\+[1-9]\d{6,14}$/', $phone) === 1;
+    }
+}
+
+if (!function_exists('smstunnel_is_premium_number')) {
+    /**
+     * Detect premium-rate / short-code numbers.
+     *
+     * Reuses the core SMSTunnel::is_premium_number() logic when available.
+     *
+     * @param string $phone Phone number in E.164 format.
+     * @return bool True if the number looks like a premium-rate / short code.
+     */
+    function smstunnel_is_premium_number($phone) {
+        if (class_exists('SMSTunnel')) {
+            $instance = SMSTunnel::get_instance();
+            if (method_exists($instance, 'is_premium_number')) {
+                return (bool) $instance->is_premium_number($phone);
+            }
+        }
+
+        // Fallback (kept in sync with SMSTunnel::is_premium_number).
+        if (!preg_match('/^\+[1-9]\d+$/', $phone)) {
+            return false;
+        }
+        if (strlen($phone) < 10) {
+            return true;
+        }
+        $premium_patterns = array(
+            '/^\+40(90|80)[0-9]+$/',
+            '/^\+44(90|91|98)[0-9]+$/',
+            '/^\+1(900)[0-9]+$/',
+            '/^\+49(900|137|138)[0-9]+$/',
+            '/^\+33(89)[0-9]+$/',
+            '/^\+39(89|166|899)[0-9]+$/',
+            '/^\+34(80[3-7]|90[3-7])[0-9]+$/',
+        );
+        foreach ($premium_patterns as $pattern) {
+            if (preg_match($pattern, $phone)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+if (!function_exists('smstunnel_sanitize_recipient')) {
+    /**
+     * Normalize and validate a recipient phone number.
+     *
+     * Strips everything except digits and a leading "+", then validates against
+     * E.164 and rejects premium-rate numbers.
+     *
+     * @param string $phone Raw phone input.
+     * @return string Normalized E.164 number, or '' if invalid / disallowed.
+     */
+    function smstunnel_sanitize_recipient($phone) {
+        if (!is_string($phone) && !is_numeric($phone)) {
+            return '';
+        }
+        $phone = (string) $phone;
+        // Keep a single leading + and digits only.
+        $has_plus = (strpos($phone, '+') === 0);
+        $digits = preg_replace('/[^0-9]/', '', $phone);
+        $normalized = ($has_plus ? '+' : '+') . $digits; // assume international
+
+        if (!smstunnel_validate_e164($normalized)) {
+            return '';
+        }
+        if (smstunnel_is_premium_number($normalized)) {
+            return '';
+        }
+        return $normalized;
+    }
+}

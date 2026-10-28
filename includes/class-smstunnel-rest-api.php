@@ -117,7 +117,7 @@ class SMSTunnel_REST_API {
         $site_token = isset($params['site_token']) ? sanitize_text_field($params['site_token']) : '';
         $stored_token = SMSTunnel_Quick_Setup::get_site_token();
 
-        if (empty($site_token) || $site_token !== $stored_token) {
+        if (empty($site_token) || empty($stored_token) || !hash_equals((string) $stored_token, (string) $site_token)) {
             return new WP_Error(
                 'rest_forbidden',
                 __('Invalid setup token.', 'smstunnel'),

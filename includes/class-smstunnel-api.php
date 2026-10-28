@@ -59,7 +59,7 @@ class SMSTunnel_API {
 
         if (!empty($e2e_key) && !empty($e2e_key['public_key']) && !empty($e2e_key['device_id'])) {
             // E2E Encryption enabled - encrypt the payload
-            return $this->send_sms_encrypted($to, $message, $e2e_key['public_key'], $e2e_key['device_id'], $is2FA);
+            return $this->send_sms_encrypted($to, $message, $e2e_key['public_key'], $e2e_key['device_id'], $is2FA, $e2e_key);
         }
 
         // Normal unencrypted send
@@ -96,9 +96,13 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Unknown error', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Unknown error', 'smstunnel'))
         );
     }
 
@@ -110,17 +114,17 @@ class SMSTunnel_API {
      * @param string $public_key Device's RSA public key (base64)
      * @param string $device_id Device ID for encrypted messages
      * @param bool $is2FA Whether this is a 2FA message
+     * @param array $e2e_key Full stored E2E key record (used for capability gating)
      * @return array Result with success/error
      */
-    private function send_sms_encrypted($to, $message, $public_key, $device_id, $is2FA = false) {
+    private function send_sms_encrypted($to, $message, $public_key, $device_id, $is2FA = false, $e2e_key = array()) {
         // Create payload to encrypt
         $payload = wp_json_encode(array(
             'to' => $to,
             'message' => $message
         ));
 
-        // Encrypt with device's RSA public key
-        $encrypted = '';
+        // Build PEM from the stored base64 SPKI public key.
         $public_key_pem = "-----BEGIN PUBLIC KEY-----\n" .
                           chunk_split($public_key, 64, "\n") .
                           "-----END PUBLIC KEY-----";
@@ -133,18 +137,44 @@ class SMSTunnel_API {
             );
         }
 
-        // RSA encrypt with PKCS1 v1.5 padding (compatible with Flutter encrypt package)
-        if (!openssl_public_encrypt($payload, $encrypted, $key_resource, OPENSSL_PKCS1_PADDING)) {
-            return array(
-                'success' => false,
-                'error'   => __('Encryption failed. The message may be too long for RSA encryption.', 'smstunnel')
-            );
+        // ---- Capability negotiation / gating (v1 vs v2 hybrid) -------------
+        // v2 hybrid is used ONLY when BOTH are true:
+        //   1. The site operator has explicitly enabled it (smstunnel_e2e_hybrid == 'yes').
+        //   2. The paired device advertises support for v2 (e2e_version >= 2).
+        // Otherwise we fall through to the unchanged v1 (PKCS#1 v1.5) path so
+        // existing devices keep working exactly as before.
+        $device_e2e_version = isset($e2e_key['e2e_version']) ? (int) $e2e_key['e2e_version'] : 1;
+        $hybrid_enabled     = get_option('smstunnel_e2e_hybrid', 'no') === 'yes';
+        $use_v2             = $hybrid_enabled && $device_e2e_version >= 2;
+
+        $encrypted_payload = '';
+
+        if ($use_v2) {
+            $v2 = $this->encrypt_payload_v2($payload, $key_resource);
+            if ($v2 !== false) {
+                $encrypted_payload = $v2;
+            }
+            // If v2 fails for any reason (cipher unavailable, OAEP error), fall
+            // back to v1 below so the message still goes out.
+        }
+
+        if ($encrypted_payload === '') {
+            // ---- v1 (legacy) path -- UNCHANGED behaviour ------------------
+            $encrypted = '';
+            // RSA encrypt with PKCS1 v1.5 padding (compatible with Flutter encrypt package)
+            if (!openssl_public_encrypt($payload, $encrypted, $key_resource, OPENSSL_PKCS1_PADDING)) {
+                return array(
+                    'success' => false,
+                    'error'   => __('Encryption failed. The message may be too long for RSA encryption.', 'smstunnel')
+                );
+            }
+            $encrypted_payload = base64_encode($encrypted);
         }
 
         // Send encrypted payload
         $body = array(
             'encrypted'        => true,
-            'encryptedPayload' => base64_encode($encrypted),
+            'encryptedPayload' => $encrypted_payload,
             'deviceId'         => $device_id,
             'is2FA'            => $is2FA,
         );
@@ -171,10 +201,90 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($response_body['message']) ? $response_body['message'] : __('Failed to send encrypted SMS', 'smstunnel')
+            'error'   => $this->extract_error_message($response_body, __('Failed to send encrypted SMS', 'smstunnel'))
         );
+    }
+
+    /**
+     * Encrypt a payload using the v2 hybrid scheme (AES-256-GCM + RSA-OAEP).
+     *
+     * Format (see docs/e2e-v2-hybrid-spec.md):
+     *   transport = base64( utf8( json_encode( envelope ) ) )
+     *   envelope  = {
+     *     "v":  2,
+     *     "k":  base64( RSA-OAEP(SHA-1) encrypt( 32-byte AES key ) ),
+     *     "iv": base64( 12-byte random nonce ),
+     *     "ct": base64( AES-256-GCM ciphertext ),
+     *     "t":  base64( 16-byte GCM auth tag )
+     *   }
+     *
+     * RSA-OAEP padding in PHP (OPENSSL_PKCS1_OAEP_PADDING) uses SHA-1 for both
+     * the OAEP digest and MGF1 (this is hard-coded in OpenSSL's default OAEP
+     * implementation and cannot be changed via openssl_public_encrypt). The
+     * decryptors (Flutter PointyCastle, Node crypto) all default to SHA-1 OAEP,
+     * so SHA-1 is the required interop choice.
+     *
+     * @param string $payload_json The UTF-8 JSON payload to encrypt.
+     * @param mixed  $key_resource An OpenSSL public key resource/OpenSSLAsymmetricKey.
+     * @return string|false The base64 transport string, or false on any failure
+     *                       (caller falls back to v1).
+     */
+    private function encrypt_payload_v2($payload_json, $key_resource) {
+        // Require AES-256-GCM (PHP >= 7.1). On older PHP this cipher is absent.
+        $methods = openssl_get_cipher_methods();
+        if (!in_array('aes-256-gcm', $methods, true) && !in_array('AES-256-GCM', $methods, true)) {
+            return false;
+        }
+
+        // Generate random AES key (32 bytes) and GCM nonce/IV (12 bytes).
+        $aes_key = openssl_random_pseudo_bytes(32, $strong_key);
+        $iv      = openssl_random_pseudo_bytes(12, $strong_iv);
+        if ($aes_key === false || $iv === false || !$strong_key || !$strong_iv) {
+            return false;
+        }
+
+        // AES-256-GCM encrypt. $tag is populated by reference (16 bytes).
+        $tag = '';
+        $ct  = openssl_encrypt(
+            $payload_json,
+            'aes-256-gcm',
+            $aes_key,
+            OPENSSL_RAW_DATA,
+            $iv,
+            $tag,
+            '', // no AAD
+            16  // tag length in bytes
+        );
+        if ($ct === false || strlen($tag) !== 16) {
+            return false;
+        }
+
+        // RSA-OAEP (SHA-1) encrypt the AES key.
+        $ek = '';
+        if (!openssl_public_encrypt($aes_key, $ek, $key_resource, OPENSSL_PKCS1_OAEP_PADDING)) {
+            return false;
+        }
+
+        $envelope = array(
+            'v'  => 2,
+            'k'  => base64_encode($ek),
+            'iv' => base64_encode($iv),
+            'ct' => base64_encode($ct),
+            't'  => base64_encode($tag),
+        );
+
+        $json = wp_json_encode($envelope);
+        if ($json === false) {
+            return false;
+        }
+
+        return base64_encode($json);
     }
 
     /**
@@ -231,13 +341,17 @@ class SMSTunnel_API {
         if ($code === 400) {
             return array(
                 'success' => false,
-                'error'   => isset($body['message']) ? $body['message'] : __('Invalid 2FA message format', 'smstunnel')
+                'error'   => $this->extract_error_message($body, __('Invalid 2FA message format', 'smstunnel'))
             );
+        }
+
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
         }
 
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Unknown error', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Unknown error', 'smstunnel'))
         );
     }
 
@@ -285,9 +399,13 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Unknown error', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Unknown error', 'smstunnel'))
         );
     }
 
@@ -335,9 +453,13 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Connection failed.', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Connection failed.', 'smstunnel'))
         );
     }
 
@@ -373,9 +495,13 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Failed to get usage.', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Failed to get usage.', 'smstunnel'))
         );
     }
 
@@ -412,9 +538,13 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Failed to get status.', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Failed to get status.', 'smstunnel'))
         );
     }
 
@@ -477,10 +607,72 @@ class SMSTunnel_API {
             );
         }
 
+        if ($code === 429) {
+            return $this->rate_limited_response($response);
+        }
+
         return array(
             'success' => false,
-            'error'   => isset($body['message']) ? $body['message'] : __('Failed to get received messages.', 'smstunnel')
+            'error'   => $this->extract_error_message($body, __('Failed to get received messages.', 'smstunnel'))
         );
+    }
+
+    /**
+     * Build a standardized response for HTTP 429 (rate limited by the API).
+     *
+     * The SMSTunnel API enforces per-IP rate limits on send endpoints. When the
+     * limit is exceeded the caller should back off rather than treat it as a
+     * permanent failure.
+     *
+     * @param array $response Raw wp_remote_request response
+     * @return array
+     */
+    private function rate_limited_response($response) {
+        $retry_after = wp_remote_retrieve_header($response, 'retry-after');
+        $retry_after = is_numeric($retry_after) ? (int) $retry_after : 0;
+
+        if ($retry_after > 0) {
+            /* translators: %d: number of seconds to wait before retrying */
+            $message = sprintf(
+                __('Rate limit reached. Please try again in %d seconds.', 'smstunnel'),
+                $retry_after
+            );
+        } else {
+            $message = __('Rate limit reached. Please wait a moment and try again.', 'smstunnel');
+        }
+
+        return array(
+            'success'      => false,
+            'error'        => $message,
+            'rate_limited' => true,
+            'retry_after'  => $retry_after,
+        );
+    }
+
+    /**
+     * Extract a human-readable error message from an API response body.
+     *
+     * The backend (NestJS class-validator) returns validation errors as
+     * {"message": ["error 1", "error 2", ...]} (an array), while other errors
+     * return {"message": "..."} (a string). Feeding the raw array into a string
+     * context triggers a PHP 8 "Array to string conversion" warning and stores
+     * the literal string "Array". This normalizes both shapes to a string.
+     *
+     * @param mixed  $body    Decoded response body (array|null).
+     * @param string $default Fallback message when none is present.
+     * @return string
+     */
+    private function extract_error_message($body, $default) {
+        if (is_array($body) && isset($body['message'])) {
+            $message = $body['message'];
+            if (is_array($message)) {
+                return implode(', ', array_map('strval', $message));
+            }
+            if (is_string($message)) {
+                return $message;
+            }
+        }
+        return $default;
     }
 
     /**
