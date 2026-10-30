@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, 2fa
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ With the same account you can also write texts on your computer at smstunnel.io 
 
 1. Upload the plugin to /wp-content/plugins/
 2. Activate the plugin
-3. Install the SMSTunnel app on your Android phone from https://smstunnel.io/integrations/android-app
+3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
 
@@ -76,6 +76,11 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.11 =
+* Fix: The Google Play button in Quick Setup now opens the SMSTunnel app. It used to point to a page that does not exist.
+* Added: A Google Play link next to the QR code option on the plugin settings page.
+* Removed: The App Store button in Quick Setup. SMSTunnel is available for Android only.
 
 = 1.0.10 =
 * Changed: For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. The Inbox page now explains this and links to smstunnel.io, where you can read and answer them on your computer. If the site uses a personal API key, the key's owner can allow it to read received texts in the smstunnel.io dashboard (API Keys).
@@ -148,6 +153,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+The Google Play button in Quick Setup now opens the SMSTunnel app.
 
 = 1.0.10 =
 The Inbox page now explains that, for privacy, linked websites cannot read the texts your phone receives (read and answer them on smstunnel.io), and shows clear messages for invalid keys and connection problems.

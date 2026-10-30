@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/plugins/smstunnel
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins.
- * Version: 1.0.10
+ * Version: 1.0.11
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,11 +22,12 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.10');
+define('SMSTUNNEL_VERSION', '1.0.11');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('SMSTUNNEL_API_BASE', 'https://smstunnel.io/api/v1');
+define('SMSTUNNEL_PLAY_URL', 'https://play.google.com/store/apps/details?id=io.smstunnel.app');
 
 
 /**
@@ -600,6 +601,7 @@ class SMSTunnel {
         echo esc_html__('Quick Setup', 'smstunnel');
         echo '</a>';
         echo '<p class="description" style="margin: 8px 0 0 0; font-size: 12px;">' . esc_html__('Scan with SMSTunnel app', 'smstunnel') . '</p>';
+        echo '<p class="description" style="margin: 4px 0 0 0; font-size: 12px;"><a href="' . esc_url(SMSTUNNEL_PLAY_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Get it on Google Play', 'smstunnel') . '</a></p>';
         echo '</div>';
 
         // Option 4: Email/Password Login (last)
