@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/plugins/smstunnel
- * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins.
- * Version: 1.0.11
+ * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
+ * Version: 1.0.12
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.11');
+define('SMSTUNNEL_VERSION', '1.0.12');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -46,6 +46,24 @@ function smstunnel_sanitize_roles($input) {
         }
     }
     return $sanitized;
+}
+
+/**
+ * Official Google Play badge, linked to the SMSTunnel app.
+ *
+ * The image ships with the plugin, so nothing is loaded from a remote host.
+ *
+ * @param int $height Badge height in pixels.
+ * @return string Escaped HTML.
+ */
+function smstunnel_play_badge($height = 48) {
+    $height = (int) $height;
+
+    return '<a href="' . esc_url(SMSTUNNEL_PLAY_URL) . '" target="_blank" rel="noopener noreferrer">'
+        . '<img src="' . esc_url(plugins_url('assets/images/google-play-badge.png', __FILE__)) . '"'
+        . ' alt="' . esc_attr__('Get it on Google Play', 'smstunnel') . '"'
+        . ' width="' . (int) round($height * 646 / 250) . '" height="' . $height . '" style="vertical-align: middle;">'
+        . '</a>';
 }
 
 /**
@@ -73,6 +91,21 @@ class SMSTunnel {
      */
     private function __construct() {
         add_action('plugins_loaded', array($this, 'init'));
+        add_filter('plugin_row_meta', array($this, 'add_play_badge_to_plugin_row'), 10, 2);
+    }
+
+    /**
+     * Add the Google Play badge to this plugin's row on the Plugins page.
+     *
+     * @param string[] $links Links in the plugin row.
+     * @param string   $file  Basename of the plugin in this row.
+     * @return string[] Links in the plugin row.
+     */
+    public function add_play_badge_to_plugin_row($links, $file) {
+        if (SMSTUNNEL_PLUGIN_BASENAME === $file) {
+            $links[] = smstunnel_play_badge(28);
+        }
+        return $links;
     }
 
     /**
@@ -601,7 +634,7 @@ class SMSTunnel {
         echo esc_html__('Quick Setup', 'smstunnel');
         echo '</a>';
         echo '<p class="description" style="margin: 8px 0 0 0; font-size: 12px;">' . esc_html__('Scan with SMSTunnel app', 'smstunnel') . '</p>';
-        echo '<p class="description" style="margin: 4px 0 0 0; font-size: 12px;"><a href="' . esc_url(SMSTUNNEL_PLAY_URL) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Get it on Google Play', 'smstunnel') . '</a></p>';
+        echo '<p style="margin: 8px 0 0 0;">' . wp_kses_post(smstunnel_play_badge()) . '</p>';
         echo '</div>';
 
         // Option 4: Email/Password Login (last)
@@ -762,7 +795,7 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
      * E2E Encryption section description
      */
     public function e2e_section_callback() {
-        echo '<p>' . esc_html__('Enable end-to-end encryption so only your phone can read SMS messages. The server cannot decrypt them.', 'smstunnel') . '</p>';
+        echo '<p>' . esc_html__('Enable end-to-end encryption so only your phone can read the words of your texts. The server cannot decrypt them. The number stays visible to it, so your Messages page can show who each text went to.', 'smstunnel') . '</p>';
     }
 
     /**
@@ -1292,6 +1325,7 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
             <div class="notice notice-warning">
                 <p><?php esc_html_e('This site is not linked to SMSTunnel yet.', 'smstunnel'); ?></p>
                 <p><a href="<?php echo esc_url($quick_setup_url); ?>" class="button button-primary"><?php esc_html_e('Quick Setup', 'smstunnel'); ?></a></p>
+                <p><?php echo wp_kses_post(smstunnel_play_badge()); ?></p>
             </div>
             <?php
             return;

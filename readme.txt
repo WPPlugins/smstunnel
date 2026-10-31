@@ -4,17 +4,21 @@ Tags: sms, android, notifications, two-factor authentication, 2fa
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime.
+Send texts from your WordPress site through your own Android phone and number, with optional end-to-end encryption. App on Google Play.
 
 == Description ==
+
+**[Get the SMSTunnel app on Google Play](https://play.google.com/store/apps/details?id=io.smstunnel.app)**
 
 SMSTunnel links your WordPress site to your own Android phone. When your site needs to send a text - for example a form or order notification from one of the SMSTunnel add-ons, or a sign-in code - it hands the message to your phone, which sends it from your own number on your own SIM.
 
 You link the site once: open SMSTunnel > Quick Setup, scan the QR code with the SMSTunnel app and approve the connection on your phone. You can remove the connection anytime in the app (Connections); from then on the site can no longer send through your phone. If you connected by signing in or with an API key instead, delete that key anytime in your smstunnel.io dashboard (API Keys).
+
+**End-to-end encryption, on every plan.** Turn it on in the SMSTunnel settings and your site encrypts its texts for your phone before they leave WordPress, so only your phone can read the words. Sign-in codes (2FA) are the exception: they are not encrypted. We still see the number, your account, your phone and the time. After your phone sends it, a text travels over the mobile network like any other SMS.
 
 With the same account you can also write texts on your computer at smstunnel.io and have your phone send them.
 
@@ -76,6 +80,12 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.12 =
+* Changed: Encrypted texts now show who they went to in your SMSTunnel Messages page. The number stays visible to the server; only your phone can read the words.
+* Improved: With hybrid encryption on, texts are padded so their size does not give away how long they are.
+* Changed: The official Google Play badge for the SMSTunnel app now appears in Quick Setup, on the plugin settings page, on the Inbox page of a site that is not linked yet, and in this plugin's row on the Plugins page.
+* Changed: The plugin description now links to the app on Google Play and explains the optional end-to-end encryption.
 
 = 1.0.11 =
 * Fix: The Google Play button in Quick Setup now opens the SMSTunnel app. It used to point to a page that does not exist.
@@ -153,6 +163,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.12 =
+Encrypted texts now show who they went to in your Messages page. Only your phone can read the words.
 
 = 1.0.11 =
 The Google Play button in Quick Setup now opens the SMSTunnel app.

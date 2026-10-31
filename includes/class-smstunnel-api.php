@@ -150,7 +150,14 @@ class SMSTunnel_API {
         $encrypted_payload = '';
 
         if ($use_v2) {
-            $v2 = $this->encrypt_payload_v2($payload, $key_resource);
+            // Padded so the packet's size doesn't give away how long the text is. The phone ignores the
+            // extra field. v1 can't take it: RSA alone has room for about 245 bytes.
+            $padded = wp_json_encode(array(
+                'to'      => $to,
+                'message' => $message,
+                'pad'     => str_repeat(' ', 256 - (strlen($payload) % 256)),
+            ));
+            $v2 = $this->encrypt_payload_v2($padded, $key_resource);
             if ($v2 !== false) {
                 $encrypted_payload = $v2;
             }
@@ -171,8 +178,10 @@ class SMSTunnel_API {
             $encrypted_payload = base64_encode($encrypted);
         }
 
-        // Send encrypted payload
+        // Send encrypted payload. The number goes along so the Messages page can show who a text went to;
+        // only the phone can read the words.
         $body = array(
+            'to'               => $to,
             'encrypted'        => true,
             'encryptedPayload' => $encrypted_payload,
             'deviceId'         => $device_id,

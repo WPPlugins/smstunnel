@@ -80,38 +80,6 @@
     margin-top: 15px;
 }
 
-.app-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: 500;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.app-button:hover {
-    transform: scale(1.02);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.app-button .dashicons {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-}
-
-.app-button-android {
-    background: #3ddc84;
-    color: #000;
-}
-
-.app-button-android:hover {
-    background: #32c976;
-    color: #000;
-}
-
 /* QR Container */
 .qr-container {
     text-align: center;

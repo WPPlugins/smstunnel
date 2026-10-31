@@ -360,10 +360,7 @@ class SMSTunnel_Quick_Setup {
                             <div class="step-content">
                                 <h3><?php esc_html_e('Download the SMSTunnel app', 'smstunnel'); ?></h3>
                                 <div class="app-buttons">
-                                    <a href="<?php echo esc_url(SMSTUNNEL_PLAY_URL); ?>" target="_blank" rel="noopener noreferrer" class="app-button app-button-android">
-                                        <span class="dashicons dashicons-smartphone"></span>
-                                        <?php esc_html_e('Get it on Google Play', 'smstunnel'); ?>
-                                    </a>
+                                    <?php echo wp_kses_post(smstunnel_play_badge()); ?>
                                 </div>
                             </div>
                         </div>
