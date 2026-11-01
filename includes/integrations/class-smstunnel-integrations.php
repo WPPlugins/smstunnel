@@ -1,0 +1,327 @@
+<?php
+/**
+ * SMSTunnel - built-in form integrations.
+ *
+ * Loads the SMS actions for other form plugins, but only when that plugin is active:
+ * - Fluent Forms: "SMSTunnel SMS" and "SMSTunnel SMS (2) Autoresponder" integration feeds.
+ * - Forminator: the "SMSTunnel" app in Forminator > Integrations.
+ *
+ * Every text goes out through smstunnel_send_sms(), one text per recipient.
+ *
+ * @package SMSTunnel
+ * @author Narcis Bodea <contact@narboweb.ro>
+ * @copyright 2024-2026 NARBOWEB SRL
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Loader and shared helpers for the form integrations.
+ */
+final class SMSTunnel_Integrations {
+
+    /**
+     * Longest text the integrations send, same limit as the SMSTunnel add-ons.
+     */
+    const MAX_LENGTH = 1600;
+
+    /**
+     * Load the integrations whose form plugin is active.
+     *
+     * Runs on plugins_loaded, when every active plugin file has been loaded,
+     * so the host plugin's classes and constants can be checked here.
+     */
+    public static function load() {
+        $dir = SMSTUNNEL_PLUGIN_DIR . 'includes/integrations/';
+
+        if (self::is_fluent_forms_active()) {
+            require_once $dir . 'fluent-forms/class-smstunnel-fluent-forms.php';
+            SMSTunnel_Fluent_Forms::init();
+        }
+
+        if (self::is_forminator_active()) {
+            require_once $dir . 'forminator/class-smstunnel-forminator.php';
+            SMSTunnel_Forminator_Loader::init();
+        }
+    }
+
+    /**
+     * Whether a Fluent Forms version with the integrations framework is active.
+     *
+     * @return bool
+     */
+    public static function is_fluent_forms_active() {
+        return defined('FLUENTFORM_VERSION')
+            && version_compare(FLUENTFORM_VERSION, '5.0.0', '>=')
+            && class_exists('\FluentForm\App\Http\Controllers\IntegrationManagerController');
+    }
+
+    /**
+     * Whether a Forminator version with the integrations API is active.
+     *
+     * @return bool
+     */
+    public static function is_forminator_active() {
+        return defined('FORMINATOR_VERSION')
+            && version_compare(FORMINATOR_VERSION, '1.30', '>=')
+            && class_exists('Forminator');
+    }
+
+    /**
+     * Whether this site is linked to an SMSTunnel account (an API key is stored).
+     *
+     * @return bool
+     */
+    public static function is_linked() {
+        return '' !== trim((string) get_option('smstunnel_api_key', ''));
+    }
+
+    /**
+     * URL of the page where the site is linked to the phone.
+     *
+     * @return string
+     */
+    public static function setup_url() {
+        return admin_url('admin.php?page=smstunnel-quick-setup');
+    }
+
+    /**
+     * Split a recipient setting into valid numbers.
+     *
+     * Numbers must be in international format: "+" (or "00") followed by the country code.
+     * Spaces, dots, dashes and brackets are ignored. Numbers that are not valid E.164 or look
+     * like premium-rate or short codes are rejected, because they can come from a public form.
+     *
+     * @param string $raw      One or more numbers, separated by commas, semicolons or new lines.
+     * @param bool   $multiple False to keep only the first number.
+     * @return array{valid: string[], rejected: string[]}
+     */
+    public static function parse_recipients($raw, $multiple = true) {
+        $result = array(
+            'valid'    => array(),
+            'rejected' => array(),
+        );
+
+        $raw = self::html_to_text((string) $raw);
+        $parts = preg_split('/[,;\r\n]+/', $raw);
+        $parts = array_values(array_filter(array_map('trim', (array) $parts), 'strlen'));
+
+        if (!$multiple) {
+            $parts = array_slice($parts, 0, 1);
+        }
+
+        foreach ($parts as $part) {
+            $number = self::normalize_number($part);
+            if ('' === $number) {
+                $result['rejected'][] = $part;
+                continue;
+            }
+            if (!in_array($number, $result['valid'], true)) {
+                $result['valid'][] = $number;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Resolve the recipient setting of a text, one entry at a time.
+     *
+     * Each comma-separated entry of the setting gives at most one number. An entry with a
+     * form placeholder is replaced on its own, so a visitor who types several numbers into
+     * a form field can't add recipients.
+     *
+     * @param string   $template Recipient setting, e.g. "+40712345678, {phone-1}".
+     * @param callable $replace  Replaces the form plugin's placeholders in one entry.
+     * @param bool     $multiple False to use only the first entry (autoresponder).
+     * @return array{valid: string[], rejected: string[]}
+     */
+    public static function resolve_recipients($template, $replace, $multiple = true) {
+        $result = array(
+            'valid'    => array(),
+            'rejected' => array(),
+        );
+
+        $entries = preg_split('/[,;\r\n]+/', (string) $template);
+        $entries = array_values(array_filter(array_map('trim', (array) $entries), 'strlen'));
+
+        if (!$multiple) {
+            $entries = array_slice($entries, 0, 1);
+        }
+
+        foreach ($entries as $entry) {
+            $value  = (false !== strpos($entry, '{')) ? (string) call_user_func($replace, $entry) : $entry;
+            $parsed = self::parse_recipients($value, false);
+
+            if (!empty($parsed['valid'])) {
+                if (!in_array($parsed['valid'][0], $result['valid'], true)) {
+                    $result['valid'][] = $parsed['valid'][0];
+                }
+            } elseif (!empty($parsed['rejected'])) {
+                $result['rejected'][] = $parsed['rejected'][0];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Normalize one number to E.164, or return '' if it can't be used.
+     *
+     * @param string $number Raw number.
+     * @return string
+     */
+    public static function normalize_number($number) {
+        $number = preg_replace('/[\s.\-()\/]+/u', '', (string) $number);
+
+        if (0 === strpos($number, '00')) {
+            $number = '+' . substr($number, 2);
+        }
+
+        // Without the country code the number could go to the wrong country.
+        if (!preg_match('/^\+\d+$/', $number)) {
+            return '';
+        }
+
+        if (function_exists('smstunnel_sanitize_recipient')) {
+            return smstunnel_sanitize_recipient($number);
+        }
+
+        return '';
+    }
+
+    /**
+     * Turn HTML produced by a form plugin's placeholders into plain text for a text message.
+     *
+     * @param string $html    Text that may contain HTML.
+     * @param bool   $compact Drop empty lines (used for "all fields" lists).
+     * @return string
+     */
+    public static function html_to_text($html, $compact = false) {
+        $text = (string) $html;
+
+        if (false !== strpos($text, '<')) {
+            // A bold label followed by a line break ("<b>Name</b><br/>John") becomes "Name: John".
+            $text = preg_replace('#<(b|strong)>(.*?)</\1>\s*<br\s*/?>#is', '$2: ', $text);
+            $text = preg_replace('#<br\s*/?>#i', "\n", $text);
+            $text = preg_replace('#</(p|div|li|tr|h[1-6]|ol|ul|table)>#i', "\n", $text);
+            $text = preg_replace('#</t[hd]>#i', ' ', $text);
+            $text = wp_strip_all_tags($text);
+        }
+
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace(array("\r\n", "\r"), "\n", $text);
+        $text = preg_replace('/[ \t]+\n/', "\n", $text);
+
+        if ($compact) {
+            $text = preg_replace('/\n{2,}/', "\n", $text);
+        } else {
+            $text = preg_replace('/\n{3,}/', "\n\n", $text);
+        }
+
+        return trim($text);
+    }
+
+    /**
+     * Prepare the final message: plain text, at most MAX_LENGTH characters.
+     *
+     * @param string $message Message after the form plugin replaced its placeholders.
+     * @return string
+     */
+    public static function prepare_message($message) {
+        $message = self::html_to_text($message);
+
+        if (function_exists('mb_substr')) {
+            return mb_substr($message, 0, self::MAX_LENGTH);
+        }
+
+        return substr($message, 0, self::MAX_LENGTH);
+    }
+
+    /**
+     * Send one text to each recipient through the SMSTunnel plugin.
+     *
+     * @param string[] $recipients Valid E.164 numbers.
+     * @param string   $message    Plain-text message.
+     * @param string   $source     Source saved in SMS History (e.g. "fluent-forms").
+     * @return array{sent: string[], failed: array<string, string>}
+     */
+    public static function send($recipients, $message, $source) {
+        $report = array(
+            'sent'   => array(),
+            'failed' => array(),
+        );
+
+        if ('' === $message || !function_exists('smstunnel_send_sms')) {
+            return $report;
+        }
+
+        foreach ((array) $recipients as $phone) {
+            $result = smstunnel_send_sms($phone, $message, array('source' => $source));
+
+            if (!empty($result['success'])) {
+                $report['sent'][] = $phone;
+            } else {
+                $report['failed'][$phone] = isset($result['error']) ? (string) $result['error'] : __('Unknown error', 'smstunnel');
+            }
+        }
+
+        return $report;
+    }
+
+    /**
+     * One-line summary of a send, for the form plugin's own logs.
+     *
+     * @param array $report   Result of send().
+     * @param array $rejected Numbers rejected before sending.
+     * @return string
+     */
+    public static function summarize($report, $rejected = array()) {
+        $parts = array();
+
+        if (!empty($report['sent'])) {
+            /* translators: %s: comma-separated phone numbers */
+            $parts[] = sprintf(__('Text sent to %s.', 'smstunnel'), implode(', ', $report['sent']));
+        }
+
+        foreach ($report['failed'] as $phone => $error) {
+            /* translators: 1: phone number, 2: error message */
+            $parts[] = sprintf(__('Not sent to %1$s: %2$s', 'smstunnel'), $phone, $error);
+        }
+
+        if (!empty($rejected)) {
+            /* translators: %s: comma-separated values that are not valid phone numbers */
+            $parts[] = sprintf(__('Skipped (not a valid international number, or a premium-rate number): %s', 'smstunnel'), implode(', ', $rejected));
+        }
+
+        if (empty($parts)) {
+            $parts[] = __('No valid phone number, nothing was sent.', 'smstunnel');
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
+     * Short note about the phone app, followed by the Google Play badge.
+     *
+     * @param string $class CSS class of the paragraph.
+     * @return string Escaped HTML.
+     */
+    public static function app_note($class = '') {
+        return '<p class="' . esc_attr($class) . '">' . esc_html__('The texts go out from your own Android phone and number, through the SMSTunnel app.', 'smstunnel')
+            . ' ' . smstunnel_play_badge(40) . '</p>';
+    }
+
+    /**
+     * Notice shown when the site is not linked to a phone yet.
+     *
+     * @param string $class CSS class of the paragraph.
+     * @return string Escaped HTML.
+     */
+    public static function not_linked_note($class = '') {
+        return '<p class="' . esc_attr($class) . '">' . esc_html__('This site is not linked to your phone yet, so no text can be sent.', 'smstunnel')
+            . ' <a href="' . esc_url(self::setup_url()) . '">' . esc_html__('Open SMSTunnel > Quick Setup', 'smstunnel') . '</a></p>';
+    }
+}

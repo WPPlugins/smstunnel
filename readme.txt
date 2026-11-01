@@ -1,14 +1,14 @@
 === SMSTunnel ===
 Contributors: narcisbodea, nicunarcisbodea
-Tags: sms, android, notifications, two-factor authentication, 2fa
+Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send texts from your WordPress site through your own Android phone and number, with optional end-to-end encryption. App on Google Play.
+Send texts from your site through your own Android phone and number: form notifications, sign-in codes, encryption. App on Google Play.
 
 == Description ==
 
@@ -22,10 +22,25 @@ You link the site once: open SMSTunnel > Quick Setup, scan the QR code with the 
 
 With the same account you can also write texts on your computer at smstunnel.io and have your phone send them.
 
+= Texts for Fluent Forms and Forminator, built in =
+
+If Fluent Forms or Forminator is active on your site, SMSTunnel adds its texts to it. No extra plugin is needed, and both work with the free versions.
+
+* **SMSTunnel SMS** - a text to you or your team when someone submits a form. Several numbers allowed; each number gets its own text.
+* **SMSTunnel SMS (2) Autoresponder** - a confirmation text to the person who filled in the form, at the number they entered.
+
+Messages can include the answers from the form. Numbers must be in international format (+40...); numbers without the country code and premium-rate numbers are skipped.
+
+* Fluent Forms: open the form, go to Settings & Integrations > Configure Integrations > Add New Integration, and pick SMSTunnel SMS or SMSTunnel SMS (2) Autoresponder. You can switch the integration off in Fluent Forms > Integrations.
+* Forminator: activate SMSTunnel once in Forminator > Integrations. Then open the form, go to its Integrations tab and click + next to SMSTunnel.
+
+SMSTunnel is not affiliated with, endorsed by, or sponsored by WPManageNinja (Fluent Forms) or WPMU DEV / Incsub (Forminator). Fluent Forms and Forminator are trademarks of their owners.
+
 = Key Features =
 
 * Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
+* Form Notifications - Built-in texts for Fluent Forms and Forminator: to you, and to the person who filled in the form
 * Two-Factor Authentication - Optional SMS codes to secure WordPress logins
 * End-to-End Encryption - Optional; messages are encrypted for your phone (RSA keys) before they leave your site
 
@@ -36,6 +51,7 @@ With the same account you can also write texts on your computer at smstunnel.io 
 3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
+6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" in the Description
 
 == Emergency 2FA recovery ==
 
@@ -51,10 +67,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages, and when verifying API connections
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted), and when verifying API connections
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
-  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication
+  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
 * **Terms of Service**: https://smstunnel.io/terms
@@ -80,6 +96,11 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.13 =
+* New: SMS notifications for Fluent Forms and Forminator forms, built in. When one of these plugins is active, you can add "SMSTunnel SMS" (a text to you or your team) and "SMSTunnel SMS (2) Autoresponder" (a confirmation text to the person who filled in the form) to any form. Both work with the free versions.
+* New: Form texts can include the answers from the form, with the form plugin's own placeholders. "All fields" is sent as one "Label: value" line per answer.
+* Security: Numbers taken from a form must include the country code; premium-rate numbers and short codes are skipped.
 
 = 1.0.12 =
 * Changed: Encrypted texts now show who they went to in your SMSTunnel Messages page. The number stays visible to the server; only your phone can read the words.
@@ -163,6 +184,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.13 =
+New: texts for Fluent Forms and Forminator forms, to you and to the person who filled in the form.
 
 = 1.0.12 =
 Encrypted texts now show who they went to in your Messages page. Only your phone can read the words.

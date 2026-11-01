@@ -1,164 +1,1456 @@
-# Copyright (C) 2024-2025 NARBOWEB SRL
-# This file is distributed under the same license as the SMSTunnel plugin.
+# Copyright (C) 2026 SMSTunnel.io
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.0\n"
+"Project-Id-Version: SMSTunnel 1.0.13\n"
 "Report-Msgid-Bugs-To: contact@narboweb.ro\n"
 "Last-Translator: Narcis Bodea <contact@narboweb.ro>\n"
 "Language-Team: NARBOWEB SRL <contact@narboweb.ro>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-01-01T00:00:00+00:00\n"
+"POT-Creation-Date: 2026-11-01T15:53:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
 
+#. Plugin Name of the plugin
 #: smstunnel.php
+#: smstunnel.php:230
+#: smstunnel.php:231
 msgid "SMSTunnel"
 msgstr ""
 
+#. Plugin URI of the plugin
 #: smstunnel.php
-msgid "Settings"
-msgstr ""
-
-#: smstunnel.php
-msgid "Send SMS"
-msgstr ""
-
-#: smstunnel.php
-msgid "SMS History"
-msgstr ""
-
-#: smstunnel.php
-msgid "Quick Setup"
-msgstr ""
-
-#: smstunnel.php
-msgid "API Key"
-msgstr ""
-
-#: smstunnel.php
-msgid "Server URL"
-msgstr ""
-
-#: smstunnel.php
-msgid "Enable Two-Factor Authentication"
-msgstr ""
-
-#: smstunnel.php
-msgid "Phone Number"
-msgstr ""
-
-#: smstunnel.php
-msgid "Message"
-msgstr ""
-
-#: smstunnel.php
-msgid "SMS sent successfully"
-msgstr ""
-
-#: smstunnel.php
-msgid "Failed to send SMS"
-msgstr ""
-
-#: smstunnel.php
-msgid "Waiting for QR scan..."
-msgstr ""
-
-#: smstunnel.php
-msgid "Setup completed!"
-msgstr ""
-
-#: smstunnel.php
-msgid "Setup failed"
-msgstr ""
-
-#: smstunnel.php
-msgid "Connected to"
-msgstr ""
-
-#: smstunnel.php
-msgid "Enter the verification code sent to your phone"
-msgstr ""
-
-#: smstunnel.php
-msgid "Verification Code"
+msgid "https://smstunnel.io/plugins/smstunnel"
 msgstr ""
 
 #. Description of the plugin
 #: smstunnel.php
-msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins."
+msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
 msgstr ""
 
+#. Author of the plugin
 #: smstunnel.php
+msgid "SMSTunnel.io"
+msgstr ""
+
+#. Author URI of the plugin
+#: smstunnel.php
+msgid "https://smstunnel.io"
+msgstr ""
+
+#: includes/class-smstunnel-api.php:53
+#: includes/class-smstunnel-api.php:314
+#: includes/class-smstunnel-api.php:378
+#: includes/class-smstunnel-api.php:430
+#: includes/class-smstunnel-api.php:484
+#: includes/class-smstunnel-api.php:527
+#: includes/class-smstunnel-api.php:581
+#: smstunnel.php:1637
+#: smstunnel.php:1698
+msgid "API key not configured."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:105
+#: includes/class-smstunnel-api.php:363
+#: includes/class-smstunnel-api.php:417
+#: includes/class-smstunnel-quick-setup.php:434
+#: includes/class-smstunnel-rest-api.php:162
+#: includes/integrations/class-smstunnel-integrations.php:267
+msgid "Unknown error"
+msgstr ""
+
+#: includes/class-smstunnel-api.php:136
+msgid "Invalid device public key. Please re-scan the QR code."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:175
+msgid "Encryption failed. The message may be too long for RSA encryption."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:219
+msgid "Failed to send encrypted SMS"
+msgstr ""
+
+#: includes/class-smstunnel-api.php:353
+msgid "Invalid 2FA message format"
+msgstr ""
+
+#: includes/class-smstunnel-api.php:461
+#: smstunnel.php:1619
+msgid "Invalid API key."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:471
+msgid "Connection failed."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:513
+msgid "Failed to get usage."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:556
+msgid "Failed to get status."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:652
+msgid "Failed to get received messages."
+msgstr ""
+
+#. translators: %d: number of seconds to wait before retrying
+#: includes/class-smstunnel-api.php:675
+#, php-format
+msgid "Rate limit reached. Please try again in %d seconds."
+msgstr ""
+
+#: includes/class-smstunnel-api.php:679
+#: smstunnel.php:1348
+msgid "Rate limit reached. Please wait a moment and try again."
+msgstr ""
+
+#: includes/class-smstunnel-encryption.php:29
+msgid "OpenSSL extension is required for encryption."
+msgstr ""
+
+#: includes/class-smstunnel-encryption.php:42
+msgid "Failed to generate RSA key pair."
+msgstr ""
+
+#: includes/class-smstunnel-encryption.php:141
+msgid "Server public key not available."
+msgstr ""
+
+#: includes/class-smstunnel-encryption.php:150
+msgid "Failed to encrypt message."
+msgstr ""
+
+#: includes/class-smstunnel-encryption.php:166
+msgid "Private key not available."
+msgstr ""
+
+#: includes/class-smstunnel-encryption.php:175
+msgid "Failed to decrypt message."
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:196
+msgid "Failed to create pairing token"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:230
+#: includes/class-smstunnel-quick-setup.php:231
+#: smstunnel.php:638
+#: smstunnel.php:1319
+#: smstunnel.php:1331
+msgid "Quick Setup"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:285
+#: includes/class-smstunnel-quick-setup.php:378
+msgid "Waiting for QR scan..."
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:286
+msgid "Setup completed!"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:287
+msgid "Setup failed"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:288
+msgid "Connected to"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:289
+msgid "Could not generate QR code. Please check your internet connection."
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:290
+msgid "Generate new QR code"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:291
+msgid "Generating..."
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:318
+msgid "SMSTunnel Quick Setup"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:326
+msgid "Setup Complete!"
+msgstr ""
+
+#. translators: %s: device name
+#: includes/class-smstunnel-quick-setup.php:331
+#, php-format
+msgid "Connected device: %s"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:334
+msgid "Your site is connected to SMSTunnel."
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:339
+#: smstunnel.php:250
+#: smstunnel.php:251
+#: smstunnel.php:909
+#: smstunnel.php:932
+msgid "Send SMS"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:342
+#: smstunnel.php:241
+#: smstunnel.php:242
+#: smstunnel.php:1320
+msgid "Settings"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:347
+msgid "Reset and setup again"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:356
+msgid "Setup in 3 simple steps:"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:361
+msgid "Download the SMSTunnel app"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:371
+msgid "Scan this QR code"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:374
+msgid "Open the SMSTunnel app and scan this code"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:386
+msgid "Done! Start sending SMS"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:387
+msgid "Once connected, you can send SMS directly from WordPress."
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:394
+msgid "Already have an SMSTunnel account?"
+msgstr ""
+
+#: includes/class-smstunnel-quick-setup.php:396
+msgid "Advanced Setup"
+msgstr ""
+
+#: includes/class-smstunnel-rest-api.php:123
+msgid "Invalid setup token."
+msgstr ""
+
+#: includes/class-smstunnel-rest-api.php:176
+#: smstunnel.php:1565
+msgid "API key is required."
+msgstr ""
+
+#: includes/class-smstunnel-rest-api.php:191
+msgid "Setup completed successfully."
+msgstr ""
+
+#: includes/class-smstunnel-rest-api.php:198
+msgid "Failed to save setup data."
+msgstr ""
+
+#: includes/class-smstunnel-rest-api.php:223
+msgid "Setup has been reset."
+msgstr ""
+
+#. translators: %s: comma-separated phone numbers
+#: includes/integrations/class-smstunnel-integrations.php:286
+#, php-format
+msgid "Text sent to %s."
+msgstr ""
+
+#. translators: 1: phone number, 2: error message
+#: includes/integrations/class-smstunnel-integrations.php:291
+#, php-format
+msgid "Not sent to %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: comma-separated values that are not valid phone numbers
+#: includes/integrations/class-smstunnel-integrations.php:296
+#, php-format
+msgid "Skipped (not a valid international number, or a premium-rate number): %s"
+msgstr ""
+
+#: includes/integrations/class-smstunnel-integrations.php:300
+msgid "No valid phone number, nothing was sent."
+msgstr ""
+
+#: includes/integrations/class-smstunnel-integrations.php:313
+msgid "The texts go out from your own Android phone and number, through the SMSTunnel app."
+msgstr ""
+
+#: includes/integrations/class-smstunnel-integrations.php:324
+msgid "This site is not linked to your phone yet, so no text can be sent."
+msgstr ""
+
+#: includes/integrations/class-smstunnel-integrations.php:325
+msgid "Open SMSTunnel > Quick Setup"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:69
+msgid "Get a text on your phone when someone submits a form, and send them a confirmation text. The texts go out from your own Android phone and number."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:112
+msgid "Link your phone first"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:114
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:281
+msgid "This site is not linked to your phone yet. Link it in SMSTunnel > Quick Setup, then come back here."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:115
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:250
+msgid "Open Quick Setup"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:153
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:114
+msgid "Name"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:155
+msgid "A name for this text, e.g. New request"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:161
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:251
+#: smstunnel.php:923
+#: smstunnel.php:1047
+#: smstunnel.php:1182
+msgid "Message"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:163
+msgid "Text of the message"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:164
+msgid "Use the smartcodes menu to add answers from the form. {all_data} adds every answer as \"Label: value\". Longer texts are cut at 1600 characters."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:178
+msgid "Conditional Logic"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:179
+msgid "Send this text only when the answers match these conditions."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:186
+#: smstunnel.php:1048
+msgid "Status"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:188
+msgid "Enable this text"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:271
+#: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:92
+msgid "The message is empty, nothing was sent."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:307
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:63
+msgid "SMSTunnel SMS"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:316
+msgid ""
+"New form submission:\n"
+"{all_data}"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:327
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:240
+msgid "Phone number(s)"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:330
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:245
+msgid "International format with the country code, e.g. +40712345678. Separate several numbers with commas; each number gets its own text."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:348
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:67
+msgid "SMSTunnel SMS (2) Autoresponder"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:357
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:173
+msgid ""
+"Thank you for contacting us!\n"
+"We have received your message and will get back to you soon."
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:368
+msgid "Phone number of the person who filled in the form"
+msgstr ""
+
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:371
+msgid "Pick the phone field from the smartcodes menu, e.g. {inputs.phone}. The number must include the country code (+40...); numbers without it are skipped."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:89
+msgid "Get a text on your phone when someone submits a form, and send them a confirmation text."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:90
+msgid "Send texts from your own Android phone and number when a form is submitted: a text to you or your team, and a confirmation text to the person who filled in the form."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:221
+msgid "Link this site to your phone in SMSTunnel > Quick Setup first."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:242
+msgid "Deactivate"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:246
+msgid "Activate"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:272
+msgid "Activate SMSTunnel"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:274
+msgid "Send texts from your own Android phone and number when a form is submitted. After activating, open a form, go to its Integrations tab and add SMSTunnel."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-addon.php:279
+msgid "SMSTunnel is active."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:64
+msgid "A text to you or your team. Several numbers allowed."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:68
+msgid "A confirmation text to the person who filled in the form, at the number they entered."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:93
+msgid "Please give this text a name."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:96
+msgid "Please choose who gets this text."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:111
+msgid "Set up the text"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:111
+msgid "Give this text a name, so you can find it later, and choose who gets it."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:115
+msgid "E.g. New request"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:120
+msgid "Who gets this text?"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:136
+msgid "Next"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:174
+msgid ""
+"New form submission:\n"
+"{all_fields}"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:191
+msgid "Please choose the field with the phone number."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:196
+msgid "Please enter at least one phone number."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:201
+msgid "Please write the message."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:216
+msgid "The text is set up for this form."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:227
+msgid "Phone field"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:228
+msgid "Choose a field"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:235
+msgid "The number must include the country code, e.g. +40712345678. In a Phone field, set Validation to International."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:256
+msgid "Use the menu to add answers from the form. {all_fields} adds every answer as \"Label: value\". Longer texts are cut at 1600 characters."
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:265
+msgid "Save"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:340
+msgid "All fields"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:341
+msgid "All non-empty fields"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:342
+msgid "Form name"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:343
+msgid "Submission ID"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:400
+msgid "Remove"
+msgstr ""
+
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:402
+msgid "Remove this text from the form."
+msgstr ""
+
+#: smstunnel.php:64
+msgid "Get it on Google Play"
+msgstr ""
+
+#: smstunnel.php:259
+#: smstunnel.php:260
+#: smstunnel.php:1013
+msgid "SMS History"
+msgstr ""
+
+#: smstunnel.php:268
+#: smstunnel.php:269
+msgid "Inbox"
+msgstr ""
+
+#: smstunnel.php:277
+#: smstunnel.php:278
+msgid "Developer Docs"
+msgstr ""
+
+#: smstunnel.php:319
+msgid "API Configuration"
+msgstr ""
+
+#: smstunnel.php:326
+msgid "Server URL"
+msgstr ""
+
+#: smstunnel.php:334
+msgid "API Key"
+msgstr ""
+
+#: smstunnel.php:342
+msgid "Device ID"
+msgstr ""
+
+#: smstunnel.php:351
+msgid "General Settings"
+msgstr ""
+
+#: smstunnel.php:358
+msgid "Language"
+msgstr ""
+
+#: smstunnel.php:367
+msgid "Two-Factor Authentication (2FA)"
+msgstr ""
+
+#: smstunnel.php:374
+msgid "WordPress Login 2FA"
+msgstr ""
+
+#: smstunnel.php:382
+msgid "Require 2FA for roles"
+msgstr ""
+
+#: smstunnel.php:390
+msgid "Code expiry (minutes)"
+msgstr ""
+
+#: smstunnel.php:398
+msgid "Code length"
+msgstr ""
+
+#: smstunnel.php:406
+msgid "2FA Message Template"
+msgstr ""
+
+#: smstunnel.php:414
+msgid "Server Fallback"
+msgstr ""
+
+#: smstunnel.php:422
+msgid "Remember Device"
+msgstr ""
+
+#: smstunnel.php:430
+msgid "Remember Duration (days)"
+msgstr ""
+
+#: smstunnel.php:439
+msgid "End-to-End Encryption"
+msgstr ""
+
+#: smstunnel.php:446
+msgid "Device Public Key"
+msgstr ""
+
+#: smstunnel.php:454
+msgid "Hybrid Encryption (v2)"
+msgstr ""
+
+#. translators: %s: link to dashboard
+#: smstunnel.php:478
+#, php-format
+msgid "Configure your SMSTunnel API credentials. Get your API key from %s"
+msgstr ""
+
+#: smstunnel.php:491
+msgid "API endpoint URL: https://smstunnel.io/api/v1"
+msgstr ""
+
+#: smstunnel.php:517
+msgid "API key is invalid or expired"
+msgstr ""
+
+#: smstunnel.php:530
+msgid "Connected"
+msgstr ""
+
+#: smstunnel.php:542
+#: smstunnel.php:824
+#: smstunnel.php:1466
+msgid "Device:"
+msgstr ""
+
+#: smstunnel.php:542
+#: smstunnel.php:815
+#: smstunnel.php:1046
+#: smstunnel.php:1742
+msgid "Phone"
+msgstr ""
+
+#: smstunnel.php:549
+msgid "API Key:"
+msgstr ""
+
+#: smstunnel.php:554
+msgid "Are you sure you want to disconnect?"
+msgstr ""
+
+#: smstunnel.php:555
+msgid "Disconnect"
+msgstr ""
+
+#: smstunnel.php:574
+msgid "Connection Error"
+msgstr ""
+
+#: smstunnel.php:586
+msgid "Previously connected as:"
+msgstr ""
+
+#: smstunnel.php:593
+msgid "Reconnect"
+msgstr ""
+
+#: smstunnel.php:605
+msgid "Connect with API Key"
+msgstr ""
+
+#: smstunnel.php:608
+msgid "Connect"
+msgstr ""
+
+#: smstunnel.php:610
+msgid "Get your API key from smstunnel.io"
+msgstr ""
+
+#: smstunnel.php:615
+msgid "Connect with"
+msgstr ""
+
+#: smstunnel.php:621
+msgid "Google"
+msgstr ""
+
+#: smstunnel.php:627
+msgid "Facebook"
+msgstr ""
+
+#: smstunnel.php:635
+msgid "Scan QR Code"
+msgstr ""
+
+#: smstunnel.php:640
+msgid "Scan with SMSTunnel app"
+msgstr ""
+
+#: smstunnel.php:646
+msgid "Connect with Email"
+msgstr ""
+
+#: smstunnel.php:648
+msgid "Email"
+msgstr ""
+
+#: smstunnel.php:649
+msgid "Password"
+msgstr ""
+
+#: smstunnel.php:650
+msgid "Login"
+msgstr ""
+
+#. translators: %s: registration URL
+#: smstunnel.php:653
+#, php-format
+msgid "Don't have an account? <a href=\"%s\" target=\"_blank\">Register</a>"
+msgstr ""
+
+#: smstunnel.php:670
+msgid "Optional. Specify a device ID to use for sending SMS. Leave empty to use any available device."
+msgstr ""
+
+#: smstunnel.php:677
+msgid "General plugin settings."
+msgstr ""
+
+#. translators: %s: site locale code
+#: smstunnel.php:689
+#, php-format
+msgid "Site default (%s)"
+msgstr ""
+
+#: smstunnel.php:700
+msgid "Select the language for SMS messages. Default uses the site language."
+msgstr ""
+
+#: smstunnel.php:707
+msgid "Add SMS-based two-factor authentication. Users need a phone number in their profile."
+msgstr ""
+
+#: smstunnel.php:716
+msgid "Enable SMS 2FA for WordPress login (wp-login.php)"
+msgstr ""
+
+#: smstunnel.php:725
+msgid "Allow login without 2FA when SMS server is unavailable"
+msgstr ""
+
+#: smstunnel.php:726
+msgid "Security note: When enabled, users can login without 2FA if the SMS server cannot be reached. This prevents lockouts but reduces security."
+msgstr ""
+
+#: smstunnel.php:735
+msgid "Allow users to remember this device"
+msgstr ""
+
+#: smstunnel.php:736
+msgid "Users can skip 2FA on trusted devices. Device trust is based on browser and IP address."
+msgstr ""
+
+#: smstunnel.php:745
+msgid "days"
+msgstr ""
+
+#: smstunnel.php:746
+msgid "How long a device stays trusted before requiring 2FA again."
+msgstr ""
+
+#: smstunnel.php:763
+msgid "Select which user roles require 2FA."
+msgstr ""
+
+#: smstunnel.php:772
+msgid "minutes"
+msgstr ""
+
+#: smstunnel.php:783
+msgid "digits"
+msgstr ""
+
+#: smstunnel.php:792
+#: smstunnel.php:2349
+#: smstunnel.php:2814
+msgid "Your {site_name} verification code is: {code}. Valid for {expiry} minutes."
+msgstr ""
+
+#: smstunnel.php:795
+msgid "Placeholders: {code}, {site_name}, {expiry}"
+msgstr ""
+
+#: smstunnel.php:802
+msgid "Enable end-to-end encryption so only your phone can read the words of your texts. The server cannot decrypt them. The number stays visible to it, so your Messages page can show who each text went to."
+msgstr ""
+
+#: smstunnel.php:821
+msgid "E2E Encryption Active"
+msgstr ""
+
+#: smstunnel.php:825
+#: smstunnel.php:1467
+msgid "Fingerprint:"
+msgstr ""
+
+#: smstunnel.php:826
+msgid "Paired:"
+msgstr ""
+
+#: smstunnel.php:828
+msgid "All SMS messages are encrypted before leaving WordPress."
+msgstr ""
+
+#: smstunnel.php:829
+#: smstunnel.php:1472
+msgid "Remove E2E Pairing"
+msgstr ""
+
+#: smstunnel.php:834
+msgid "Pair your phone to enable end-to-end encryption. Messages will be encrypted before leaving WordPress."
+msgstr ""
+
+#: smstunnel.php:837
+#: smstunnel.php:1464
+msgid "Start E2E Pairing"
+msgstr ""
+
+#: smstunnel.php:861
+msgid "Use hybrid encryption (v2)"
+msgstr ""
+
+#: smstunnel.php:864
+msgid "Encrypts long messages reliably using AES-256-GCM + RSA-OAEP instead of plain RSA. Requires an up-to-date SMSTunnel app that supports v2 pairing. Leave OFF until your phone app is updated and you have tested a message end-to-end. When OFF, the original (v1) encryption is used."
+msgstr ""
+
+#: smstunnel.php:886
+msgid "Test Connection"
+msgstr ""
+
+#: smstunnel.php:889
+msgid "Test API Connection"
+msgstr ""
+
+#: smstunnel.php:894
+msgid "Save Settings"
+msgstr ""
+
+#: smstunnel.php:912
+msgid "Send a Test SMS"
+msgstr ""
+
+#: smstunnel.php:916
+#: smstunnel.php:2114
+#: smstunnel.php:2857
+msgid "Phone Number"
+msgstr ""
+
+#: smstunnel.php:919
+msgid "Use E.164 format (e.g., +40712345678)"
+msgstr ""
+
+#: smstunnel.php:925
+msgid "Enter your message..."
+msgstr ""
+
+#: smstunnel.php:954
+#: smstunnel.php:1514
+msgid "Phone and message are required."
+msgstr ""
+
+#: smstunnel.php:955
+#: smstunnel.php:2165
+#: smstunnel.php:2200
+msgid "Sending..."
+msgstr ""
+
+#: smstunnel.php:956
+#: smstunnel.php:1453
+msgid "Request failed."
+msgstr ""
+
+#: smstunnel.php:1018
+msgid "All"
+msgstr ""
+
+#: smstunnel.php:1024
+msgid "Sent"
+msgstr ""
+
+#: smstunnel.php:1030
+msgid "Failed"
+msgstr ""
+
+#: smstunnel.php:1036
+msgid "Pending"
+msgstr ""
+
+#: smstunnel.php:1045
+msgid "ID"
+msgstr ""
+
+#: smstunnel.php:1049
+msgid "Type"
+msgstr ""
+
+#: smstunnel.php:1050
+msgid "Source"
+msgstr ""
+
+#: smstunnel.php:1051
+msgid "Date"
+msgstr ""
+
+#: smstunnel.php:1057
+msgid "No SMS messages found."
+msgstr ""
+
+#: smstunnel.php:1150
+msgid "Inbox - Received SMS"
+msgstr ""
+
+#: smstunnel.php:1159
+msgid "Filter by phone:"
+msgstr ""
+
+#: smstunnel.php:1161
+msgid "Filter"
+msgstr ""
+
+#: smstunnel.php:1163
+msgid "Clear"
+msgstr ""
+
+#: smstunnel.php:1168
+msgid "Refresh"
+msgstr ""
+
+#. translators: %d: number of messages
+#: smstunnel.php:1173
+#, php-format
+msgid "Total: %d messages"
+msgstr ""
+
+#: smstunnel.php:1181
+msgid "From"
+msgstr ""
+
+#: smstunnel.php:1183
+msgid "Device"
+msgstr ""
+
+#: smstunnel.php:1184
+msgid "Received"
+msgstr ""
+
+#: smstunnel.php:1190
+msgid "No received messages found."
+msgstr ""
+
+#: smstunnel.php:1216
+msgid "[E2E Encrypted - Viewable only in mobile app]"
+msgstr ""
+
+#: smstunnel.php:1289
 msgid "Received texts stay private"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1290
 msgid "For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. You can read and answer them on your computer at smstunnel.io."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1291
 msgid "Texts show up there once \"Sync received texts\" is turned on in the SMSTunnel app."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1293
 msgid "Open Messages on smstunnel.io"
 msgstr ""
 
 #. translators: 1: "API Keys" link to the smstunnel.io dashboard, 2: name of the switch on that page
-#: smstunnel.php
+#: smstunnel.php:1300
 #, php-format
 msgid "If this site uses a personal API key that you created on smstunnel.io, the owner of the key can allow it to read received texts: open %1$s in the smstunnel.io dashboard and turn on \"%2$s\" for that key."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1301
 msgid "API Keys"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1302
 msgid "Allow reading received messages"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1316
 msgid "The API key saved on this site is no longer valid"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1317
 msgid "smstunnel.io did not accept it: the key may have been revoked, deleted or deactivated. Link the site again with Quick Setup, or enter a new API key in Settings. Until then, this site cannot send texts either."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1330
 msgid "This site is not linked to SMSTunnel yet."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1341
 msgid "Could not reach smstunnel.io"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1342
 msgid "Check that this site can connect to the internet, then try again in a few minutes."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1344
 msgid "smstunnel.io is temporarily unavailable"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1345
+#: smstunnel.php:1354
 msgid "Please try again in a few minutes."
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1353
 msgid "Could not load received texts"
 msgstr ""
 
 #. translators: %s: technical error details, e.g. "cURL error 28: Operation timed out"
-#: smstunnel.php
+#: smstunnel.php:1368
 #, php-format
 msgid "Details: %s"
 msgstr ""
 
-#: smstunnel.php
+#: smstunnel.php:1372
 msgid "Try again"
+msgstr ""
+
+#: smstunnel.php:1386
+msgid "Developer Documentation"
+msgstr ""
+
+#: smstunnel.php:1389
+msgid "Sending SMS from Your Code"
+msgstr ""
+
+#: smstunnel.php:1390
+msgid "Use the global function to send SMS from anywhere in your WordPress code:"
+msgstr ""
+
+#: smstunnel.php:1408
+msgid "Using Action Hook"
+msgstr ""
+
+#: smstunnel.php:1452
+msgid "Testing..."
+msgstr ""
+
+#: smstunnel.php:1454
+msgid "Connecting..."
+msgstr ""
+
+#: smstunnel.php:1455
+msgid "Connected! Reloading..."
+msgstr ""
+
+#: smstunnel.php:1456
+msgid "Connection failed"
+msgstr ""
+
+#: smstunnel.php:1457
+#: smstunnel.php:2168
+#: smstunnel.php:2203
+msgid "Verifying..."
+msgstr ""
+
+#: smstunnel.php:1458
+#: smstunnel.php:1960
+#: smstunnel.php:2031
+msgid "Connected successfully!"
+msgstr ""
+
+#: smstunnel.php:1459
+msgid "Verification failed"
+msgstr ""
+
+#: smstunnel.php:1460
+msgid "Starting..."
+msgstr ""
+
+#: smstunnel.php:1461
+msgid "Waiting for phone..."
+msgstr ""
+
+#: smstunnel.php:1462
+msgid "Open SMSTunnel app → Settings → Encryption Settings → Scan E2E QR"
+msgstr ""
+
+#: smstunnel.php:1463
+msgid "Cancel Pairing"
+msgstr ""
+
+#: smstunnel.php:1465
+msgid "E2E Pairing Complete!"
+msgstr ""
+
+#: smstunnel.php:1468
+msgid "Refreshing page..."
+msgstr ""
+
+#: smstunnel.php:1469
+msgid "Pairing expired. Please try again."
+msgstr ""
+
+#: smstunnel.php:1470
+msgid "Are you sure you want to remove E2E encryption? Messages will no longer be encrypted."
+msgstr ""
+
+#: smstunnel.php:1471
+msgid "Removing..."
+msgstr ""
+
+#: smstunnel.php:1507
+#: smstunnel.php:1533
+#: smstunnel.php:1559
+#: smstunnel.php:1632
+#: smstunnel.php:1688
+#: smstunnel.php:1774
+#: smstunnel.php:1909
+#: smstunnel.php:1977
+msgid "Permission denied."
+msgstr ""
+
+#: smstunnel.php:1520
+msgid "SMS sent successfully!"
+msgstr ""
+
+#. translators: %1$d: total devices, %2$d: online devices
+#: smstunnel.php:1542
+#, php-format
+msgid "Connected! %1$d device(s) found, %2$d online."
+msgstr ""
+
+#: smstunnel.php:1585
+#: smstunnel.php:1663
+#: smstunnel.php:1719
+msgid "Connection failed: "
+msgstr ""
+
+#: smstunnel.php:1617
+msgid "API key verified successfully!"
+msgstr ""
+
+#: smstunnel.php:1621
+msgid "Verification failed. Status: "
+msgstr ""
+
+#: smstunnel.php:1676
+msgid "Failed to start pairing"
+msgstr ""
+
+#: smstunnel.php:1693
+msgid "Token is required."
+msgstr ""
+
+#: smstunnel.php:1760
+msgid "Pairing expired or not found."
+msgstr ""
+
+#: smstunnel.php:1762
+msgid "Failed to check status"
+msgstr ""
+
+#: smstunnel.php:1808
+msgid "Invalid OAuth state. Please try again."
+msgstr ""
+
+#: smstunnel.php:1887
+msgid "Security check failed."
+msgstr ""
+
+#: smstunnel.php:1917
+msgid "Invalid authentication data."
+msgstr ""
+
+#: smstunnel.php:1964
+msgid "Authentication failed."
+msgstr ""
+
+#: smstunnel.php:1985
+msgid "Please enter email and password."
+msgstr ""
+
+#: smstunnel.php:2035
+msgid "Invalid email or password."
+msgstr ""
+
+#: smstunnel.php:2092
+#: smstunnel.php:2124
+msgid "Verification Code"
+msgstr ""
+
+#. translators: %d: number of days
+#: smstunnel.php:2103
+#, php-format
+msgid "Remember this device for %d days"
+msgstr ""
+
+#: smstunnel.php:2119
+#: smstunnel.php:2166
+#: smstunnel.php:2201
+msgid "Send Verification Code"
+msgstr ""
+
+#: smstunnel.php:2129
+#: smstunnel.php:2169
+#: smstunnel.php:2204
+msgid "Verify Code"
+msgstr ""
+
+#: smstunnel.php:2135
+#: smstunnel.php:2171
+msgid "Skip - I don't have my phone"
+msgstr ""
+
+#: smstunnel.php:2138
+msgid "You will need to add your phone number later from your profile."
+msgstr ""
+
+#: smstunnel.php:2156
+#: smstunnel.php:2191
+msgid "Checking..."
+msgstr ""
+
+#: smstunnel.php:2157
+#: smstunnel.php:2192
+msgid "Verifying credentials..."
+msgstr ""
+
+#: smstunnel.php:2158
+#: smstunnel.php:2193
+msgid "Please enter the verification code"
+msgstr ""
+
+#: smstunnel.php:2159
+#: smstunnel.php:2194
+msgid "Request timeout. Please try again."
+msgstr ""
+
+#: smstunnel.php:2160
+#: smstunnel.php:2195
+msgid "Connection error. Please try again."
+msgstr ""
+
+#: smstunnel.php:2161
+#: smstunnel.php:2196
+msgid "Server error. Please try again."
+msgstr ""
+
+#: smstunnel.php:2162
+#: smstunnel.php:2197
+msgid "Logging in..."
+msgstr ""
+
+#: smstunnel.php:2163
+#: smstunnel.php:2198
+msgid "SMS server unavailable - logging in without 2FA"
+msgstr ""
+
+#: smstunnel.php:2164
+#: smstunnel.php:2199
+msgid "Please enter your phone number."
+msgstr ""
+
+#: smstunnel.php:2167
+#: smstunnel.php:2202
+msgid "Please enter the verification code."
+msgstr ""
+
+#: smstunnel.php:2170
+#: smstunnel.php:2205
+msgid "Skipping..."
+msgstr ""
+
+#: smstunnel.php:2172
+#: smstunnel.php:2207
+msgid "Error. Please try again."
+msgstr ""
+
+#: smstunnel.php:2206
+msgid "Skip - I do not have my phone"
+msgstr ""
+
+#: smstunnel.php:2223
+msgid "Username and password required."
+msgstr ""
+
+#: smstunnel.php:2229
+msgid "Invalid username or password."
+msgstr ""
+
+#: smstunnel.php:2239
+msgid "SMS service unavailable - logging in without 2FA"
+msgstr ""
+
+#: smstunnel.php:2284
+msgid "Phone number required for 2FA. Please enter your phone number."
+msgstr ""
+
+#: smstunnel.php:2303
+msgid "Invalid phone - 2FA bypassed"
+msgstr ""
+
+#: smstunnel.php:2306
+msgid "Invalid phone number format."
+msgstr ""
+
+#. translators: %s: masked phone number
+#: smstunnel.php:2331
+#, php-format
+msgid "Code already sent to %s"
+msgstr ""
+
+#: smstunnel.php:2341
+#: smstunnel.php:2426
+#: smstunnel.php:2429
+msgid "Too many requests, please try again later."
+msgstr ""
+
+#. translators: %s: masked phone number
+#: smstunnel.php:2367
+#, php-format
+msgid "Code sent to %s"
+msgstr ""
+
+#: smstunnel.php:2372
+msgid "Failed to send code."
+msgstr ""
+
+#: smstunnel.php:2386
+msgid "SMS unavailable - 2FA bypassed"
+msgstr ""
+
+#: smstunnel.php:2406
+#: smstunnel.php:2476
+#: smstunnel.php:2534
+msgid "Session expired. Please try logging in again."
+msgstr ""
+
+#: smstunnel.php:2412
+msgid "Invalid phone number format. Please use international format (e.g., +40712345678)."
+msgstr ""
+
+#: smstunnel.php:2417
+msgid "Premium-rate numbers are not allowed. Please use a standard mobile number."
+msgstr ""
+
+#. translators: %1$s: site name, %2$s: verification code, %3$d: minutes
+#: smstunnel.php:2445
+#, php-format
+msgid "Your %1$s phone verification code is: %2$s. Valid for %3$d minutes."
+msgstr ""
+
+#. translators: %s: masked phone number
+#: smstunnel.php:2457
+#, php-format
+msgid "Verification code sent to %s"
+msgstr ""
+
+#: smstunnel.php:2460
+msgid "Failed to send verification code."
+msgstr ""
+
+#: smstunnel.php:2484
+msgid "Verification code expired. Please request a new code."
+msgstr ""
+
+#: smstunnel.php:2495
+msgid "Too many attempts. Please request a new code."
+msgstr ""
+
+#: smstunnel.php:2500
+msgid "Invalid verification code."
+msgstr ""
+
+#: smstunnel.php:2518
+msgid "Phone verified successfully! You can now log in."
+msgstr ""
+
+#: smstunnel.php:2544
+msgid "Phone setup skipped. Please add your phone number from your profile."
+msgstr ""
+
+#: smstunnel.php:2747
+msgid "<strong>Error:</strong> Verification code expired. Please try again."
+msgstr ""
+
+#: smstunnel.php:2758
+msgid "<strong>Error:</strong> Too many attempts. Please request a new code."
+msgstr ""
+
+#: smstunnel.php:2763
+msgid "<strong>Error:</strong> Invalid verification code."
+msgstr ""
+
+#: smstunnel.php:2783
+msgid "<strong>2FA Required:</strong> Please enter the verification code sent to your phone."
+msgstr ""
+
+#: smstunnel.php:2798
+msgid "<strong>Error:</strong> No phone number configured. Please reload and complete phone setup."
+msgstr ""
+
+#: smstunnel.php:2803
+msgid "<strong>Error:</strong> Invalid phone number format. Please update your phone in your profile."
+msgstr ""
+
+#. translators: %1$s: masked phone number, %2$s: code prefix
+#: smstunnel.php:2831
+#, php-format
+msgid "<strong>2FA Required:</strong> Verification code sent to %1$s. Enter code with prefix <strong>%2$s</strong>."
+msgstr ""
+
+#. translators: %s: error message
+#: smstunnel.php:2844
+#, php-format
+msgid "<strong>Error:</strong> Failed to send verification code: %s"
+msgstr ""
+
+#: smstunnel.php:2854
+msgid "SMSTunnel 2FA"
+msgstr ""
+
+#: smstunnel.php:2863
+msgid "Phone number in international format (e.g., +40712345678). Used for 2FA verification."
 msgstr ""

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/plugins/smstunnel
- * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.12
+ * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
+ * Version: 1.0.13
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -14,7 +14,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
  * @author Narcis Bodea <contact@narboweb.ro>
- * @copyright 2024-2025 NARBOWEB SRL
+ * @copyright 2024-2026 NARBOWEB SRL
  */
 
 if (!defined('ABSPATH')) {
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.12');
+define('SMSTUNNEL_VERSION', '1.0.13');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -172,6 +172,9 @@ class SMSTunnel {
         // Initialize REST API
         SMSTunnel_REST_API::get_instance();
         SMSTunnel_Quick_Setup::get_instance();
+
+        // SMS texts for other form plugins, loaded only when that plugin is active.
+        SMSTunnel_Integrations::load();
     }
 
     /**
@@ -182,6 +185,7 @@ class SMSTunnel {
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-encryption.php';
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-rest-api.php';
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-quick-setup.php';
+        require_once SMSTUNNEL_PLUGIN_DIR . 'includes/integrations/class-smstunnel-integrations.php';
     }
 
     /**

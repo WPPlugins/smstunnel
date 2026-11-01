@@ -76,3 +76,25 @@ $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ti
 $smstunnel_table_name = $wpdb->prefix . 'smstunnel_log';
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Uninstall cleanup
 $wpdb->query("DROP TABLE IF EXISTS {$smstunnel_table_name}");
+
+// Form integrations: remove the SMSTunnel texts set up in Fluent Forms and Forminator.
+// The form plugins may be inactive now, so their data is cleaned up directly.
+$smstunnel_ff_meta = $wpdb->prefix . 'fluentform_form_meta';
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup
+if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $smstunnel_ff_meta)) === $smstunnel_ff_meta) {
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Uninstall cleanup
+    $wpdb->query($wpdb->prepare("DELETE FROM {$smstunnel_ff_meta} WHERE meta_key IN (%s, %s)", 'smstunnel_sms_feeds', 'smstunnel_sms_2_feeds'));
+}
+$smstunnel_ff_modules = get_option('fluentform_global_modules_status');
+if (is_array($smstunnel_ff_modules) && isset($smstunnel_ff_modules['smstunnel_sms'])) {
+    unset($smstunnel_ff_modules['smstunnel_sms']);
+    update_option('fluentform_global_modules_status', $smstunnel_ff_modules, false);
+}
+
+delete_post_meta_by_key('forminator_addon_smstunnel_form_settings');
+delete_option('forminator_addon_smstunnel_version');
+delete_option('forminator_addon_smstunnel_settings');
+$smstunnel_frm_active = get_option('forminator_activated_addons');
+if (is_array($smstunnel_frm_active) && in_array('smstunnel', $smstunnel_frm_active, true)) {
+    update_option('forminator_activated_addons', array_values(array_diff($smstunnel_frm_active, array('smstunnel'))));
+}
