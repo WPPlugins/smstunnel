@@ -66,7 +66,7 @@ final class SMSTunnel_Forminator_Addon extends Forminator_Integration {
      *
      * @var string
      */
-    protected $_documentation = 'https://smstunnel.io/wordpress';
+    protected $_documentation = 'https://smstunnel.io/integrations/forminator/';
 
     /**
      * Website of the service.

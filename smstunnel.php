@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: SMSTunnel
- * Plugin URI: https://smstunnel.io/plugins/smstunnel
+ * Plugin URI: https://smstunnel.io/integrations/smstunnel/
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.14
+ * Version: 1.0.15
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.14');
+define('SMSTUNNEL_VERSION', '1.0.15');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -474,9 +474,9 @@ class SMSTunnel {
     public function api_section_callback() {
         echo '<p>' . wp_kses(
             sprintf(
-                /* translators: %s: link to dashboard */
+                /* translators: %s: link to the Apps page of the SMSTunnel dashboard */
                 __('Configure your SMSTunnel API credentials. Get your API key from %s', 'smstunnel'),
-                '<a href="https://smstunnel.io/dashboard/api-keys" target="_blank">smstunnel.io/dashboard</a>'
+                '<a href="https://dashboard.smstunnel.io/apps" target="_blank">dashboard.smstunnel.io</a>'
             ),
             array('a' => array('href' => array(), 'target' => array()))
         ) . '</p>';
@@ -611,7 +611,14 @@ class SMSTunnel {
         echo '<input type="hidden" name="smstunnel_api_key" id="smstunnel-api-key-hidden" value="' . esc_attr($value) . '">';
         echo '<button type="button" id="smstunnel-api-key-connect" class="button button-primary" style="width: 100%; margin-bottom: 8px;" disabled>' . esc_html__('Connect', 'smstunnel') . '</button>';
         echo '<div id="smstunnel-api-key-status" style="margin-bottom: 8px;"></div>';
-        echo '<p class="description" style="margin: 0; font-size: 12px;">' . esc_html__('Get your API key from smstunnel.io', 'smstunnel') . '</p>';
+        echo '<p class="description" style="margin: 0; font-size: 12px;">' . wp_kses(
+            sprintf(
+                /* translators: %s: link to the Apps page of the SMSTunnel dashboard */
+                __('Get your API key in %s: Apps, Add an app.', 'smstunnel'),
+                '<a href="https://dashboard.smstunnel.io/apps" target="_blank" rel="noopener noreferrer">' . esc_html__('your SMSTunnel dashboard', 'smstunnel') . '</a>'
+            ),
+            array('a' => array('href' => array(), 'target' => array(), 'rel' => array()))
+        ) . '</p>';
         echo '</div>';
 
         // Option 2: Social Login (Google/Facebook)
@@ -654,7 +661,7 @@ class SMSTunnel {
         echo '<button type="button" id="smstunnel-email-login" class="button button-primary" style="width: 100%;">' . esc_html__('Login', 'smstunnel') . '</button>';
         echo '<p class="description" style="margin: 5px 0 0 0; font-size: 12px; text-align: center;">';
         /* translators: %s: registration URL */
-echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Register</a>', 'smstunnel'), 'https://smstunnel.io/register'), array('a' => array('href' => array(), 'target' => array())));
+echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Register</a>', 'smstunnel'), 'https://dashboard.smstunnel.io/register'), array('a' => array('href' => array(), 'target' => array())));
         echo '</p>';
         echo '</div>';
         echo '</div>';
@@ -1291,19 +1298,19 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
             ?>
             <div class="notice notice-info">
                 <p><strong><?php esc_html_e('Received texts stay private', 'smstunnel'); ?></strong></p>
-                <p><?php esc_html_e('For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. You can read and answer them on your computer at smstunnel.io.', 'smstunnel'); ?></p>
+                <p><?php esc_html_e('For privacy, websites linked to SMSTunnel cannot read the texts your phone receives. You can read and answer them on your computer, in your SMSTunnel dashboard.', 'smstunnel'); ?></p>
                 <p><?php esc_html_e('Texts show up there once "Sync received texts" is turned on in the SMSTunnel app.', 'smstunnel'); ?></p>
                 <p>
-                    <a href="<?php echo esc_url('https://smstunnel.io/dashboard/messages'); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open Messages on smstunnel.io', 'smstunnel'); ?></a>
+                    <a href="<?php echo esc_url('https://dashboard.smstunnel.io/messages'); ?>" class="button button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open Messages in your dashboard', 'smstunnel'); ?></a>
                 </p>
                 <p>
                     <?php
                     echo wp_kses(
                         sprintf(
-                            /* translators: 1: "API Keys" link to the smstunnel.io dashboard, 2: name of the switch on that page */
-                            __('If this site uses a personal API key that you created on smstunnel.io, the owner of the key can allow it to read received texts: open %1$s in the smstunnel.io dashboard and turn on "%2$s" for that key.', 'smstunnel'),
-                            '<a href="' . esc_url('https://smstunnel.io/dashboard/api-keys') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('API Keys', 'smstunnel') . '</a>',
-                            esc_html__('Allow reading received messages', 'smstunnel')
+                            /* translators: 1: "Apps" link to the SMSTunnel dashboard, 2: name of the menu item for that app on that page */
+                            __('If this site uses an API key that you created in your SMSTunnel dashboard, the owner of the key can allow it to read received texts: open %1$s in the dashboard and choose "%2$s" in the menu of that app.', 'smstunnel'),
+                            '<a href="' . esc_url('https://dashboard.smstunnel.io/apps') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Apps', 'smstunnel') . '</a>',
+                            esc_html__('Allow reading received texts', 'smstunnel')
                         ),
                         array('a' => array('href' => array(), 'target' => array(), 'rel' => array()))
                     );

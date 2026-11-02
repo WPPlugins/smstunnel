@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 == Changelog ==
 
+= 1.0.15 =
+* Changed: The links to your SMSTunnel dashboard (your API key, Messages, Register) open the new dashboard at dashboard.smstunnel.io. To let an API key read received texts, open Apps in the dashboard and choose "Allow reading received texts" in the menu of that app.
+* Fixed: The plugin's home page and the Forminator documentation link went to pages that no longer exist.
+
 = 1.0.14 =
 * Fixed: After "Connect with API Key", Settings now shows the site as connected. The key was saved and texts went out, but the page went back to the connection options.
 * Fixed: The "Send SMS" request of this plugin is now answered by this plugin alone, whatever order plugins load in. It still leaves the order page box of SMSTunnel for WooCommerce 1.0.4 and older to that add-on; from 1.0.5 the add-on has its own request.
@@ -188,6 +192,12 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.15 =
+The links to your SMSTunnel dashboard now open dashboard.smstunnel.io.
+
+= 1.0.14 =
+After Connect with API Key, Settings shows the site as connected.
 
 = 1.0.13 =
 New: texts for Fluent Forms and Forminator forms, to you and to the person who filled in the form.
