@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,10 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.14 =
+* Fixed: After "Connect with API Key", Settings now shows the site as connected. The key was saved and texts went out, but the page went back to the connection options.
+* Fixed: The "Send SMS" request of this plugin is now answered by this plugin alone, whatever order plugins load in. It still leaves the order page box of SMSTunnel for WooCommerce 1.0.4 and older to that add-on; from 1.0.5 the add-on has its own request.
 
 = 1.0.13 =
 * New: SMS notifications for Fluent Forms and Forminator forms, built in. When one of these plugins is active, you can add "SMSTunnel SMS" (a text to you or your team) and "SMSTunnel SMS (2) Autoresponder" (a confirmation text to the person who filled in the form) to any form. Both work with the free versions.

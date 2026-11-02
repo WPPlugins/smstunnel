@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/plugins/smstunnel
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.13
+ * Version: 1.0.14
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.13');
+define('SMSTUNNEL_VERSION', '1.0.14');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -140,8 +140,8 @@ class SMSTunnel {
         // Admin scripts
         add_action('admin_enqueue_scripts', array($this, 'admin_scripts'));
 
-        // AJAX handlers
-        add_action('wp_ajax_smstunnel_send_sms', array($this, 'ajax_send_sms'));
+        // AJAX handlers. The core owns smstunnel_send_sms: priority 5 so it answers before any add-on.
+        add_action('wp_ajax_smstunnel_send_sms', array($this, 'ajax_send_sms'), 5);
         add_action('wp_ajax_smstunnel_test_connection', array($this, 'ajax_test_connection'));
         add_action('wp_ajax_smstunnel_social_login', array($this, 'ajax_social_login'));
         add_action('wp_ajax_smstunnel_email_login', array($this, 'ajax_email_login'));
@@ -504,7 +504,9 @@ class SMSTunnel {
         // Connected via OAuth (has user info) or via Quick Setup (has API key + completed status)
         $has_oauth_user = !empty($user) && is_array($user) && !empty($user['email']);
         $has_quick_setup = !empty($value) && $setup_status === 'completed';
-        $is_connected = !empty($value) && ($has_oauth_user || $has_quick_setup);
+        // A key saved with "Connect with API Key" was checked with the server first, and
+        // test_connection() below checks it again on every visit, so a saved key means connected.
+        $is_connected = !empty($value);
 
         // Verify API key is still valid on server
         $key_valid = false;
@@ -537,9 +539,11 @@ class SMSTunnel {
                 if (!empty($user['firstName']) || !empty($user['lastName'])) {
                     echo ' <span style="color: #888;">(' . esc_html($user['email']) . ')</span>';
                 }
-            } else {
+            } elseif ($has_quick_setup) {
                 // Quick Setup - show device name
                 echo '<span style="color: #555;">' . esc_html__('Device:', 'smstunnel') . ' ' . esc_html($setup_device ?: __('Phone', 'smstunnel')) . '</span>';
+            } else {
+                echo '<span style="color: #555;">' . esc_html__('With an API key from your SMSTunnel dashboard', 'smstunnel') . '</span>';
             }
             echo '</div>';
             echo '</div>';
@@ -1502,6 +1506,12 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
      */
     public function ajax_send_sms() {
         check_ajax_referer('smstunnel_nonce', 'nonce');
+
+        // SMSTunnel for WooCommerce 1.0.4 and older post their order page "Send SMS" box
+        // here too. Leave those requests to the add-on's own handler (1.0.5+ has its own action).
+        if (isset($_POST['order_id']) && defined('SMSTUNNEL_WC_VERSION') && version_compare(SMSTUNNEL_WC_VERSION, '1.0.5', '<')) {
+            return;
+        }
 
         if (!current_user_can('manage_options')) {
             wp_send_json_error(array('message' => __('Permission denied.', 'smstunnel')));
