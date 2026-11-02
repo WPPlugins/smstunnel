@@ -17,6 +17,12 @@
         init: function() {
             this.startTime = Date.now();
 
+            // A QR code kept from an earlier visit may have less than the usual 5 minutes left.
+            var expiresIn = parseInt(smstunnelQuickSetup.expiresIn, 10);
+            if (expiresIn > 0) {
+                this.maxPollTime = Math.min(this.maxPollTime, expiresIn * 1000);
+            }
+
             if (smstunnelQuickSetup.pairingError) {
                 this.showError(smstunnelQuickSetup.pairingError + ' ' + smstunnelQuickSetup.strings.qrError);
                 return;

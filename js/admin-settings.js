@@ -13,6 +13,20 @@
 
     var i18n = smstunnelAdmin.i18n || {};
 
+    // Show a fresh phone status in the connection box at the top of the page, without reloading it
+    // (a reload would lose settings not saved yet).
+    function updateConnectionBox(status) {
+        var tone = (smstunnelAdmin.tones || {})[status.tone];
+        var $box = $('#smstunnel-connection-box');
+        if (!tone || !$box.length) {
+            return;
+        }
+        $box.css({ 'background': tone.background, 'border-color': tone.border });
+        $('#smstunnel-connection-icon').attr('class', 'dashicons ' + tone.icon).css('color', tone.color);
+        $('#smstunnel-connection-title').text(status.title).css('color', tone.color);
+        $('#smstunnel-connection-text').text(status.text).toggle(status.text !== '');
+    }
+
     $(function() {
         // Test Connection button
         $('#smstunnel-test-connection').on('click', function() {
@@ -34,6 +48,9 @@
                     var errorMsg = (response.data ? response.data.message : 'Error');
                     var $span = $('<span style="color:red;"></span>').text(errorMsg);
                     $result.empty().append($span);
+                }
+                if (response.data && response.data.status) {
+                    updateConnectionBox(response.data.status);
                 }
             }).fail(function() {
                 $btn.prop('disabled', false);

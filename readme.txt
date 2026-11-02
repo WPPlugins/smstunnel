@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,7 +67,7 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted), when verifying API connections, and when an administrator opens the Dashboard or Plugins screen, to check that a phone is linked and online (at most every 10 minutes while no phone is online, otherwise every 6 hours)
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted), when verifying API connections, and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
   * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include
@@ -97,6 +97,14 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.17 =
+* New: The Dashboard alert also tells you when SMSTunnel can't connect because the API key was revoked or is invalid, for example after the connection was removed in the app.
+* Improved: SMSTunnel > Settings says whether a phone is linked and online, in the same words as the alert. It no longer waits up to 30 seconds when smstunnel.io doesn't answer. "Test API Connection" still checks right away and updates the status.
+* Fixed: Disconnect, and "Reset and setup again" in Quick Setup, now forget everything about the account: its phones, the Device ID, the end-to-end encryption pairing and the QR code. If you then connect another account, texts never go to the old phone. Only administrators can disconnect.
+* Fixed: Quick Setup asks smstunnel.io for a QR code only when it shows one, and shows the same code again while it is valid. It used to ask three times on every visit, even after setup.
+* Fixed: "Reset and setup again" in Quick Setup could stop halfway on sites without WooCommerce.
+* Fixed: "Connect with API Key" checks the key only with your SMSTunnel server, the same way "Test API Connection" does.
 
 = 1.0.16 =
 * New: An alert on the Dashboard and Plugins screens tells you when your site can't send texts yet: SMSTunnel isn't set up, no phone is linked to your account, or your phone hasn't been online for more than a day. It says what to do next and goes away once that's done. Administrators can hide it for 7 days; it comes back if the problem is still there.
@@ -196,6 +204,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.17 =
+Settings shows whether your phone is linked and online, and Disconnect forgets the old account's phones.
 
 = 1.0.16 =
 The Dashboard now tells you when SMSTunnel can't send texts yet, and what to do next.

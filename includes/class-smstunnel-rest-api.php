@@ -177,13 +177,13 @@ class SMSTunnel_REST_API {
             ), 400);
         }
 
+        // Complete setup (this forgets the data of an earlier connection, so it comes first)
+        $result = SMSTunnel_Quick_Setup::complete_setup($api_key, $device_name);
+
         // Save server's public key if provided (WordPress format only)
         if (!empty($server_public_key)) {
             SMSTunnel_Encryption::set_server_public_key($server_public_key);
         }
-
-        // Complete setup
-        $result = SMSTunnel_Quick_Setup::complete_setup($api_key, $device_name);
 
         if ($result) {
             return new WP_REST_Response(array(
@@ -231,10 +231,13 @@ class SMSTunnel_REST_API {
     public function get_qr_data($request) {
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-quick-setup.php';
 
+        // One pairing for both fields: the one still valid, or a new one.
+        $qr_data = SMSTunnel_Quick_Setup::get_qr_data();
+
         return new WP_REST_Response(array(
             'success' => true,
-            'qr_content' => SMSTunnel_Quick_Setup::get_qr_content(),
-            'qr_data' => SMSTunnel_Quick_Setup::get_qr_data(),
+            'qr_content' => !empty($qr_data['qrData']) ? $qr_data['qrData'] : '',
+            'qr_data' => $qr_data,
         ), 200);
     }
 

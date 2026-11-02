@@ -20,6 +20,21 @@ class SMSTunnel_Quick_Setup {
     const OPTION_SETUP_TIMESTAMP = 'smstunnel_setup_timestamp';
 
     /**
+     * Token of the pairing whose QR code Quick Setup shows
+     */
+    const OPTION_PAIRING_TOKEN = 'smstunnel_pairing_token';
+
+    /**
+     * That pairing (token, QR data, expiry, poll URL), kept while it is valid
+     */
+    const PAIRING_TRANSIENT = 'smstunnel_pairing';
+
+    /**
+     * Seconds a kept pairing must still be valid to be shown again, so there is time to scan it
+     */
+    const PAIRING_MIN_LEFT = 60;
+
+    /**
      * Setup statuses
      */
     const STATUS_PENDING = 'pending';
@@ -52,6 +67,8 @@ class SMSTunnel_Quick_Setup {
     private function __construct() {
         add_action('admin_menu', array($this, 'add_menu_page'), 11);
         add_action('admin_enqueue_scripts', array($this, 'enqueue_scripts'));
+        // "Reset and setup again" goes through admin-post.php, so it can redirect before any output.
+        add_action('admin_post_smstunnel_reset_setup', array($this, 'handle_reset'));
 
         // Ensure site token exists
         if (empty(get_option(self::OPTION_SITE_TOKEN))) {
@@ -106,6 +123,12 @@ class SMSTunnel_Quick_Setup {
      * Set setup as completed
      */
     public static function complete_setup($api_key, $device_name = '') {
+        // Another key may belong to another account: nothing of an old connection may be used with it
+        // (also data left by a disconnect in version 1.0.16 or older, which kept it).
+        if (get_option('smstunnel_api_key', '') !== $api_key) {
+            self::clear_account_state();
+        }
+
         // Save API key
         update_option('smstunnel_api_key', $api_key);
 
@@ -117,12 +140,76 @@ class SMSTunnel_Quick_Setup {
             update_option(self::OPTION_SETUP_DEVICE, $device_name);
         }
 
+        // The QR code has been used.
+        self::clear_pairing();
+
         // The Dashboard alert asks about the phones again on its next load, even if the key is unchanged.
         if (class_exists('SMSTunnel_Setup_Notice')) {
             SMSTunnel_Setup_Notice::clear_status();
         }
 
         return true;
+    }
+
+    /**
+     * Whether setup is done: Quick Setup then shows "Setup Complete!" instead of a QR code.
+     *
+     * @return bool
+     */
+    public static function is_setup_complete() {
+        return self::get_setup_status() === self::STATUS_COMPLETED && !empty(get_option('smstunnel_api_key', ''));
+    }
+
+    /**
+     * Options that belong to the connected SMSTunnel account or its phones, apart from the API key.
+     *
+     * @return string[]
+     */
+    private static function account_options() {
+        return array(
+            'smstunnel_user',              // Name and email of the signed-in account
+            'smstunnel_access_token',      // Its sign-in tokens
+            'smstunnel_refresh_token',
+            'smstunnel_device_id',         // Phone chosen for sending (Settings > Device ID)
+            'smstunnel_e2e_key',           // End-to-end encryption: the paired phone's ID and public key
+            'smstunnel_e2e_device_id',     // Older end-to-end encryption settings
+            'smstunnel_device_public_key',
+            'smstunnel_server_public_key', // Key received with an older setup
+            self::OPTION_SETUP_DEVICE,     // Name of the phone that scanned the QR code
+            'smstunnel_setup_error',
+        );
+    }
+
+    /**
+     * Forget the connected account's phones and sign-in, but not its API key.
+     *
+     * Runs before another key is saved, so nothing of the old connection, above all its phones,
+     * is used with the new one. Also forgets the QR code pairing and the cached phone status.
+     */
+    public static function clear_account_state() {
+        foreach (self::account_options() as $option) {
+            delete_option($option);
+        }
+        self::clear_pairing();
+
+        if (class_exists('SMSTunnel_Setup_Notice')) {
+            SMSTunnel_Setup_Notice::clear_status();
+        }
+    }
+
+    /**
+     * Forget the connected account entirely (Disconnect, "Reset and setup again").
+     *
+     * Clears the API key and everything clear_account_state() clears, sets Quick Setup back to its
+     * first step and makes a new site token, so a QR code shown before can't complete the setup.
+     * The site's own settings stay: server URL, language, 2FA, the hybrid encryption choice, form
+     * texts and the SMS history.
+     */
+    public static function forget_account() {
+        delete_option('smstunnel_api_key');
+        self::clear_account_state();
+        update_option(self::OPTION_SETUP_STATUS, self::STATUS_PENDING);
+        self::generate_site_token();
     }
 
     /**
@@ -137,11 +224,7 @@ class SMSTunnel_Quick_Setup {
      * Reset setup (for regenerating QR)
      */
     public static function reset_setup() {
-        self::generate_site_token();
-        update_option(self::OPTION_SETUP_STATUS, self::STATUS_PENDING);
-        delete_option(self::OPTION_SETUP_DEVICE);
-        delete_option('smstunnel_setup_error');
-        delete_option('smstunnel_api_key');
+        self::forget_account();
 
         // Regenerate encryption keys
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-encryption.php';
@@ -150,8 +233,64 @@ class SMSTunnel_Quick_Setup {
     }
 
     /**
+     * Handle "Reset and setup again" (admin-post.php), then go back to Quick Setup.
+     */
+    public function handle_reset() {
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Permission denied.', 'smstunnel'), 403);
+        }
+        check_admin_referer('smstunnel_reset_setup');
+
+        self::reset_setup();
+
+        wp_safe_redirect(admin_url('admin.php?page=smstunnel-quick-setup'));
+        exit;
+    }
+
+    /**
+     * Forget the QR code pairing.
+     */
+    public static function clear_pairing() {
+        delete_option(self::OPTION_PAIRING_TOKEN);
+        delete_transient(self::PAIRING_TRANSIENT);
+    }
+
+    /**
+     * Seconds until a pairing expires (0 if expired or unknown).
+     *
+     * @param array $pairing Pairing with 'expiresAt' (ISO 8601).
+     * @return int
+     */
+    private static function seconds_left($pairing) {
+        $expires = (isset($pairing['expiresAt']) && is_string($pairing['expiresAt'])) ? strtotime($pairing['expiresAt']) : false;
+        return $expires ? max(0, $expires - time()) : 0;
+    }
+
+    /**
+     * The pairing whose QR code Quick Setup shows: the kept one while it has at least a minute
+     * left, otherwise a new one from smstunnel.io.
+     *
+     * @return array 'success', with 'token', 'qrData', 'expiresAt', 'pollUrl' or with 'error'.
+     */
+    public static function get_pairing() {
+        $pairing = get_transient(self::PAIRING_TRANSIENT);
+
+        if (is_array($pairing)
+            && !empty($pairing['token'])
+            && !empty($pairing['qrData'])
+            && $pairing['token'] === get_option(self::OPTION_PAIRING_TOKEN, '')
+            && self::seconds_left($pairing) >= self::PAIRING_MIN_LEFT) {
+            $pairing['success'] = true;
+            return $pairing;
+        }
+
+        return self::create_pairing_token();
+    }
+
+    /**
      * Create pairing token via SMSTunnel API (v2 format)
-     * Uses /api/v1/pairing/public-create for universal QR codes
+     * Uses /api/v1/pairing/public-create for universal QR codes.
+     * Use get_pairing() to show a QR code: it reuses a pairing that is still valid.
      */
     public static function create_pairing_token() {
         $site_name = get_bloginfo('name');
@@ -184,29 +323,37 @@ class SMSTunnel_Quick_Setup {
         $code = wp_remote_retrieve_response_code($response);
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
-        if ($code === 200 && !empty($body['token'])) {
-            // Save pairing token for polling
-            update_option('smstunnel_pairing_token', $body['token']);
-            return array(
-                'success' => true,
-                'token' => $body['token'],
-                'qrData' => $body['qrData'],
-                'expiresAt' => $body['expiresAt'],
-                'pollUrl' => $body['pollUrl'],
+        if ($code === 200 && !empty($body['token']) && is_scalar($body['token']) && !empty($body['qrData']) && is_scalar($body['qrData'])) {
+            $pairing = array(
+                'token'     => (string) $body['token'],
+                'qrData'    => (string) $body['qrData'],
+                'expiresAt' => (isset($body['expiresAt']) && is_scalar($body['expiresAt'])) ? (string) $body['expiresAt'] : '',
+                'pollUrl'   => (isset($body['pollUrl']) && is_scalar($body['pollUrl'])) ? (string) $body['pollUrl'] : '',
             );
+
+            // The stored token is the one in the QR code shown; the pairing is kept while it is valid.
+            update_option(self::OPTION_PAIRING_TOKEN, $pairing['token']);
+            $seconds_left = self::seconds_left($pairing);
+            if ($seconds_left > 0) {
+                set_transient(self::PAIRING_TRANSIENT, $pairing, $seconds_left);
+            } else {
+                delete_transient(self::PAIRING_TRANSIENT);
+            }
+
+            return array('success' => true) + $pairing;
         }
 
         return array(
             'success' => false,
-            'error' => isset($body['message']) ? $body['message'] : __('Failed to create pairing token', 'smstunnel'),
+            'error' => (isset($body['message']) && is_string($body['message'])) ? $body['message'] : __('Failed to create pairing token', 'smstunnel'),
         );
     }
 
     /**
-     * Get QR code data - creates v2 pairing token from server
+     * Get QR code data (the pairing of get_pairing())
      */
     public static function get_qr_data() {
-        $result = self::create_pairing_token();
+        $result = self::get_pairing();
         if ($result['success']) {
             return $result;
         }
@@ -218,7 +365,7 @@ class SMSTunnel_Quick_Setup {
      * Get QR code content (base64 encoded from server)
      */
     public static function get_qr_content() {
-        $result = self::create_pairing_token();
+        $result = self::get_pairing();
         if ($result['success']) {
             return $result['qrData'];
         }
@@ -256,6 +403,11 @@ class SMSTunnel_Quick_Setup {
             SMSTUNNEL_VERSION
         );
 
+        // Setup done: the page shows no QR code, so it needs no pairing and no script.
+        if (self::is_setup_complete()) {
+            return;
+        }
+
         // QR Code library
         wp_enqueue_script(
             'qrcode-js',
@@ -273,8 +425,8 @@ class SMSTunnel_Quick_Setup {
             true
         );
 
-        // Create pairing token from server (v2 format)
-        $pairing = self::create_pairing_token();
+        // The QR code: the pairing still valid from an earlier visit, or a new one (v2 format).
+        $pairing = self::get_pairing();
 
         wp_localize_script('smstunnel-quick-setup', 'smstunnelQuickSetup', array(
             'ajax_url' => admin_url('admin-ajax.php'),
@@ -284,6 +436,7 @@ class SMSTunnel_Quick_Setup {
             'qrData' => !empty($pairing['qrData']) ? $pairing['qrData'] : '',
             'pairingToken' => !empty($pairing['token']) ? $pairing['token'] : '',
             'pollUrl' => !empty($pairing['pollUrl']) ? $pairing['pollUrl'] : '',
+            'expiresIn' => !empty($pairing['success']) ? self::seconds_left($pairing) : 0,
             'pairingError' => !empty($pairing['error']) ? $pairing['error'] : '',
             'serverUrl' => self::SERVER_URL,
             'strings' => array(
@@ -302,27 +455,14 @@ class SMSTunnel_Quick_Setup {
      * Render the quick setup page
      */
     public function render_page() {
-        // Check if already setup
-        $status = self::get_setup_status();
         $device_name = get_option(self::OPTION_SETUP_DEVICE, '');
-        $api_key = get_option('smstunnel_api_key', '');
 
-        // Handle reset action
-        if (isset($_GET['action']) && sanitize_text_field(wp_unslash($_GET['action'])) === 'reset' && isset($_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'smstunnel_reset_setup')) {
-            self::reset_setup();
-            wp_safe_redirect(admin_url('admin.php?page=smstunnel-quick-setup'));
-            exit;
-        }
-
-        // Get QR data
-        $qr_content = self::get_qr_content();
-        $qr_data = self::get_qr_data();
-
+        // The QR code data comes with the page's script (enqueue_scripts()); reset goes through handle_reset().
         ?>
         <div class="wrap smstunnel-quick-setup-wrap">
             <h1><?php esc_html_e('SMSTunnel Quick Setup', 'smstunnel'); ?></h1>
 
-            <?php if ($status === self::STATUS_COMPLETED && !empty($api_key)): ?>
+            <?php if (self::is_setup_complete()): ?>
                 <!-- Setup Completed View -->
                 <div class="smstunnel-setup-completed">
                     <div class="smstunnel-success-icon">
@@ -348,7 +488,7 @@ class SMSTunnel_Quick_Setup {
                         </a>
                     </div>
                     <p class="smstunnel-reset-link">
-                        <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=smstunnel-quick-setup&action=reset'), 'smstunnel_reset_setup')); ?>">
+                        <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=smstunnel_reset_setup'), 'smstunnel_reset_setup')); ?>">
                             <?php esc_html_e('Reset and setup again', 'smstunnel'); ?>
                         </a>
                     </p>

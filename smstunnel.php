@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.16
+ * Version: 1.0.17
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.16');
+define('SMSTUNNEL_VERSION', '1.0.17');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -508,34 +508,27 @@ class SMSTunnel {
         // Connected via OAuth (has user info) or via Quick Setup (has API key + completed status)
         $has_oauth_user = !empty($user) && is_array($user) && !empty($user['email']);
         $has_quick_setup = !empty($value) && $setup_status === 'completed';
-        // A key saved with "Connect with API Key" was checked with the server first, and
-        // test_connection() below checks it again on every visit, so a saved key means connected.
+        // A key saved with "Connect with API Key" was checked with the server first,
+        // so a saved key means connected; the box below says how the phones are doing.
         $is_connected = !empty($value);
 
-        // Verify API key is still valid on server
-        $key_valid = false;
-        $key_error = '';
         if ($is_connected) {
-            $api = new SMSTunnel_API();
-            $result = $api->test_connection();
-            // The Dashboard alert uses this fresh answer too.
-            SMSTunnel_Setup_Notice::remember_status($result);
-            $key_valid = $result['success'];
-            if (!$key_valid) {
-                $key_error = $result['error'] ?? __('API key is invalid or expired', 'smstunnel');
-            }
-        }
+            // The phones' status, in the words of the Dashboard alert: the kept one while all is well, asked
+            // again (5 seconds at most) when there is none or a problem may have been fixed since.
+            // "Test API Connection" below always checks again, and updates this box.
+            $box         = SMSTunnel_Setup_Notice::describe_status(SMSTunnel_Setup_Notice::get_settings_status());
+            $tones       = SMSTunnel_Setup_Notice::tones();
+            $tone        = $tones[$box['tone']];
+            $key_invalid = ('error' === $box['tone']);
 
-        // Show connected state
-        if ($is_connected && $key_valid) {
             echo '<div class="smstunnel-connected" style="max-width: 400px;">';
 
-            // Connected user info
-            echo '<div class="smstunnel-connected-user" style="padding: 20px; background: #e7f5e7; border: 1px solid #46b450; border-radius: 8px; margin-bottom: 15px;">';
-            echo '<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">';
-            echo '<svg width="24" height="24" viewBox="0 0 24 24" fill="#46b450"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
+            // Status and connected user info
+            echo '<div id="smstunnel-connection-box" class="smstunnel-connected-user" style="padding: 20px; background: ' . esc_attr($tone['background']) . '; border: 1px solid ' . esc_attr($tone['border']) . '; border-radius: 8px; margin-bottom: 15px;">';
+            echo '<div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;">';
+            echo '<span id="smstunnel-connection-icon" class="dashicons ' . esc_attr($tone['icon']) . '" style="flex-shrink: 0; width: 24px; height: 24px; font-size: 24px; color: ' . esc_attr($tone['color']) . ';" aria-hidden="true"></span>';
             echo '<div>';
-            echo '<strong style="font-size: 14px; color: #2e7d32;">' . esc_html__('Connected', 'smstunnel') . '</strong><br>';
+            echo '<strong id="smstunnel-connection-title" style="font-size: 14px; color: ' . esc_attr($tone['color']) . ';">' . esc_html($box['title']) . '</strong><br>';
             if ($has_oauth_user) {
                 $name = trim(($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? ''));
                 if (empty($name)) {
@@ -551,6 +544,7 @@ class SMSTunnel {
             } else {
                 echo '<span style="color: #555;">' . esc_html__('With an API key from your SMSTunnel dashboard', 'smstunnel') . '</span>';
             }
+            echo '<p id="smstunnel-connection-text" style="margin: 8px 0 0; color: #555;' . ('' === $box['text'] ? ' display: none;' : '') . '">' . esc_html($box['text']) . '</p>';
             echo '</div>';
             echo '</div>';
 
@@ -560,48 +554,20 @@ class SMSTunnel {
             echo '</div>';
             echo '</div>';
 
-            // Disconnect button
-            echo '<a href="' . esc_url(admin_url('admin.php?page=smstunnel&smstunnel_disconnect=1&_wpnonce=' . wp_create_nonce('smstunnel_disconnect'))) . '" class="button" style="margin-top: 10px; color: #a00;" onclick="return confirm(\'' . esc_js(__('Are you sure you want to disconnect?', 'smstunnel')) . '\');">';
-            echo esc_html__('Disconnect', 'smstunnel');
-            echo '</a>';
+            if ($key_invalid) {
+                // The key is refused: disconnect, then connect again
+                echo '<a href="' . esc_url(admin_url('admin.php?page=smstunnel&smstunnel_disconnect=1&_wpnonce=' . wp_create_nonce('smstunnel_disconnect'))) . '" class="button button-primary" style="margin-top: 10px;">';
+                echo esc_html__('Reconnect', 'smstunnel');
+                echo '</a>';
+            } else {
+                // Disconnect button
+                echo '<a href="' . esc_url(admin_url('admin.php?page=smstunnel&smstunnel_disconnect=1&_wpnonce=' . wp_create_nonce('smstunnel_disconnect'))) . '" class="button" style="margin-top: 10px; color: #a00;" onclick="return confirm(\'' . esc_js(__('Are you sure you want to disconnect?', 'smstunnel')) . '\');">';
+                echo esc_html__('Disconnect', 'smstunnel');
+                echo '</a>';
+            }
 
             // Hidden field to preserve API key
             echo '<input type="hidden" name="smstunnel_api_key" value="' . esc_attr($value) . '">';
-
-            echo '</div>';
-            return;
-        }
-
-        // Show invalid/expired API key error
-        if ($is_connected && !$key_valid) {
-            echo '<div class="smstunnel-connection-error" style="max-width: 400px;">';
-
-            // Error message
-            echo '<div style="padding: 20px; background: #fef0f0; border: 1px solid #d63638; border-radius: 8px; margin-bottom: 15px;">';
-            echo '<div style="display: flex; align-items: flex-start; gap: 12px;">';
-            echo '<svg width="24" height="24" viewBox="0 0 24 24" fill="#d63638" style="flex-shrink: 0;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
-            echo '<div>';
-            echo '<strong style="font-size: 14px; color: #d63638;">' . esc_html__('Connection Error', 'smstunnel') . '</strong><br>';
-            echo '<span style="color: #555;">' . esc_html($key_error) . '</span>';
-            echo '</div>';
-            echo '</div>';
-
-            // Show stored user info
-            $name = trim(($user['firstName'] ?? '') . ' ' . ($user['lastName'] ?? ''));
-            if (empty($name)) {
-                $name = $user['email'] ?? '';
-            }
-            if (!empty($name)) {
-                echo '<div style="margin-top: 10px; color: #666; font-size: 13px;">';
-                echo esc_html__('Previously connected as:', 'smstunnel') . ' <strong>' . esc_html($name) . '</strong>';
-                echo '</div>';
-            }
-            echo '</div>';
-
-            // Disconnect button to clear and reconnect
-            echo '<a href="' . esc_url(admin_url('admin.php?page=smstunnel&smstunnel_disconnect=1&_wpnonce=' . wp_create_nonce('smstunnel_disconnect'))) . '" class="button button-primary" style="margin-top: 10px;">';
-            echo esc_html__('Reconnect', 'smstunnel');
-            echo '</a>';
 
             echo '</div>';
             return;
@@ -1465,6 +1431,8 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         wp_localize_script('smstunnel-admin-settings', 'smstunnelAdmin', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('smstunnel_nonce'),
+            // Colors and icons of the connection status box, updated by "Test API Connection"
+            'tones' => SMSTunnel_Setup_Notice::tones(),
             'i18n' => array(
                 'testing' => __('Testing...', 'smstunnel'),
                 'requestFailed' => __('Request failed.', 'smstunnel'),
@@ -1557,20 +1525,25 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         }
 
         $api = new SMSTunnel_API();
-        $result = $api->test_connection();
-        // The Dashboard alert uses this fresh answer too.
-        SMSTunnel_Setup_Notice::remember_status($result);
+        // A fresh check, 15 seconds at most (under PHP's usual 30-second limit).
+        $result = $api->test_connection(15);
+        $data = array();
+        if (!SMSTunnel_Quick_Setup::needs_setup()) {
+            // The status box above and the Dashboard alert use this fresh answer too.
+            $data['status'] = SMSTunnel_Setup_Notice::describe_status(SMSTunnel_Setup_Notice::remember_status($result));
+        }
 
         if ($result['success']) {
-            $message = sprintf(
+            $data['message'] = sprintf(
                 /* translators: %1$d: total devices, %2$d: online devices */
                 __('Connected! %1$d device(s) found, %2$d online.', 'smstunnel'),
                 $result['total'],
                 $result['online']
             );
-            wp_send_json_success(array('message' => $message));
+            wp_send_json_success($data);
         } else {
-            wp_send_json_error(array('message' => $result['error']));
+            $data['message'] = $result['error'];
+            wp_send_json_error($data);
         }
     }
 
@@ -1590,58 +1563,28 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             wp_send_json_error(array('message' => __('API key is required.', 'smstunnel')));
         }
 
-        // Verify the API key by calling the server
-        $server_url = get_option('smstunnel_server_url', '');
-        if (empty($server_url)) {
-            $server_url = defined('SMSTUNNEL_API_BASE') ? SMSTUNNEL_API_BASE : 'https://smstunnel.io/api/v1';
-        }
-        $response = wp_remote_get(
-            rtrim($server_url, '/') . '/devices',
-            array(
-                'headers' => array(
-                    'X-API-Key'    => $api_key,
-                    'Content-Type' => 'application/json',
-                ),
-                'timeout' => 15,
-            )
-        );
+        // Same check as "Test API Connection": GET /devices with the key in the X-API-Key header, on the
+        // server set in Settings. The key is sent nowhere else.
+        $api = new SMSTunnel_API($api_key);
+        $result = $api->test_connection(15);
 
-        if (is_wp_error($response)) {
-            wp_send_json_error(array('message' => __('Connection failed: ', 'smstunnel') . $response->get_error_message()));
-        }
-
-        $status_code = wp_remote_retrieve_response_code($response);
-        $body = json_decode(wp_remote_retrieve_body($response), true);
-
-        if ($status_code === 200) {
-            // API key is valid - save it and fetch user info
-            update_option('smstunnel_api_key', $api_key);
-
-            // Try to get user info
-            $user_response = wp_remote_get(
-                'https://smstunnel.io/auth/me',
-                array(
-                    'headers' => array(
-                        'Authorization' => 'Bearer ' . $api_key,
-                    ),
-                    'timeout' => 10,
-                )
-            );
-
-            if (!is_wp_error($user_response) && wp_remote_retrieve_response_code($user_response) === 200) {
-                $user_data = json_decode(wp_remote_retrieve_body($user_response), true);
-                if (!empty($user_data)) {
-                    update_option('smstunnel_user', array(
-                        'email' => $user_data['email'] ?? '',
-                        'firstName' => $user_data['firstName'] ?? '',
-                        'lastName' => $user_data['lastName'] ?? '',
-                    ));
-                }
+        if (!empty($result['success'])) {
+            if ($api_key !== get_option('smstunnel_api_key', '')) {
+                // The key may belong to another account: nothing of the old connection may be used with it.
+                SMSTunnel_Quick_Setup::clear_account_state();
             }
+            update_option('smstunnel_api_key', $api_key);
+            // Kept once the key is saved, so the status in Settings and the Dashboard alert use this answer.
+            SMSTunnel_Setup_Notice::remember_status($result);
 
             wp_send_json_success(array('message' => __('API key verified successfully!', 'smstunnel')));
-        } elseif ($status_code === 401 || $status_code === 403) {
+        }
+
+        $status_code = isset($result['status']) ? (int) $result['status'] : 0;
+        if ($status_code === 401 || $status_code === 403) {
             wp_send_json_error(array('message' => __('Invalid API key.', 'smstunnel')));
+        } elseif ($status_code === 0) {
+            wp_send_json_error(array('message' => __('Connection failed: ', 'smstunnel') . $result['error']));
         } else {
             wp_send_json_error(array('message' => __('Verification failed. Status: ', 'smstunnel') . $status_code));
         }
@@ -1852,6 +1795,9 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         }
 
         if (!empty($access_token)) {
+            // A new sign-in, maybe to another account: forget the phones of an earlier connection first
+            SMSTunnel_Quick_Setup::clear_account_state();
+
             // Save tokens
             update_option('smstunnel_access_token', $access_token);
 
@@ -1907,16 +1853,20 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             return;
         }
 
+        // Administrators only, like the Settings page itself
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Permission denied.', 'smstunnel'), 403);
+        }
+
         // Verify nonce
         if (!isset($_GET['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'smstunnel_disconnect')) {
             wp_die(esc_html__('Security check failed.', 'smstunnel'));
         }
 
-        // Clear all authentication data
-        delete_option('smstunnel_api_key');
-        delete_option('smstunnel_access_token');
-        delete_option('smstunnel_refresh_token');
-        delete_option('smstunnel_user');
+        // Forget the account entirely: its API key, sign-in, phones (Device ID, end-to-end encryption
+        // pairing), Quick Setup result and QR code, and the cached phone status. Connecting another
+        // account later never reaches the old account's phones.
+        SMSTunnel_Quick_Setup::forget_account();
 
         // Redirect back to settings
         wp_safe_redirect(admin_url('admin.php?page=smstunnel&smstunnel_disconnected=1'));
@@ -2031,6 +1981,9 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         if ($status_code === 200 || $status_code === 201) {
             // New API response format: { success: true, data: { accessToken, user, ... } }
             $data = isset($body['data']) ? $body['data'] : $body;
+
+            // A new sign-in, maybe to another account: forget the phones of an earlier connection first
+            SMSTunnel_Quick_Setup::clear_account_state();
 
             // Save tokens
             if (!empty($data['accessToken'])) {

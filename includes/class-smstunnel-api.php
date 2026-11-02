@@ -26,15 +26,17 @@ class SMSTunnel_API {
 
     /**
      * Constructor
+     *
+     * @param string|null $api_key API key to use instead of the saved one (e.g. to check a key before saving it)
      */
-    public function __construct() {
+    public function __construct($api_key = null) {
         // Get server URL from options, fallback to constant, then default
         $server_url = get_option('smstunnel_server_url', '');
         if (empty($server_url)) {
             $server_url = defined('SMSTUNNEL_API_BASE') ? SMSTUNNEL_API_BASE : 'https://smstunnel.io/api/v1';
         }
         $this->api_base = rtrim($server_url, '/');
-        $this->api_key = get_option('smstunnel_api_key', '');
+        $this->api_key = (null === $api_key) ? get_option('smstunnel_api_key', '') : (string) $api_key;
         $this->device_id = get_option('smstunnel_device_id', '');
     }
 
@@ -422,13 +424,14 @@ class SMSTunnel_API {
      * Test API connection
      *
      * @param int $timeout Request timeout in seconds (the Dashboard alert waits 5 seconds at most)
-     * @return array Result with success/error and device info
+     * @return array Result with success/error and device info, and the HTTP 'status' (0 when no HTTP answer)
      */
     public function test_connection($timeout = 30) {
         if (empty($this->api_key)) {
             return array(
                 'success' => false,
-                'error'   => __('API key not configured.', 'smstunnel')
+                'error'   => __('API key not configured.', 'smstunnel'),
+                'status'  => 0,
             );
         }
 
@@ -437,15 +440,16 @@ class SMSTunnel_API {
         if (is_wp_error($response)) {
             return array(
                 'success' => false,
-                'error'   => $response->get_error_message()
+                'error'   => $response->get_error_message(),
+                'status'  => 0,
             );
         }
 
-        $code = wp_remote_retrieve_response_code($response);
+        $code = (int) wp_remote_retrieve_response_code($response);
         $body = json_decode(wp_remote_retrieve_body($response), true);
 
         if ($code === 200 && isset($body['success']) && $body['success']) {
-            $devices = isset($body['data']['devices']) ? $body['data']['devices'] : array();
+            $devices = (isset($body['data']['devices']) && is_array($body['data']['devices'])) ? $body['data']['devices'] : array();
             $online = isset($body['data']['online']) ? $body['data']['online'] : 0;
 
             return array(
@@ -453,13 +457,16 @@ class SMSTunnel_API {
                 'devices' => $devices,
                 'online'  => $online,
                 'total'   => count($devices),
+                'status'  => $code,
             );
         }
 
         if ($code === 401) {
+            // Invalid, revoked, deleted or deactivated key.
             return array(
                 'success' => false,
-                'error'   => __('Invalid API key.', 'smstunnel')
+                'error'   => __('Invalid API key.', 'smstunnel'),
+                'status'  => $code,
             );
         }
 
@@ -469,7 +476,8 @@ class SMSTunnel_API {
 
         return array(
             'success' => false,
-            'error'   => $this->extract_error_message($body, __('Connection failed.', 'smstunnel'))
+            'error'   => $this->extract_error_message($body, __('Connection failed.', 'smstunnel')),
+            'status'  => $code,
         );
     }
 
@@ -685,6 +693,7 @@ class SMSTunnel_API {
             'error'        => $message,
             'rate_limited' => true,
             'retry_after'  => $retry_after,
+            'status'       => 429,
         );
     }
 
