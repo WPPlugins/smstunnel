@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.15
+ * Version: 1.0.16
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.15');
+define('SMSTUNNEL_VERSION', '1.0.16');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -173,6 +173,9 @@ class SMSTunnel {
         SMSTunnel_REST_API::get_instance();
         SMSTunnel_Quick_Setup::get_instance();
 
+        // Dashboard alert while the site can't send texts yet (not connected, no phone, phone offline).
+        SMSTunnel_Setup_Notice::get_instance();
+
         // SMS texts for other form plugins, loaded only when that plugin is active.
         SMSTunnel_Integrations::load();
     }
@@ -185,6 +188,7 @@ class SMSTunnel {
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-encryption.php';
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-rest-api.php';
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-quick-setup.php';
+        require_once SMSTUNNEL_PLUGIN_DIR . 'includes/class-smstunnel-setup-notice.php';
         require_once SMSTUNNEL_PLUGIN_DIR . 'includes/integrations/class-smstunnel-integrations.php';
     }
 
@@ -514,6 +518,8 @@ class SMSTunnel {
         if ($is_connected) {
             $api = new SMSTunnel_API();
             $result = $api->test_connection();
+            // The Dashboard alert uses this fresh answer too.
+            SMSTunnel_Setup_Notice::remember_status($result);
             $key_valid = $result['success'];
             if (!$key_valid) {
                 $key_error = $result['error'] ?? __('API key is invalid or expired', 'smstunnel');
@@ -1552,6 +1558,8 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
 
         $api = new SMSTunnel_API();
         $result = $api->test_connection();
+        // The Dashboard alert uses this fresh answer too.
+        SMSTunnel_Setup_Notice::remember_status($result);
 
         if ($result['success']) {
             $message = sprintf(

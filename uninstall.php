@@ -63,6 +63,7 @@ $smstunnel_users = get_users(array('fields' => 'ID'));
 foreach ($smstunnel_users as $smstunnel_user_id) {
     delete_user_meta($smstunnel_user_id, 'smstunnel_phone');
     delete_user_meta($smstunnel_user_id, 'smstunnel_trusted_devices');
+    delete_user_meta($smstunnel_user_id, 'smstunnel_setup_notice_dismissed');
 }
 
 // Delete transients

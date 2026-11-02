@@ -421,9 +421,10 @@ class SMSTunnel_API {
     /**
      * Test API connection
      *
+     * @param int $timeout Request timeout in seconds (the Dashboard alert waits 5 seconds at most)
      * @return array Result with success/error and device info
      */
-    public function test_connection() {
+    public function test_connection($timeout = 30) {
         if (empty($this->api_key)) {
             return array(
                 'success' => false,
@@ -431,7 +432,7 @@ class SMSTunnel_API {
             );
         }
 
-        $response = $this->request('GET', '/devices');
+        $response = $this->request('GET', '/devices', null, $timeout);
 
         if (is_wp_error($response)) {
             return array(

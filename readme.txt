@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,10 +67,11 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted), and when verifying API connections
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted), when verifying API connections, and when an administrator opens the Dashboard or Plugins screen, to check that a phone is linked and online (at most every 10 minutes while no phone is online, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
   * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include
+  * When checking your phones: API key only
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
 * **Terms of Service**: https://smstunnel.io/terms
@@ -96,6 +97,9 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.16 =
+* New: An alert on the Dashboard and Plugins screens tells you when your site can't send texts yet: SMSTunnel isn't set up, no phone is linked to your account, or your phone hasn't been online for more than a day. It says what to do next and goes away once that's done. Administrators can hide it for 7 days; it comes back if the problem is still there.
 
 = 1.0.15 =
 * Changed: The links to your SMSTunnel dashboard (your API key, Messages, Register) open the new dashboard at dashboard.smstunnel.io. To let an API key read received texts, open Apps in the dashboard and choose "Allow reading received texts" in the menu of that app.
@@ -192,6 +196,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.16 =
+The Dashboard now tells you when SMSTunnel can't send texts yet, and what to do next.
 
 = 1.0.15 =
 The links to your SMSTunnel dashboard now open dashboard.smstunnel.io.

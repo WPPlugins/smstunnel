@@ -117,6 +117,11 @@ class SMSTunnel_Quick_Setup {
             update_option(self::OPTION_SETUP_DEVICE, $device_name);
         }
 
+        // The Dashboard alert asks about the phones again on its next load, even if the key is unchanged.
+        if (class_exists('SMSTunnel_Setup_Notice')) {
+            SMSTunnel_Setup_Notice::clear_status();
+        }
+
         return true;
     }
 
