@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.17
+Stable tag: 1.0.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.18 =
+* Fixed: A number written with the trunk prefix in brackets after the country code, such as +49 (0) 170 1234567 or +40 (0)722 123 456, kept the 0 as a digit, so the text went to a wrong number. The (0) is now left out. This also fixes the numbers the SMSTunnel add-ons send to (WooCommerce, Contact Form 7, WPForms, Gravity Forms and the others), because they use this plugin's check.
 
 = 1.0.17 =
 * New: The Dashboard alert also tells you when SMSTunnel can't connect because the API key was revoked or is invalid, for example after the connection was removed in the app.
@@ -204,6 +207,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.18 =
+Numbers written with (0) after the country code, such as +49 (0) 170 1234567, now get their texts at the right number.
 
 = 1.0.17 =
 Settings shows whether your phone is linked and online, and Disconnect forgets the old account's phones.

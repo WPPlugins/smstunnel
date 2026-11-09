@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.17
+ * Version: 1.0.18
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.17');
+define('SMSTUNNEL_VERSION', '1.0.18');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -3136,6 +3136,8 @@ if (!function_exists('smstunnel_sanitize_recipient')) {
             return '';
         }
         $phone = (string) $phone;
+        // "+49 (0) 170 1234567": the (0) is the trunk prefix written for local callers, not a digit to dial.
+        $phone = (string) preg_replace('/\(\s*0\s*\)/', ' ', $phone);
         // Keep a single leading + and digits only.
         $has_plus = (strpos($phone, '+') === 0);
         $digits = preg_replace('/[^0-9]/', '', $phone);
