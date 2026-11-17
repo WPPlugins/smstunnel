@@ -120,11 +120,19 @@ class SMSTunnel_API {
      * @return array Result with success/error
      */
     private function send_sms_encrypted($to, $message, $public_key, $device_id, $is2FA = false, $e2e_key = array()) {
-        // Create payload to encrypt
-        $payload = wp_json_encode(array(
-            'to' => $to,
-            'message' => $message
-        ));
+        // The number and the words, as the phone reads them. Letters outside ASCII stay UTF-8 (2 to 4 bytes each)
+        // instead of \uXXXX escapes (6 to 12 bytes): the phone reads either, and the old format has little room.
+        $json_flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+        $payload    = wp_json_encode(array(
+            'to'      => $to,
+            'message' => $message,
+        ), $json_flags);
+        if (false === $payload) {
+            return array(
+                'success' => false,
+                'error'   => __('Encryption failed: the text could not be prepared.', 'smstunnel')
+            );
+        }
 
         // Build PEM from the stored base64 SPKI public key.
         $public_key_pem = "-----BEGIN PUBLIC KEY-----\n" .
@@ -139,36 +147,46 @@ class SMSTunnel_API {
             );
         }
 
-        // ---- Capability negotiation / gating (v1 vs v2 hybrid) -------------
-        // v2 hybrid is used ONLY when BOTH are true:
-        //   1. The site operator has explicitly enabled it (smstunnel_e2e_hybrid == 'yes').
-        //   2. The paired device advertises support for v2 (e2e_version >= 2).
-        // Otherwise we fall through to the unchanged v1 (PKCS#1 v1.5) path so
-        // existing devices keep working exactly as before.
+        // ---- Which format the phone reads (v1 or v2 hybrid) -----------------
+        // Recorded when the phone was paired: 2 = the hybrid format (AES-256-GCM + RSA-OAEP, SMSTunnel app
+        // 1.0.8 or newer), with no length limit; 1 = RSA alone. A phone that reads the hybrid format always
+        // gets it. Up to 1.0.18 it also needed the "Use hybrid encryption (v2)" setting, off unless an
+        // administrator turned it on, so texts in other alphabets were often too long. A phone paired as v1
+        // keeps v1 (PKCS#1 v1.5), exactly as before.
         $device_e2e_version = isset($e2e_key['e2e_version']) ? (int) $e2e_key['e2e_version'] : 1;
-        $hybrid_enabled     = get_option('smstunnel_e2e_hybrid', 'no') === 'yes';
-        $use_v2             = $hybrid_enabled && $device_e2e_version >= 2;
 
         $encrypted_payload = '';
 
-        if ($use_v2) {
+        if ($device_e2e_version >= 2) {
             // Padded so the packet's size doesn't give away how long the text is. The phone ignores the
             // extra field. v1 can't take it: RSA alone has room for about 245 bytes.
             $padded = wp_json_encode(array(
                 'to'      => $to,
                 'message' => $message,
                 'pad'     => str_repeat(' ', 256 - (strlen($payload) % 256)),
-            ));
-            $v2 = $this->encrypt_payload_v2($padded, $key_resource);
+            ), $json_flags);
+            $v2 = (false === $padded) ? false : $this->encrypt_payload_v2($padded, $key_resource);
             if ($v2 !== false) {
                 $encrypted_payload = $v2;
             }
             // If v2 fails for any reason (cipher unavailable, OAEP error), fall
-            // back to v1 below so the message still goes out.
+            // back to v1 below so a text that fits still goes out.
         }
 
         if ($encrypted_payload === '') {
-            // ---- v1 (legacy) path -- UNCHANGED behaviour ------------------
+            // ---- v1 (legacy): RSA PKCS#1 v1.5 directly over the payload --------
+            // RSA-2048 carries 245 bytes: about 200 Latin letters after the number, or about 100 Cyrillic,
+            // Arabic or Greek ones, 65 Chinese ones or 50 emoji. Say so plainly instead of OpenSSL's error.
+            $key_details = openssl_pkey_get_details($key_resource);
+            $max_bytes   = (is_array($key_details) && !empty($key_details['bits'])) ? ((int) $key_details['bits'] / 8) - 11 : 245;
+            if (strlen($payload) > $max_bytes) {
+                return array(
+                    'success' => false,
+                    'error'   => ($device_e2e_version >= 2)
+                        ? __('Encryption failed: this text is too long for RSA alone, and this site could not use AES-256-GCM encryption. Ask your host to enable OpenSSL with AES-256-GCM.', 'smstunnel')
+                        : __('This text is too long for the encryption your phone uses. Update the SMSTunnel app on your phone, then pair it again: SMSTunnel > Settings > End-to-End Encryption, Remove E2E Pairing, then Start E2E Pairing.', 'smstunnel')
+                );
+            }
             $encrypted = '';
             // RSA encrypt with PKCS1 v1.5 padding (compatible with Flutter encrypt package)
             if (!openssl_public_encrypt($payload, $encrypted, $key_resource, OPENSSL_PKCS1_PADDING)) {

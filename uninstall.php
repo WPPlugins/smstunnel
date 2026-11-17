@@ -46,7 +46,7 @@ $smstunnel_options_to_delete = array(
     // E2E encryption
     'smstunnel_e2e_key',
     'smstunnel_e2e_device_id',
-    'smstunnel_e2e_hybrid',
+    'smstunnel_e2e_hybrid', // the "Use hybrid encryption (v2)" setting, gone in 1.0.19; sites may still have it stored
     'smstunnel_device_public_key',
     'smstunnel_server_public_key',
     // Locally generated RSA key pair (SMSTunnel_Encryption::ensure_keys_exist)

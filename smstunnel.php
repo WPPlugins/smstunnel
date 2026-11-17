@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.18
+ * Version: 1.0.19
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.18');
+define('SMSTUNNEL_VERSION', '1.0.19');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -311,11 +311,8 @@ class SMSTunnel {
         // E2E Encryption Settings
         register_setting('smstunnel_settings', 'smstunnel_device_public_key', array('sanitize_callback' => 'sanitize_text_field'));
         register_setting('smstunnel_settings', 'smstunnel_e2e_device_id', array('sanitize_callback' => 'sanitize_text_field'));
-        register_setting('smstunnel_settings', 'smstunnel_e2e_hybrid', array(
-            'type'              => 'string',
-            'sanitize_callback' => array($this, 'sanitize_yes_no'),
-            'default'           => 'no',
-        ));
+        // Since 1.0.19 a phone that reads the hybrid format always gets it: the "Use hybrid encryption (v2)"
+        // setting (option smstunnel_e2e_hybrid) is gone. uninstall.php still deletes the stored option.
 
         // API Section
         add_settings_section(
@@ -452,24 +449,6 @@ class SMSTunnel {
             'smstunnel_settings',
             'smstunnel_e2e_section'
         );
-
-        add_settings_field(
-            'smstunnel_e2e_hybrid',
-            __('Hybrid Encryption (v2)', 'smstunnel'),
-            array($this, 'e2e_hybrid_field_callback'),
-            'smstunnel_settings',
-            'smstunnel_e2e_section'
-        );
-    }
-
-    /**
-     * Sanitize a yes/no toggle value, coercing anything else to 'no'.
-     *
-     * @param mixed $value Raw submitted value.
-     * @return string 'yes' or 'no'.
-     */
-    public function sanitize_yes_no($value) {
-        return ($value === 'yes' || $value === '1' || $value === 'on' || $value === true) ? 'yes' : 'no';
     }
 
     /**
@@ -797,6 +776,8 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
             $fingerprint = substr(hash('sha256', $e2e_key['public_key']), 0, 16);
             $device_name = $e2e_key['device_name'] ?: __('Phone', 'smstunnel');
             $paired_date = !empty($e2e_key['paired_at']) ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($e2e_key['paired_at'])) : '-';
+            // The format the phone reported when it was paired: 2 = hybrid (any length), else RSA only (245 bytes).
+            $hybrid = isset($e2e_key['e2e_version']) && (int) $e2e_key['e2e_version'] >= 2;
 
             echo '<div style="padding: 15px; background: #e7f5e7; border: 1px solid #46b450; border-radius: 8px; max-width: 450px;">';
             echo '<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">';
@@ -807,7 +788,11 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
             echo '<tr><td style="color: #666; padding: 4px 0;">' . esc_html__('Device:', 'smstunnel') . '</td><td style="padding: 4px 0;"><strong>' . esc_html($device_name) . '</strong></td></tr>';
             echo '<tr><td style="color: #666; padding: 4px 0;">' . esc_html__('Fingerprint:', 'smstunnel') . '</td><td style="padding: 4px 0;"><code style="font-size: 11px; background: #f5f5f5; padding: 2px 6px; border-radius: 3px;">' . esc_html($fingerprint) . '</code></td></tr>';
             echo '<tr><td style="color: #666; padding: 4px 0;">' . esc_html__('Paired:', 'smstunnel') . '</td><td style="padding: 4px 0;">' . esc_html($paired_date) . '</td></tr>';
+            echo '<tr><td style="color: #666; padding: 4px 0;">' . esc_html__('Format:', 'smstunnel') . '</td><td style="padding: 4px 0;">' . ($hybrid ? esc_html__('Hybrid: texts of any length, in any alphabet', 'smstunnel') : esc_html__('RSA only: short texts', 'smstunnel')) . '</td></tr>';
             echo '</table>';
+            if (!$hybrid) {
+                echo '<p style="margin: 12px 0 0 0; font-size: 12px; color: #8a6d3b;">' . esc_html__('Encrypted texts to this phone can be about 200 Latin letters long, or about 100 in other alphabets. To send longer ones, update the SMSTunnel app on your phone, then Remove E2E Pairing and pair again.', 'smstunnel') . '</p>';
+            }
             echo '<p style="margin: 12px 0 0 0; font-size: 12px; color: #666;">' . esc_html__('All SMS messages are encrypted before leaving WordPress.', 'smstunnel') . '</p>';
             echo '<button type="button" id="smstunnel-remove-e2e" class="button" style="margin-top: 12px; color: #a00;">' . esc_html__('Remove E2E Pairing', 'smstunnel') . '</button>';
             echo '</div>';
@@ -825,28 +810,6 @@ echo wp_kses(sprintf(__('Don\'t have an account? <a href="%s" target="_blank">Re
         }
 
         // Note: smstunnelAdmin is provided via wp_localize_script in admin_scripts()
-    }
-
-    /**
-     * E2E hybrid encryption (v2) toggle field.
-     *
-     * When enabled, and the paired device advertises support (e2e_version >= 2),
-     * SMS payloads are encrypted with the v2 hybrid scheme (AES-256-GCM for the
-     * message + RSA-OAEP for the AES key). This removes the ~245 byte RSA size
-     * limit of the legacy v1 (PKCS#1 v1.5) scheme. Default OFF for safety.
-     */
-    public function e2e_hybrid_field_callback() {
-        $enabled = get_option('smstunnel_e2e_hybrid', 'no') === 'yes';
-        ?>
-        <input type="hidden" name="smstunnel_e2e_hybrid" value="no" />
-        <label style="display: flex; align-items: center; gap: 8px; max-width: 450px;">
-            <input type="checkbox" name="smstunnel_e2e_hybrid" value="yes" <?php checked($enabled); ?> />
-            <span><?php esc_html_e('Use hybrid encryption (v2)', 'smstunnel'); ?></span>
-        </label>
-        <p class="description" style="max-width: 450px; margin-top: 8px;">
-            <?php esc_html_e('Encrypts long messages reliably using AES-256-GCM + RSA-OAEP instead of plain RSA. Requires an up-to-date SMSTunnel app that supports v2 pairing. Leave OFF until your phone app is updated and you have tested a message end-to-end. When OFF, the original (v1) encryption is used.', 'smstunnel'); ?>
-        </p>
-        <?php
     }
 
     /**

@@ -202,8 +202,7 @@ class SMSTunnel_Quick_Setup {
      *
      * Clears the API key and everything clear_account_state() clears, sets Quick Setup back to its
      * first step and makes a new site token, so a QR code shown before can't complete the setup.
-     * The site's own settings stay: server URL, language, 2FA, the hybrid encryption choice, form
-     * texts and the SMS history.
+     * The site's own settings stay: server URL, language, 2FA, form texts and the SMS history.
      */
     public static function forget_account() {
         delete_option('smstunnel_api_key');

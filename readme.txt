@@ -4,7 +4,7 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.18
+Stable tag: 1.0.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,7 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by WPManageNinja (Fl
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
 * Form Notifications - Built-in texts for Fluent Forms and Forminator: to you, and to the person who filled in the form
 * Two-Factor Authentication - Optional SMS codes to secure WordPress logins
-* End-to-End Encryption - Optional; messages are encrypted for your phone (RSA keys) before they leave your site
+* End-to-End Encryption - Optional; texts of any length, in any alphabet, are encrypted for your phone before they leave your site
 
 == Installation ==
 
@@ -97,6 +97,10 @@ This plugin connects to external services to provide certain functionality. Belo
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
 
 == Changelog ==
+
+= 1.0.19 =
+* Changed: Encrypted texts use the hybrid format (AES-256-GCM with RSA-OAEP) whenever your phone reads it (SMSTunnel app 1.0.8 or newer), so they go out at any length and in any alphabet: Cyrillic, Arabic, Chinese, emoji, letters with diacritics. The "Use hybrid encryption (v2)" setting is gone: it was off unless you turned it on, and without it a text over about 200 Latin letters, or about 35 in other alphabets, could not be encrypted.
+* Improved: For a phone paired with an older app, which reads only RSA, encrypted texts in other alphabets fit two to three times as many letters as before (about 100 Cyrillic or Arabic ones). A text that is still too long gets a clear error: update the app on the phone and pair it again. Settings shows which format your paired phone uses.
 
 = 1.0.18 =
 * Fixed: A number written with the trunk prefix in brackets after the country code, such as +49 (0) 170 1234567 or +40 (0)722 123 456, kept the 0 as a digit, so the text went to a wrong number. The (0) is now left out. This also fixes the numbers the SMSTunnel add-ons send to (WooCommerce, Contact Form 7, WPForms, Gravity Forms and the others), because they use this plugin's check.
@@ -207,6 +211,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.19 =
+Encrypted texts of any length, in any alphabet, now go out whenever your phone's SMSTunnel app is 1.0.8 or newer.
 
 = 1.0.18 =
 Numbers written with (0) after the country code, such as +49 (0) 170 1234567, now get their texts at the right number.
