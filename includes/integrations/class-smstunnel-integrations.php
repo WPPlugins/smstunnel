@@ -1,10 +1,13 @@
 <?php
 /**
- * SMSTunnel - built-in form integrations.
+ * SMSTunnel - built-in integrations.
  *
- * Loads the SMS actions for other form plugins, but only when that plugin is active:
+ * Loads the texts for other plugins, but only when that plugin is active:
  * - Fluent Forms: "SMSTunnel SMS" and "SMSTunnel SMS (2) Autoresponder" integration feeds.
  * - Forminator: the "SMSTunnel" app in Forminator > Integrations.
+ * - LatePoint: "SMSTunnel" among the SMS processors (Settings > Notifications).
+ * - Uncanny Automator: the "SMSTunnel" integration with a "Send a text" action.
+ * - AutomatorWP: keeps the "+" of numbers passed to smstunnel_send_sms() by "Call a function".
  *
  * Every text goes out through smstunnel_send_sms(), one text per recipient.
  *
@@ -45,6 +48,21 @@ final class SMSTunnel_Integrations {
             require_once $dir . 'forminator/class-smstunnel-forminator.php';
             SMSTunnel_Forminator_Loader::init();
         }
+
+        if (self::is_latepoint_active()) {
+            require_once $dir . 'latepoint/class-smstunnel-latepoint.php';
+            SMSTunnel_LatePoint::init();
+        }
+
+        if (self::is_uncanny_automator_active()) {
+            require_once $dir . 'uncanny-automator/class-smstunnel-uncanny-automator.php';
+            SMSTunnel_Uncanny_Automator::init();
+        }
+
+        if (self::is_automatorwp_active()) {
+            require_once $dir . 'automatorwp/class-smstunnel-automatorwp.php';
+            SMSTunnel_AutomatorWP::init();
+        }
     }
 
     /**
@@ -67,6 +85,37 @@ final class SMSTunnel_Integrations {
         return defined('FORMINATOR_VERSION')
             && version_compare(FORMINATOR_VERSION, '1.30', '>=')
             && class_exists('Forminator');
+    }
+
+    /**
+     * Whether a LatePoint version with SMS processors and the latepoint_notifications_send_sms filter is active.
+     *
+     * @return bool
+     */
+    public static function is_latepoint_active() {
+        return defined('LATEPOINT_VERSION')
+            && version_compare(LATEPOINT_VERSION, '4.7.0', '>=')
+            && class_exists('OsSmsHelper');
+    }
+
+    /**
+     * Whether Uncanny Automator is active (its integration classes are checked when it registers integrations).
+     *
+     * @return bool
+     */
+    public static function is_uncanny_automator_active() {
+        return defined('AUTOMATOR_PLUGIN_VERSION')
+            && version_compare(AUTOMATOR_PLUGIN_VERSION, '5.0', '>=');
+    }
+
+    /**
+     * Whether AutomatorWP is active, with the filter that parses the values of "Call a function".
+     *
+     * @return bool
+     */
+    public static function is_automatorwp_active() {
+        return defined('AUTOMATORWP_VER')
+            && function_exists('automatorwp_parse_function_arg_value');
     }
 
     /**
@@ -174,6 +223,9 @@ final class SMSTunnel_Integrations {
      * @return string
      */
     public static function normalize_number($number) {
+        // "+49 (0) 170 1234567": the (0) after the country code is the trunk prefix written for local callers, not a
+        // digit to dial. It goes before the brackets do, or the 0 would stay in the number (fixed in 1.0.20).
+        $number = preg_replace('/^(\s*(?:\+|00)\s*\d{1,3})\s*\(\s*0\s*\)/', '$1 ', (string) $number);
         $number = preg_replace('/[\s.\-()\/]+/u', '', (string) $number);
 
         if (0 === strpos($number, '00')) {
@@ -190,6 +242,58 @@ final class SMSTunnel_Integrations {
         }
 
         return '';
+    }
+
+    /**
+     * Read the one number a single text goes to (LatePoint's Send SMS step, Uncanny Automator's action).
+     *
+     * One text, one number: a list (commas, semicolons or line breaks) is refused, not split. The number
+     * must start with "+" (or "00") and the country code. smstunnel_sanitize_recipient() then drops the
+     * "(0)" written after a country code and refuses premium-rate numbers and short codes.
+     *
+     * @param mixed $raw Number as the other plugin gives it.
+     * @return array{number: string, error: string} The E.164 number and '', or '' and why nothing can be sent.
+     */
+    public static function one_number($raw) {
+        $raw = is_scalar($raw) ? trim(self::html_to_text((string) $raw)) : '';
+
+        if ('' === $raw) {
+            return array(
+                'number' => '',
+                'error'  => __('No phone number, nothing was sent.', 'smstunnel'),
+            );
+        }
+
+        if (preg_match('/[,;\r\n]/', $raw)) {
+            return array(
+                'number' => '',
+                /* translators: %s: what was given instead of one phone number */
+                'error'  => sprintf(__('One text goes to one number. Nothing was sent to: %s', 'smstunnel'), $raw),
+            );
+        }
+
+        // "0040 712 345 678" is "+40 712 345 678".
+        $raw     = (string) preg_replace('/^00/', '+', $raw);
+        $compact = (string) preg_replace('/[\s.\-()\/]+/u', '', $raw);
+        $number  = '';
+
+        // Without the country code the number could go to the wrong country.
+        if (preg_match('/^\+\d+$/', $compact) && function_exists('smstunnel_sanitize_recipient')) {
+            $number = smstunnel_sanitize_recipient($raw);
+        }
+
+        if ('' === $number) {
+            return array(
+                'number' => '',
+                /* translators: %s: comma-separated values that are not valid phone numbers */
+                'error'  => sprintf(__('Skipped (not a valid international number, or a premium-rate number): %s', 'smstunnel'), $raw),
+            );
+        }
+
+        return array(
+            'number' => $number,
+            'error'  => '',
+        );
     }
 
     /**

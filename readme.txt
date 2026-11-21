@@ -4,11 +4,11 @@ Tags: sms, android, notifications, two-factor authentication, contact form
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.19
+Stable tag: 1.0.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send texts from your site through your own Android phone and number: form notifications, sign-in codes, encryption. App on Google Play.
+Send texts from your site through your own Android phone and number: form and booking texts, sign-in codes, encryption. App on Google Play.
 
 == Description ==
 
@@ -36,11 +36,36 @@ Messages can include the answers from the form. Numbers must be in international
 
 SMSTunnel is not affiliated with, endorsed by, or sponsored by WPManageNinja (Fluent Forms) or WPMU DEV / Incsub (Forminator). Fluent Forms and Forminator are trademarks of their owners.
 
+= Texts for LatePoint bookings, built in =
+
+If LatePoint is active, SMSTunnel appears among its SMS processors. The free LatePoint has none of its own. Turn SMSTunnel on in LatePoint > Settings > Notifications, under SMS Processors, and save.
+
+* **Send SMS steps** - add a "Send SMS" action to a workflow in LatePoint > Automation > Workflows, for example to {{customer_phone}} when a booking is created. Each step texts one number.
+* **Sign-in codes** - customers who sign in with their phone number get LatePoint's one-time code by text. In LatePoint > Settings > General, under Customers, choose Phone Number as the field used for authentication and One-time code as the authentication method. Like this plugin's own login codes, these codes are not encrypted.
+
+Numbers must include the country code (+40...). Numbers without it, premium-rate numbers and several numbers in one step are skipped, and LatePoint's activity log says why.
+
+= Texts from Uncanny Automator and AutomatorWP =
+
+* **Uncanny Automator** - add the action "Send a text to a number with SMSTunnel" to a recipe: in Automator > Add new recipe, pick SMSTunnel among the integrations. Enter one number and the message; both can use Automator's tokens. Each time the action runs, one text goes to that number. It works with the free Uncanny Automator and uses no Automator credits.
+* **AutomatorWP** - the free "Call a function" action can call smstunnel_send_sms with two values: the number, then the message ("Run a WordPress hook" with the hook smstunnel_send_sms does the same). Write the number with + and the country code.
+
+Works with:
+
+* Fluent Forms 5.0 or newer and Forminator 1.30 or newer, free or paid
+* LatePoint, free (tested with 5.7.10)
+* Uncanny Automator, free (tested with 8.0.4)
+* AutomatorWP, free (tested with 6.1.2)
+
+SMSTunnel is not affiliated with, endorsed by, or sponsored by LatePoint, Uncanny Owl (Uncanny Automator) or AutomatorWP. LatePoint, Uncanny Automator and AutomatorWP are trademarks of their owners.
+
 = Key Features =
 
 * Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
 * Form Notifications - Built-in texts for Fluent Forms and Forminator: to you, and to the person who filled in the form
+* Booking Texts - LatePoint's Send SMS workflow steps and phone sign-in codes, with the free LatePoint
+* Automations - A "Send a text" action for Uncanny Automator; AutomatorWP can call this plugin too
 * Two-Factor Authentication - Optional SMS codes to secure WordPress logins
 * End-to-End Encryption - Optional; texts of any length, in any alphabet, are encrypted for your phone before they leave your site
 
@@ -51,7 +76,7 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by WPManageNinja (Fl
 3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
-6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" in the Description
+6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" in the Description. For LatePoint bookings and for automations, see "Texts for LatePoint bookings" and "Texts from Uncanny Automator and AutomatorWP"
 
 == Emergency 2FA recovery ==
 
@@ -67,10 +92,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted), when verifying API connections, and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin), when verifying API connections, and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
-  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include
+  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code
   * When checking your phones: API key only
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
@@ -95,8 +120,17 @@ This plugin connects to external services to provide certain functionality. Belo
 2. Advanced settings panel featuring Two-Factor Authentication for WordPress login, interface language selection, end-to-end encryption toggle, and one-click connection testing
 3. Send a test SMS directly from the admin panel to verify your configuration works end-to-end
 4. Quick Setup wizard - scan the QR code with the SMSTunnel mobile app to pair your WordPress site in seconds
+5. LatePoint > Settings > Notifications: SMSTunnel turned on as the SMS processor
+6. A LatePoint workflow with a Send SMS step that texts the customer when a booking is created
+7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.20 =
+* New: LatePoint. SMSTunnel is an SMS processor for the free LatePoint (LatePoint > Settings > Notifications). It sends the texts of the "Send SMS" steps in your workflows and the one-time sign-in codes for customers who sign in with their phone number. Each step texts one number.
+* New: Uncanny Automator. The SMSTunnel integration adds the action "Send a text to a number with SMSTunnel" to the free Uncanny Automator. The number and the message can use Automator's tokens, and no Automator credits are used.
+* Fixed: AutomatorWP's "Call a function" and "Run a WordPress hook" actions turned a number such as +40712345678 into 40712345678 before calling smstunnel_send_sms, so the text was refused. The number now keeps its "+". Calls to other functions and hooks, and values without "+", are unchanged.
+* Fixed: In the texts for Fluent Forms and Forminator, a number written with (0) right after the country code, such as +49 (0) 170 1234567 or 0049 (0) 170 1234567, kept the 0 as a digit, so the text went to a wrong number. The (0) is now left out, as in the rest of this plugin since 1.0.18. Every other number is read exactly as before.
 
 = 1.0.19 =
 * Changed: Encrypted texts use the hybrid format (AES-256-GCM with RSA-OAEP) whenever your phone reads it (SMSTunnel app 1.0.8 or newer), so they go out at any length and in any alphabet: Cyrillic, Arabic, Chinese, emoji, letters with diacritics. The "Use hybrid encryption (v2)" setting is gone: it was off unless you turned it on, and without it a text over about 200 Latin letters, or about 35 in other alphabets, could not be encrypted.
@@ -211,6 +245,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.20 =
+New: texts and sign-in codes for LatePoint bookings, and a "Send a text" action for Uncanny Automator. Fixed: AutomatorWP keeps the "+" of a number; Fluent Forms and Forminator texts leave out a (0) after the country code.
 
 = 1.0.19 =
 Encrypted texts of any length, in any alphabet, now go out whenever your phone's SMSTunnel app is 1.0.8 or newer.

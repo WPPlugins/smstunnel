@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
- * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.19
+ * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint and Uncanny Automator built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
+ * Version: 1.0.20
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.19');
+define('SMSTUNNEL_VERSION', '1.0.20');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));

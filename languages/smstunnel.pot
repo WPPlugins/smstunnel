@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.19\n"
+"Project-Id-Version: SMSTunnel 1.0.20\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smstunnel\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-17T15:21:59+00:00\n"
+"POT-Creation-Date: 2026-11-20T20:39:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: smstunnel.php
-msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms and Forminator submissions built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
+msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint and Uncanny Automator built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
 msgstr ""
 
 #. Author of the plugin
@@ -58,7 +58,9 @@ msgstr ""
 #: includes/class-smstunnel-api.php:437
 #: includes/class-smstunnel-quick-setup.php:578
 #: includes/class-smstunnel-rest-api.php:162
-#: includes/integrations/class-smstunnel-integrations.php:267
+#: includes/integrations/class-smstunnel-integrations.php:371
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:158
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:116
 msgid "Unknown error"
 msgstr ""
 
@@ -380,37 +382,50 @@ msgstr ""
 msgid "None of your phones has been online since %s."
 msgstr ""
 
+#: includes/integrations/class-smstunnel-integrations.php:263
+msgid "No phone number, nothing was sent."
+msgstr ""
+
+#. translators: %s: what was given instead of one phone number
+#: includes/integrations/class-smstunnel-integrations.php:271
+#, php-format
+msgid "One text goes to one number. Nothing was sent to: %s"
+msgstr ""
+
+#. translators: %s: comma-separated values that are not valid phone numbers
+#: includes/integrations/class-smstunnel-integrations.php:289
+#: includes/integrations/class-smstunnel-integrations.php:400
+#, php-format
+msgid "Skipped (not a valid international number, or a premium-rate number): %s"
+msgstr ""
+
 #. translators: %s: comma-separated phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:286
+#: includes/integrations/class-smstunnel-integrations.php:390
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:163
 #, php-format
 msgid "Text sent to %s."
 msgstr ""
 
 #. translators: 1: phone number, 2: error message
-#: includes/integrations/class-smstunnel-integrations.php:291
+#: includes/integrations/class-smstunnel-integrations.php:395
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:114
 #, php-format
 msgid "Not sent to %1$s: %2$s"
 msgstr ""
 
-#. translators: %s: comma-separated values that are not valid phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:296
-#, php-format
-msgid "Skipped (not a valid international number, or a premium-rate number): %s"
-msgstr ""
-
-#: includes/integrations/class-smstunnel-integrations.php:300
+#: includes/integrations/class-smstunnel-integrations.php:404
 msgid "No valid phone number, nothing was sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:313
+#: includes/integrations/class-smstunnel-integrations.php:417
 msgid "The texts go out from your own Android phone and number, through the SMSTunnel app."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:324
+#: includes/integrations/class-smstunnel-integrations.php:428
 msgid "This site is not linked to your phone yet, so no text can be sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:325
+#: includes/integrations/class-smstunnel-integrations.php:429
 msgid "Open SMSTunnel > Quick Setup"
 msgstr ""
 
@@ -443,6 +458,7 @@ msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:161
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:251
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:75
 #: smstunnel.php:869
 #: smstunnel.php:993
 #: smstunnel.php:1128
@@ -476,6 +492,8 @@ msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:271
 #: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:92
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:148
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:104
 msgid "The message is empty, nothing was sent."
 msgstr ""
 
@@ -654,14 +672,53 @@ msgstr ""
 msgid "Remove this text from the form."
 msgstr ""
 
-#: smstunnel.php:64
-msgid "Get it on Google Play"
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:110
+msgid "The \"Send SMS\" steps of your workflows (Automation > Workflows) and the sign-in codes for customers who sign in with their phone number go out through SMSTunnel."
 msgstr ""
 
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:111
+msgid "Each step texts one number. Numbers must include the country code, for example +40 712 345 678; numbers without it and premium-rate numbers are skipped."
+msgstr ""
+
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:112
+msgid "To text sign-in codes, open Settings > General > Customers and choose Phone Number as the field used for authentication and One-time code as the authentication method."
+msgstr ""
+
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:113
+msgid "SMSTunnel settings"
+msgstr ""
+
+#: includes/integrations/latepoint/class-smstunnel-latepoint.php:114
 #: smstunnel.php:263
 #: smstunnel.php:264
 #: smstunnel.php:959
 msgid "SMS History"
+msgstr ""
+
+#. translators: %1$s: code of the phone number field, keep it as it is
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:51
+#, php-format
+msgid "Send a text {{to a number:%1$s}} with SMSTunnel"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:55
+msgid "Send a text {{to a number}} with SMSTunnel"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:67
+msgid "Phone number"
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:71
+msgid "One number, with + and the country code, for example +40712345678. Numbers without the country code and premium-rate numbers are refused."
+msgstr ""
+
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:79
+msgid "Plain text, up to 1600 characters. It goes out from your own Android phone and number, through the SMSTunnel app."
+msgstr ""
+
+#: smstunnel.php:64
+msgid "Get it on Google Play"
 msgstr ""
 
 #: smstunnel.php:272
