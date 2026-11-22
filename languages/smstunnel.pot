@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.20\n"
+"Project-Id-Version: SMSTunnel 1.0.21\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smstunnel\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T20:39:54+00:00\n"
+"POT-Creation-Date: 2026-11-21T18:07:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: smstunnel.php
-msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint and Uncanny Automator built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
+msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint, Uncanny Automator and forums built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
 msgstr ""
 
 #. Author of the plugin
@@ -41,85 +41,89 @@ msgstr ""
 msgid "https://smstunnel.io"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:55
-#: includes/class-smstunnel-api.php:334
-#: includes/class-smstunnel-api.php:398
-#: includes/class-smstunnel-api.php:451
-#: includes/class-smstunnel-api.php:511
-#: includes/class-smstunnel-api.php:554
-#: includes/class-smstunnel-api.php:608
+#: includes/class-smstunnel-api.php:70
+#: includes/class-smstunnel-api.php:349
+#: includes/class-smstunnel-api.php:413
+#: includes/class-smstunnel-api.php:466
+#: includes/class-smstunnel-api.php:526
+#: includes/class-smstunnel-api.php:569
+#: includes/class-smstunnel-api.php:623
 #: smstunnel.php:1568
 #: smstunnel.php:1629
 msgid "API key not configured."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:107
-#: includes/class-smstunnel-api.php:383
-#: includes/class-smstunnel-api.php:437
+#: includes/class-smstunnel-api.php:122
+#: includes/class-smstunnel-api.php:398
+#: includes/class-smstunnel-api.php:452
 #: includes/class-smstunnel-quick-setup.php:578
 #: includes/class-smstunnel-rest-api.php:162
-#: includes/integrations/class-smstunnel-integrations.php:371
+#: includes/integrations/class-smstunnel-integrations.php:402
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:158
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:116
 msgid "Unknown error"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:133
+#: includes/class-smstunnel-api.php:148
 msgid "Encryption failed: the text could not be prepared."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:146
+#: includes/class-smstunnel-api.php:161
 msgid "Invalid device public key. Please re-scan the QR code."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:186
+#: includes/class-smstunnel-api.php:201
 msgid "Encryption failed: this text is too long for RSA alone, and this site could not use AES-256-GCM encryption. Ask your host to enable OpenSSL with AES-256-GCM."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:187
+#: includes/class-smstunnel-api.php:202
 msgid "This text is too long for the encryption your phone uses. Update the SMSTunnel app on your phone, then pair it again: SMSTunnel > Settings > End-to-End Encryption, Remove E2E Pairing, then Start E2E Pairing."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:195
+#: includes/class-smstunnel-api.php:210
 msgid "Encryption failed. The message may be too long for RSA encryption."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:239
+#: includes/class-smstunnel-api.php:254
 msgid "Failed to send encrypted SMS"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:373
+#: includes/class-smstunnel-api.php:388
 msgid "Invalid 2FA message format"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:486
+#: includes/class-smstunnel-api.php:501
 #: smstunnel.php:1548
 msgid "Invalid API key."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:497
+#: includes/class-smstunnel-api.php:512
 msgid "Connection failed."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:540
+#: includes/class-smstunnel-api.php:555
 msgid "Failed to get usage."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:583
+#: includes/class-smstunnel-api.php:598
 msgid "Failed to get status."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:679
+#: includes/class-smstunnel-api.php:694
 msgid "Failed to get received messages."
 msgstr ""
 
+#: includes/class-smstunnel-api.php:726
+msgid "Not sent: the daily limit set on this site's SMSTunnel API key was reached."
+msgstr ""
+
 #. translators: %d: number of seconds to wait before retrying
-#: includes/class-smstunnel-api.php:702
+#: includes/class-smstunnel-api.php:717
 #, php-format
 msgid "Rate limit reached. Please try again in %d seconds."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:706
+#: includes/class-smstunnel-api.php:721
 #: smstunnel.php:1294
 msgid "Rate limit reached. Please wait a moment and try again."
 msgstr ""
@@ -382,50 +386,50 @@ msgstr ""
 msgid "None of your phones has been online since %s."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:263
+#: includes/integrations/class-smstunnel-integrations.php:294
 msgid "No phone number, nothing was sent."
 msgstr ""
 
 #. translators: %s: what was given instead of one phone number
-#: includes/integrations/class-smstunnel-integrations.php:271
+#: includes/integrations/class-smstunnel-integrations.php:302
 #, php-format
 msgid "One text goes to one number. Nothing was sent to: %s"
 msgstr ""
 
 #. translators: %s: comma-separated values that are not valid phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:289
-#: includes/integrations/class-smstunnel-integrations.php:400
+#: includes/integrations/class-smstunnel-integrations.php:320
+#: includes/integrations/class-smstunnel-integrations.php:431
 #, php-format
 msgid "Skipped (not a valid international number, or a premium-rate number): %s"
 msgstr ""
 
 #. translators: %s: comma-separated phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:390
+#: includes/integrations/class-smstunnel-integrations.php:421
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:163
 #, php-format
 msgid "Text sent to %s."
 msgstr ""
 
 #. translators: 1: phone number, 2: error message
-#: includes/integrations/class-smstunnel-integrations.php:395
+#: includes/integrations/class-smstunnel-integrations.php:426
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:114
 #, php-format
 msgid "Not sent to %1$s: %2$s"
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:404
+#: includes/integrations/class-smstunnel-integrations.php:435
 msgid "No valid phone number, nothing was sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:417
+#: includes/integrations/class-smstunnel-integrations.php:448
 msgid "The texts go out from your own Android phone and number, through the SMSTunnel app."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:428
+#: includes/integrations/class-smstunnel-integrations.php:459
 msgid "This site is not linked to your phone yet, so no text can be sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:429
+#: includes/integrations/class-smstunnel-integrations.php:460
 msgid "Open SMSTunnel > Quick Setup"
 msgstr ""
 
@@ -449,6 +453,7 @@ msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:153
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:114
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:230
 msgid "Name"
 msgstr ""
 
@@ -482,6 +487,7 @@ msgid "Send this text only when the answers match these conditions."
 msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:186
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:232
 #: smstunnel.php:994
 msgid "Status"
 msgstr ""
@@ -665,11 +671,409 @@ msgid "Submission ID"
 msgstr ""
 
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:400
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:259
 msgid "Remove"
 msgstr ""
 
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:402
 msgid "Remove this text from the form."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:47
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:48
+msgid "Forums"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:66
+msgid "Topics and replies held for approval. bbPress has no way to report a post."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:67
+msgid "A reply to the member's topic or reply, or a mention."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:74
+msgid "None: BuddyPress has no way to report a post and no approval queue."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:75
+msgid "A reply to the member's activity update or comment, or a mention. Needs the Notifications component."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:82
+msgid "Reported posts, and topics and posts held for approval."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:83
+msgid "A reply to the member's topic or post, or a mention."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:90
+msgid "Reported posts, and topics held for approval."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:91
+msgid "A reply to the member's topic, or a mention."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:111
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:146
+#: includes/integrations/forums/class-smstunnel-forums-asgaros.php:354
+#: includes/integrations/forums/class-smstunnel-forums-bbpress.php:325
+#: includes/integrations/forums/class-smstunnel-forums-buddypress.php:192
+#: includes/integrations/forums/class-smstunnel-forums-member.php:124
+#: includes/integrations/forums/class-smstunnel-forums-wpforo.php:375
+msgid "Forum texts"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:112
+msgid "Short texts for your forum, from your own phone and number: an alert for your team when a post needs a look, and personal texts that each member turns on for themselves. Nothing is sent until you turn it on below."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:120
+msgid "Your forum plugins"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:124
+msgid "Forum plugin"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:125
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:156
+msgid "Alerts for your team"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:126
+msgid "Personal texts"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:148
+msgid "Turn on forum texts"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:150
+msgid "With this on, members whose role needs a sign-in code can also enter it on wpForo's own login form, and that form is limited to 3 texts per 15 minutes."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:157
+msgid "A short text with a fixed wording and a link to review. At most one text per kind of alert every 10 minutes: what happens in between is counted in the next one."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:160
+msgid "Send alerts"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:162
+msgid "Text the numbers below"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:163
+msgid "When a post is reported"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:164
+msgid "When a post is held for approval"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:168
+msgid "What the alert includes"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:170
+msgid "Add the topic title when the alert is about one post"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:171
+msgid "Left off, the text has only your site name, how many posts, and the link. A title is added only for a post in a forum open to everyone, and only its plain words: links, addresses and numbers are removed. The words of a post and the name of its author are never included."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:176
+msgid "Personal texts for members"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:177
+msgid "Each member decides. A member adds their own number in their profile, confirms it with a code and can turn the texts off there anytime. You cannot turn this on for anyone, and you cannot text your members from here."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:180
+msgid "Offer personal texts"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:182
+msgid "Let members turn on a text for a reply or a mention"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:183
+msgid "One text per person for a post, never for their own post, and at most one per topic in an hour."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:187
+msgid "Most texts per member in an hour"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:191
+msgid "Most texts per member in a day"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:195
+msgid "Most personal texts for the whole site in a day"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:198
+msgid "These texts go out from your phone, under your mobile plan. Once this number is reached, no more go out that day."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:203
+msgid "Save changes"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:219
+msgid "Numbers that get the alerts"
+msgstr ""
+
+#. translators: %d: how many numbers can be added
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:223
+#, php-format
+msgid "Up to %d people on your team. Each one confirms their number with a code sent to it; only confirmed numbers get alerts."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:231
+msgid "Number"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:233
+msgid "Actions"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:238
+msgid "No numbers yet."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:244
+msgid "Confirmed"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:244
+msgid "Waiting for the code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:249
+msgid "Code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:249
+#: includes/integrations/forums/class-smstunnel-forums-member.php:160
+msgid "Code from the text"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:250
+msgid "Confirm"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:254
+msgid "Send a new code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:270
+msgid "Name (optional)"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:271
+msgid "Number, with + and the country code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:272
+msgid "Add and send a code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:299
+msgid "Saved."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:300
+msgid "Number added. Enter the code from the text to confirm it."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:301
+msgid "A new code is on its way."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:302
+msgid "Number confirmed. It will get alerts."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:303
+msgid "Number removed."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:304
+#: includes/integrations/forums/class-smstunnel-forums-member.php:217
+msgid "Please enter a mobile number with + and the country code, for example +40712345678."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:305
+msgid "This number is already on the list."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:306
+msgid "The list is full. Remove a number first."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:307
+#: includes/integrations/forums/class-smstunnel-forums-member.php:262
+msgid "That code is not valid. Check the text, or ask for a new code."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:308
+#: includes/integrations/forums/class-smstunnel-forums-member.php:222
+msgid "A code was just sent. Please wait a minute before asking for another."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:309
+#: includes/integrations/forums/class-smstunnel-forums-member.php:232
+#: smstunnel.php:2287
+#: smstunnel.php:2375
+#: smstunnel.php:2378
+#: smstunnel.php:2762
+msgid "Too many requests, please try again later."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:310
+#: includes/integrations/forums/class-smstunnel-forums-member.php:248
+msgid "The code could not be sent. Please try again later."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:323
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:369
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:148
+msgid "Get a text when someone replies to your post or mentions you. Texts are off until you add your number and turn them on."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:152
+msgid "Your mobile number, with + and the country code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:155
+msgid "Send me a code"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:163
+msgid "Confirm and turn on"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:169
+#: includes/integrations/forums/class-smstunnel-forums-member.php:199
+msgid "Texts are on"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:169
+#: includes/integrations/forums/class-smstunnel-forums-member.php:200
+msgid "Texts are off"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:171
+msgid "Turn texts off"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:172
+msgid "Turn texts on"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:173
+msgid "Remove my number"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:201
+msgid "One moment..."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:202
+msgid "That did not work. Please try again."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:203
+msgid "Remove your number and stop these texts?"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:235
+msgid "If this number can get texts, a code is on its way."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:291
+msgid "Your number is confirmed and texts are on. You can turn them off here anytime."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:305
+msgid "Add and confirm your number first."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:308
+msgid "Texts are on."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:312
+msgid "Texts are off. You will not get any more."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:322
+msgid "Your number was removed and texts are off."
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-member.php:348
+msgid "Forum texts are not available."
+msgstr ""
+
+#. translators: 1: site name, 2: six-digit code
+#: includes/integrations/forums/class-smstunnel-forums-numbers.php:133
+#, php-format
+msgid "%1$s: your code to get forum alerts is %2$s. It works for 10 minutes. If you did not ask for it, ignore this text."
+msgstr ""
+
+#. translators: 1: site name, 2: six-digit code
+#: includes/integrations/forums/class-smstunnel-forums-numbers.php:136
+#, php-format
+msgid "%1$s: your code to turn on forum texts is %2$s. It works for 10 minutes. If you did not ask for it, ignore this text."
+msgstr ""
+
+#. translators: 1: site name, 2: number of posts, 3: link
+#: includes/integrations/forums/class-smstunnel-forums-sender.php:196
+#, php-format
+msgid "%1$s: %2$d post was flagged. Review: %3$s"
+msgid_plural "%1$s: %2$d posts were flagged. Review: %3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: site name, 2: number of posts, 3: link
+#: includes/integrations/forums/class-smstunnel-forums-sender.php:199
+#, php-format
+msgid "%1$s: %2$d post is waiting for approval. Review: %3$s"
+msgid_plural "%1$s: %2$d posts are waiting for approval. Review: %3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: topic title
+#: includes/integrations/forums/class-smstunnel-forums-sender.php:209
+#, php-format
+msgid "Topic: %s"
+msgstr ""
+
+#: includes/integrations/forums/class-smstunnel-forums-sender.php:399
+msgid "A member"
+msgstr ""
+
+#. translators: 1: site name, 2: who replied, 3: link to the reply
+#: includes/integrations/forums/class-smstunnel-forums-sender.php:403
+#, php-format
+msgid "%1$s: %2$s replied to your post. %3$s Turn these texts off in your profile."
+msgstr ""
+
+#. translators: 1: site name, 2: who mentioned the member, 3: link to the post
+#: includes/integrations/forums/class-smstunnel-forums-sender.php:406
+#, php-format
+msgid "%1$s: %2$s mentioned you. %3$s Turn these texts off in your profile."
 msgstr ""
 
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:110
@@ -965,8 +1369,8 @@ msgid "digits"
 msgstr ""
 
 #: smstunnel.php:754
-#: smstunnel.php:2290
-#: smstunnel.php:2755
+#: smstunnel.php:2295
+#: smstunnel.php:2773
 msgid "Your {site_name} verification code is: {code}. Valid for {expiry} minutes."
 msgstr ""
 
@@ -1043,7 +1447,7 @@ msgstr ""
 
 #: smstunnel.php:862
 #: smstunnel.php:2055
-#: smstunnel.php:2798
+#: smstunnel.php:2816
 msgid "Phone Number"
 msgstr ""
 
@@ -1061,8 +1465,8 @@ msgid "Phone and message are required."
 msgstr ""
 
 #: smstunnel.php:901
-#: smstunnel.php:2106
-#: smstunnel.php:2141
+#: smstunnel.php:2107
+#: smstunnel.php:2142
 msgid "Sending..."
 msgstr ""
 
@@ -1253,8 +1657,8 @@ msgid "Connection failed"
 msgstr ""
 
 #: smstunnel.php:1405
-#: smstunnel.php:2109
-#: smstunnel.php:2144
+#: smstunnel.php:2110
+#: smstunnel.php:2145
 msgid "Verifying..."
 msgstr ""
 
@@ -1380,19 +1784,19 @@ msgid "Remember this device for %d days"
 msgstr ""
 
 #: smstunnel.php:2060
-#: smstunnel.php:2107
-#: smstunnel.php:2142
+#: smstunnel.php:2108
+#: smstunnel.php:2143
 msgid "Send Verification Code"
 msgstr ""
 
 #: smstunnel.php:2070
-#: smstunnel.php:2110
-#: smstunnel.php:2145
+#: smstunnel.php:2111
+#: smstunnel.php:2146
 msgid "Verify Code"
 msgstr ""
 
 #: smstunnel.php:2076
-#: smstunnel.php:2112
+#: smstunnel.php:2113
 msgid "Skip - I don't have my phone"
 msgstr ""
 
@@ -1400,210 +1804,207 @@ msgstr ""
 msgid "You will need to add your phone number later from your profile."
 msgstr ""
 
-#: smstunnel.php:2097
-#: smstunnel.php:2132
-msgid "Checking..."
-msgstr ""
-
 #: smstunnel.php:2098
 #: smstunnel.php:2133
-msgid "Verifying credentials..."
+msgid "Checking..."
 msgstr ""
 
 #: smstunnel.php:2099
 #: smstunnel.php:2134
-msgid "Please enter the verification code"
+msgid "Verifying credentials..."
 msgstr ""
 
 #: smstunnel.php:2100
 #: smstunnel.php:2135
-msgid "Request timeout. Please try again."
+msgid "Please enter the verification code"
 msgstr ""
 
 #: smstunnel.php:2101
 #: smstunnel.php:2136
-msgid "Connection error. Please try again."
+msgid "Request timeout. Please try again."
 msgstr ""
 
 #: smstunnel.php:2102
 #: smstunnel.php:2137
-msgid "Server error. Please try again."
+msgid "Connection error. Please try again."
 msgstr ""
 
 #: smstunnel.php:2103
 #: smstunnel.php:2138
-msgid "Logging in..."
+msgid "Server error. Please try again."
 msgstr ""
 
 #: smstunnel.php:2104
 #: smstunnel.php:2139
-msgid "SMS server unavailable - logging in without 2FA"
+msgid "Logging in..."
 msgstr ""
 
 #: smstunnel.php:2105
 #: smstunnel.php:2140
+msgid "SMS server unavailable - logging in without 2FA"
+msgstr ""
+
+#: smstunnel.php:2106
+#: smstunnel.php:2141
 msgid "Please enter your phone number."
 msgstr ""
 
-#: smstunnel.php:2108
-#: smstunnel.php:2143
+#: smstunnel.php:2109
+#: smstunnel.php:2144
 msgid "Please enter the verification code."
 msgstr ""
 
-#: smstunnel.php:2111
-#: smstunnel.php:2146
+#: smstunnel.php:2112
+#: smstunnel.php:2147
 msgid "Skipping..."
 msgstr ""
 
-#: smstunnel.php:2113
-#: smstunnel.php:2148
+#: smstunnel.php:2114
+#: smstunnel.php:2149
 msgid "Error. Please try again."
 msgstr ""
 
-#: smstunnel.php:2147
+#: smstunnel.php:2148
 msgid "Skip - I do not have my phone"
 msgstr ""
 
-#: smstunnel.php:2164
+#: smstunnel.php:2165
 msgid "Username and password required."
 msgstr ""
 
-#: smstunnel.php:2170
+#: smstunnel.php:2171
 msgid "Invalid username or password."
 msgstr ""
 
-#: smstunnel.php:2180
+#: smstunnel.php:2181
 msgid "SMS service unavailable - logging in without 2FA"
 msgstr ""
 
-#: smstunnel.php:2225
+#: smstunnel.php:2226
 msgid "Phone number required for 2FA. Please enter your phone number."
 msgstr ""
 
-#: smstunnel.php:2244
+#: smstunnel.php:2234
+#: smstunnel.php:2358
+#: smstunnel.php:2366
+#: smstunnel.php:2752
+msgid "Premium-rate numbers are not allowed. Please use a standard mobile number."
+msgstr ""
+
+#: smstunnel.php:2249
 msgid "Invalid phone - 2FA bypassed"
 msgstr ""
 
-#: smstunnel.php:2247
+#: smstunnel.php:2252
 msgid "Invalid phone number format."
 msgstr ""
 
 #. translators: %s: masked phone number
-#: smstunnel.php:2272
+#: smstunnel.php:2277
 #, php-format
 msgid "Code already sent to %s"
 msgstr ""
 
-#: smstunnel.php:2282
-#: smstunnel.php:2367
-#: smstunnel.php:2370
-msgid "Too many requests, please try again later."
-msgstr ""
-
 #. translators: %s: masked phone number
-#: smstunnel.php:2308
+#: smstunnel.php:2313
 #, php-format
 msgid "Code sent to %s"
 msgstr ""
 
-#: smstunnel.php:2313
+#: smstunnel.php:2318
 msgid "Failed to send code."
 msgstr ""
 
-#: smstunnel.php:2327
+#: smstunnel.php:2332
 msgid "SMS unavailable - 2FA bypassed"
 msgstr ""
 
-#: smstunnel.php:2347
-#: smstunnel.php:2417
-#: smstunnel.php:2475
+#: smstunnel.php:2352
+#: smstunnel.php:2425
+#: smstunnel.php:2483
 msgid "Session expired. Please try logging in again."
 msgstr ""
 
-#: smstunnel.php:2353
+#: smstunnel.php:2361
 msgid "Invalid phone number format. Please use international format (e.g., +40712345678)."
 msgstr ""
 
-#: smstunnel.php:2358
-msgid "Premium-rate numbers are not allowed. Please use a standard mobile number."
-msgstr ""
-
 #. translators: %1$s: site name, %2$s: verification code, %3$d: minutes
-#: smstunnel.php:2386
+#: smstunnel.php:2394
 #, php-format
 msgid "Your %1$s phone verification code is: %2$s. Valid for %3$d minutes."
 msgstr ""
 
 #. translators: %s: masked phone number
-#: smstunnel.php:2398
+#: smstunnel.php:2406
 #, php-format
 msgid "Verification code sent to %s"
 msgstr ""
 
-#: smstunnel.php:2401
+#: smstunnel.php:2409
 msgid "Failed to send verification code."
 msgstr ""
 
-#: smstunnel.php:2425
+#: smstunnel.php:2433
 msgid "Verification code expired. Please request a new code."
 msgstr ""
 
-#: smstunnel.php:2436
+#: smstunnel.php:2444
 msgid "Too many attempts. Please request a new code."
 msgstr ""
 
-#: smstunnel.php:2441
+#: smstunnel.php:2449
 msgid "Invalid verification code."
 msgstr ""
 
-#: smstunnel.php:2459
+#: smstunnel.php:2467
 msgid "Phone verified successfully! You can now log in."
 msgstr ""
 
-#: smstunnel.php:2485
+#: smstunnel.php:2493
 msgid "Phone setup skipped. Please add your phone number from your profile."
 msgstr ""
 
-#: smstunnel.php:2688
+#: smstunnel.php:2696
 msgid "<strong>Error:</strong> Verification code expired. Please try again."
 msgstr ""
 
-#: smstunnel.php:2699
+#: smstunnel.php:2707
 msgid "<strong>Error:</strong> Too many attempts. Please request a new code."
 msgstr ""
 
-#: smstunnel.php:2704
+#: smstunnel.php:2712
 msgid "<strong>Error:</strong> Invalid verification code."
 msgstr ""
 
-#: smstunnel.php:2724
+#: smstunnel.php:2732
 msgid "<strong>2FA Required:</strong> Please enter the verification code sent to your phone."
 msgstr ""
 
-#: smstunnel.php:2739
+#: smstunnel.php:2747
 msgid "<strong>Error:</strong> No phone number configured. Please reload and complete phone setup."
 msgstr ""
 
-#: smstunnel.php:2744
+#: smstunnel.php:2755
 msgid "<strong>Error:</strong> Invalid phone number format. Please update your phone in your profile."
 msgstr ""
 
 #. translators: %1$s: masked phone number, %2$s: code prefix
-#: smstunnel.php:2772
+#: smstunnel.php:2790
 #, php-format
 msgid "<strong>2FA Required:</strong> Verification code sent to %1$s. Enter code with prefix <strong>%2$s</strong>."
 msgstr ""
 
 #. translators: %s: error message
-#: smstunnel.php:2785
+#: smstunnel.php:2803
 #, php-format
 msgid "<strong>Error:</strong> Failed to send verification code: %s"
 msgstr ""
 
-#: smstunnel.php:2795
+#: smstunnel.php:2813
 msgid "SMSTunnel 2FA"
 msgstr ""
 
-#: smstunnel.php:2804
+#: smstunnel.php:2822
 msgid "Phone number in international format (e.g., +40712345678). Used for 2FA verification."
 msgstr ""

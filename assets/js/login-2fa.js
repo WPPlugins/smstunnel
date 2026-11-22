@@ -1,6 +1,7 @@
 /**
  * SMSTunnel Login 2FA JavaScript
- * Supports both WordPress login and WooCommerce My Account login
+ * Supports both WordPress login and WooCommerce My Account login,
+ * and wpForo's own login form when the forums module is on
  *
  * @package SMSTunnel
  */
@@ -9,22 +10,27 @@
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function() {
-        // Try WordPress login form first, then WooCommerce
-        var form = document.getElementById('loginform') || document.querySelector('form.woocommerce-form-login');
-        var userField = document.getElementById('user_login') || document.getElementById('username');
-        var passField = document.getElementById('user_pass') || document.getElementById('password');
         var codeField = document.getElementById('smstunnel_2fa_code');
+
+        // wpForo's own form: only when the server says so (forums module on, wpForo active) and our code field is in it.
+        var wpforoForm = (window.smstunnel2FA && window.smstunnel2FA.wpforoForm && codeField && codeField.form
+            && codeField.form.getAttribute('name') === 'wpflogin') ? codeField.form : null;
+
+        // Try WordPress login form first, then WooCommerce
+        var form = wpforoForm || document.getElementById('loginform') || document.querySelector('form.woocommerce-form-login');
+        var userField = wpforoForm ? wpforoForm.querySelector('input[name="log"]') : (document.getElementById('user_login') || document.getElementById('username'));
+        var passField = wpforoForm ? wpforoForm.querySelector('input[name="pwd"]') : (document.getElementById('user_pass') || document.getElementById('password'));
         var statusEl = document.getElementById('smstunnel-2fa-status');
         var twoFAField = document.getElementById('smstunnel-2fa-field');
         var rememberDeviceField = document.getElementById('smstunnel-remember-device-field');
 
         // Submit button: WordPress uses input#wp-submit, WooCommerce uses button.woocommerce-form-login__submit
-        var submitBtn = document.getElementById('wp-submit') || document.querySelector('button.woocommerce-form-login__submit');
+        var submitBtn = wpforoForm ? wpforoForm.querySelector('input[type="submit"][name="wpforologin"]') : (document.getElementById('wp-submit') || document.querySelector('button.woocommerce-form-login__submit'));
 
         var codeSent = false;
         var requiresCode = false;
         var currentXhr = null;
-        var isWooCommerce = !document.getElementById('loginform') && form;
+        var isWooCommerce = !wpforoForm && !document.getElementById('loginform') && form;
 
         // For WooCommerce, the button uses textContent instead of value
         var originalBtnText = submitBtn ? (isWooCommerce ? submitBtn.textContent : submitBtn.value) : '';
@@ -46,6 +52,31 @@
 
         if (!form || !submitBtn) {
             return;
+        }
+
+        if (wpforoForm && (!userField || !passField || !statusEl || !twoFAField)) {
+            return;
+        }
+
+        // Send the login form. wpForo's handler needs its button in the request, which form.submit() leaves out, and
+        // the button also runs wpForo's own submit handlers (its reCAPTCHA adds its token there).
+        function submitLoginForm() {
+            if (wpforoForm) {
+                submitBtn.disabled = false;
+                submitBtn.click();
+                return;
+            }
+            form.submit();
+        }
+
+        // wpForo only: when the check can't run (blocked, offline, an old page), leave the sign-in to wpForo as it
+        // works without this script. The code is still required on the server for the roles that need one.
+        function wpforoCheckFailed() {
+            codeSent = true;
+            requiresCode = false;
+            setLoading(false);
+            statusEl.style.display = 'none';
+            submitLoginForm();
         }
 
         function setButtonText(text) {
@@ -71,6 +102,9 @@
         form.addEventListener('submit', function(e) {
             if (requiresCode && !codeField.value.trim()) {
                 e.preventDefault();
+                if (wpforoForm) {
+                    e.stopImmediatePropagation();
+                }
                 statusEl.style.color = 'red';
                 statusEl.textContent = i18n.enterCode || 'Please enter the verification code';
                 statusEl.style.display = 'block';
@@ -79,6 +113,10 @@
 
             if (!codeSent && userField.value.trim() && passField.value.trim()) {
                 e.preventDefault();
+                if (wpforoForm) {
+                    // wpForo's reCAPTCHA must wait until we know whether a code is needed.
+                    e.stopImmediatePropagation();
+                }
 
                 setLoading(true);
                 statusEl.style.color = 'blue';
@@ -91,6 +129,10 @@
                 currentXhr.timeout = 25000;
 
                 currentXhr.ontimeout = function() {
+                    if (wpforoForm) {
+                        wpforoCheckFailed();
+                        return;
+                    }
                     setLoading(false);
                     codeSent = false;
                     requiresCode = false;
@@ -99,6 +141,10 @@
                 };
 
                 currentXhr.onerror = function() {
+                    if (wpforoForm) {
+                        wpforoCheckFailed();
+                        return;
+                    }
                     setLoading(false);
                     codeSent = false;
                     requiresCode = false;
@@ -107,6 +153,20 @@
                 };
 
                 currentXhr.onload = function() {
+                    if (wpforoForm) {
+                        var usable = false;
+                        if (currentXhr.status === 200) {
+                            try {
+                                usable = !!JSON.parse(currentXhr.responseText);
+                            } catch (err) {
+                                usable = false;
+                            }
+                        }
+                        if (!usable) {
+                            wpforoCheckFailed();
+                            return;
+                        }
+                    }
                     if (currentXhr.status === 200) {
                         var res = JSON.parse(currentXhr.responseText);
                         if (res.success) {
@@ -137,7 +197,7 @@
                                 statusEl.textContent = res.data.message || (i18n.serverUnavailable || 'SMS server unavailable - logging in without 2FA');
                                 statusEl.style.display = 'block';
                                 codeSent = true;
-                                setTimeout(function() { form.submit(); }, 500);
+                                setTimeout(function() { submitLoginForm(); }, 500);
                             } else if (res.data.requires_phone_setup) {
                                 // Phone setup required
                                 setupToken = res.data.setup_token;
@@ -150,7 +210,7 @@
                                 phoneInput.focus();
                             } else {
                                 codeSent = true;
-                                form.submit();
+                                submitLoginForm();
                             }
                         } else {
                             setLoading(false);
@@ -175,7 +235,7 @@
                 var nonceValue = nonceField ? nonceField.value : '';
                 currentXhr.send('action=smstunnel_wp_send_2fa&nonce=' + encodeURIComponent(nonceValue) + '&username=' + encodeURIComponent(userField.value) + '&password=' + encodeURIComponent(passField.value));
             }
-        });
+        }, !!wpforoForm);
 
         // Handler for "Send Verification Code" button
         if (sendPhoneCodeBtn) {
@@ -249,7 +309,7 @@
                                 // Submit login form after short delay
                                 setTimeout(function() {
                                     codeSent = true;
-                                    form.submit();
+                                    submitLoginForm();
                                 }, 1000);
                             } else {
                                 phoneSetupMsg.style.color = '#dc3232';
@@ -287,7 +347,7 @@
                                 // Submit login form after short delay
                                 setTimeout(function() {
                                     codeSent = true;
-                                    form.submit();
+                                    submitLoginForm();
                                 }, 1000);
                             } else {
                                 phoneSetupMsg.style.color = '#dc3232';

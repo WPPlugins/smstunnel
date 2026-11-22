@@ -1,20 +1,20 @@
-=== SMSTunnel ===
+=== SMSTunnel: Send SMS from Android ===
 Contributors: narcisbodea, nicunarcisbodea
-Tags: sms, android, notifications, two-factor authentication, contact form
+Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.20
+Stable tag: 1.0.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send texts from your site through your own Android phone and number: form and booking texts, sign-in codes, encryption. App on Google Play.
+Send SMS from WordPress through your own Android phone and SIM: form and booking notifications, OTP login codes (2FA), optional encryption.
 
 == Description ==
 
 **[Get the SMSTunnel app on Google Play](https://play.google.com/store/apps/details?id=io.smstunnel.app)**
 
-SMSTunnel links your WordPress site to your own Android phone. When your site needs to send a text - for example a form or order notification from one of the SMSTunnel add-ons, or a sign-in code - it hands the message to your phone, which sends it from your own number on your own SIM.
+SMSTunnel lets your WordPress site send SMS through your own Android phone and SIM. When your site needs to send a text - for example a form or order notification from one of the SMSTunnel add-ons, a booking text, or a one-time login code (OTP) - it hands the message to your phone, which sends it from your own number on your mobile plan.
 
 You link the site once: open SMSTunnel > Quick Setup, scan the QR code with the SMSTunnel app and approve the connection on your phone. You can remove the connection anytime in the app (Connections); from then on the site can no longer send through your phone. If you connected by signing in or with an API key instead, delete that key anytime in your smstunnel.io dashboard (API Keys).
 
@@ -59,6 +59,20 @@ Works with:
 
 SMSTunnel is not affiliated with, endorsed by, or sponsored by LatePoint, Uncanny Owl (Uncanny Automator) or AutomatorWP. LatePoint, Uncanny Automator and AutomatorWP are trademarks of their owners.
 
+= Texts for bbPress, BuddyPress, wpForo and Asgaros Forum =
+
+If one of these forum plugins is active, you get a new screen: SMSTunnel > Forums. Nothing is sent, and your forum works exactly as before, until you turn it on there.
+
+* **Alerts for your team** - a short text when a post is reported or held for approval, to up to 5 numbers you add, each confirmed with a code sent to it. The wording is fixed: your site name, how many posts, and a link. At most one text per kind of alert every 10 minutes. You can choose to add the topic title for a post in a forum open to everyone; links, addresses and numbers are removed from it. The words of a post and the name of its author are never included. BuddyPress has no way to report a post and no approval queue, so it has no alerts.
+* **Personal texts each member turns on** - a text when someone replies to their post or mentions them. A member adds their own number in their forum profile, confirms it with a code, and can turn the texts off there anytime. You can't turn this on for a member, you can't see their number here, and there is no way to text your members from this screen. One text per person for a post, never for their own post, only about posts they can read, at most one per topic in an hour, with limits per member per hour and per day and for the whole site per day.
+* **wpForo sign-in codes** - with this screen turned on, members whose role needs a sign-in code can enter it on wpForo's own login form.
+
+The texts go out in the background through WP-Cron, from your phone and under your mobile plan.
+
+Tested with bbPress 2.6.22, BuddyPress 14.5.6, wpForo 3.2.5 and Asgaros Forum 3.5.0.
+
+SMSTunnel is not affiliated with, endorsed by, or sponsored by bbPress, BuddyPress, gVectors (wpForo) or Asgaros Forum. These names are trademarks of their owners.
+
 = Key Features =
 
 * Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
@@ -66,6 +80,7 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by LatePoint, Uncann
 * Form Notifications - Built-in texts for Fluent Forms and Forminator: to you, and to the person who filled in the form
 * Booking Texts - LatePoint's Send SMS workflow steps and phone sign-in codes, with the free LatePoint
 * Automations - A "Send a text" action for Uncanny Automator; AutomatorWP can call this plugin too
+* Forums - Optional alerts for your team, and texts each member turns on, for bbPress, BuddyPress, wpForo and Asgaros Forum
 * Two-Factor Authentication - Optional SMS codes to secure WordPress logins
 * End-to-End Encryption - Optional; texts of any length, in any alphabet, are encrypted for your phone before they leave your site
 
@@ -76,7 +91,37 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by LatePoint, Uncann
 3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
-6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" in the Description. For LatePoint bookings and for automations, see "Texts for LatePoint bookings" and "Texts from Uncanny Automator and AutomatorWP"
+6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" in the Description. For LatePoint bookings and for automations, see "Texts for LatePoint bookings" and "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum"
+
+== Frequently Asked Questions ==
+
+= How do I send SMS from WordPress? =
+
+Install this plugin and the SMSTunnel app on an Android phone, then open SMSTunnel > Quick Setup and scan the QR code. Your forms, bookings, login codes and add-ons can then send texts through that phone. Developers can call `smstunnel_send_sms( '+40712345678', 'Hello' )`.
+
+= Do the texts come from my own number? =
+
+Yes. Each SMS leaves from the SIM in your Android phone, so people see your number and can reply. You don't need an account with an SMS provider, only a free SMSTunnel account that links your site to your phone.
+
+= Is it free? Do I pay per SMS? =
+
+The plugin is free and SMSTunnel has a free plan, with paid plans for higher limits: see https://smstunnel.io/pricing/. You don't pay SMSTunnel per message. The texts go over your own mobile plan, so your carrier's normal SMS rates apply.
+
+= Can I use SMS OTP codes for WordPress login (two-factor authentication)? =
+
+Yes. Turn on "WordPress Login 2FA" in SMSTunnel > Settings and choose the user roles that need it. After their password, those users enter a one-time code (OTP) sent by SMS, on the WordPress login and on the WooCommerce My Account login. The code is an extra step and doesn't replace the password.
+
+= Does it work with WooCommerce, Contact Form 7 and other plugins? =
+
+Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, LatePoint and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
+
+= Does it work with an iPhone? =
+
+No. The SMSTunnel app is available for Android only.
+
+= What happens if my phone is off or offline? =
+
+Texts wait for your phone for up to 3 days and go out when it is back online; after that they expire. An alert on the Dashboard tells you when no phone has been online for more than a day. Login codes are valid for only a few minutes, so they need the phone online.
 
 == Emergency 2FA recovery ==
 
@@ -92,10 +137,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin), when verifying API connections, and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers), when verifying API connections, and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
-  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code
+  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it
   * When checking your phones: API key only
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
@@ -125,6 +170,12 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.21 =
+* New: Forums. If bbPress, BuddyPress, wpForo or Asgaros Forum is active, SMSTunnel > Forums lets you turn on a text for your team when a post is reported or held for approval, and lets each member turn on a personal text for a reply or a mention, with their own confirmed number. It is off until you turn it on, and a site that doesn't use it works as before.
+* Fixed: With SMSTunnel > Forums turned on, members whose role needs a sign-in code can enter it on wpForo's own login form, and that form has the same limit on code texts as the WordPress login.
+* Improved: A number that can't be read as an international number is now refused instead of being completed into another number, and the premium-rate check covers more ways of writing a number. Ordinary numbers are read exactly as before.
+* Fixed: A text refused by the daily limit set on an API key now says so in SMS History, instead of asking you to try again.
 
 = 1.0.20 =
 * New: LatePoint. SMSTunnel is an SMS processor for the free LatePoint (LatePoint > Settings > Notifications). It sends the texts of the "Send SMS" steps in your workflows and the one-time sign-in codes for customers who sign in with their phone number. Each step texts one number.
@@ -245,6 +296,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.21 =
+New: optional texts for bbPress, BuddyPress, wpForo and Asgaros Forum, off until you turn them on in SMSTunnel > Forums. Stricter reading of phone numbers.
 
 = 1.0.20 =
 New: texts and sign-in codes for LatePoint bookings, and a "Send a text" action for Uncanny Automator. Fixed: AutomatorWP keeps the "+" of a number; Fluent Forms and Forminator texts leave out a (0) after the country code.

@@ -1,0 +1,67 @@
+/**
+ * SMSTunnel forums module: the panel in a member's profile.
+ */
+
+.smstunnel-forums-panel {
+    box-sizing: border-box;
+    max-width: 520px;
+    margin: 12px 0;
+    padding: 14px 16px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+    color: #1d2327;
+    text-align: left;
+}
+
+.smstunnel-forums-panel [hidden] {
+    display: none !important;
+}
+
+.smstunnel-forums-panel p {
+    margin: 0 0 10px;
+}
+
+.smstunnel-forums-panel label {
+    display: block;
+    margin: 0 0 8px;
+}
+
+.smstunnel-forums-panel label span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.smstunnel-forums-panel input[type="tel"],
+.smstunnel-forums-panel input[type="text"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 260px;
+    padding: 6px 8px;
+}
+
+.smstunnel-forums-panel button {
+    cursor: pointer;
+    margin: 0 8px 6px 0;
+}
+
+.smstunnel-forums-panel button[disabled] {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.smstunnel-forums-number {
+    margin-right: 10px;
+    font-family: monospace;
+}
+
+.smstunnel-forums-message {
+    min-height: 1.2em;
+    font-size: 13px;
+    color: #007017;
+}
+
+.smstunnel-forums-message.is-error {
+    color: #b32d2e;
+}

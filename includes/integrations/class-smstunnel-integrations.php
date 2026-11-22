@@ -8,6 +8,7 @@
  * - LatePoint: "SMSTunnel" among the SMS processors (Settings > Notifications).
  * - Uncanny Automator: the "SMSTunnel" integration with a "Send a text" action.
  * - AutomatorWP: keeps the "+" of numbers passed to smstunnel_send_sms() by "Call a function".
+ * - bbPress, BuddyPress, wpForo, Asgaros Forum: the forums module, off until the owner turns it on (SMSTunnel > Forums).
  *
  * Every text goes out through smstunnel_send_sms(), one text per recipient.
  *
@@ -63,6 +64,36 @@ final class SMSTunnel_Integrations {
             require_once $dir . 'automatorwp/class-smstunnel-automatorwp.php';
             SMSTunnel_AutomatorWP::init();
         }
+
+        // Forums: off by default. Without a forum plugin nothing loads. With one, and the module off, only its
+        // settings screen in wp-admin does, so the owner has somewhere to turn it on.
+        if (self::is_forum_plugin_active() && ((is_admin() && !wp_doing_ajax()) || self::is_forums_switch_on())) {
+            require_once $dir . 'forums/class-smstunnel-forums.php';
+            SMSTunnel_Forums::init();
+        }
+    }
+
+    /**
+     * Whether a supported forum plugin is active: bbPress, BuddyPress, wpForo or Asgaros Forum.
+     *
+     * @return bool
+     */
+    public static function is_forum_plugin_active() {
+        return class_exists('bbPress')
+            || function_exists('buddypress')
+            || defined('WPFORO_VERSION')
+            || class_exists('AsgarosForum');
+    }
+
+    /**
+     * Whether the owner turned the forums module on. Read from the options WordPress already loaded: no query.
+     *
+     * @return bool
+     */
+    public static function is_forums_switch_on() {
+        $options = wp_load_alloptions();
+
+        return isset($options['smstunnel_forums_on']) && 'yes' === $options['smstunnel_forums_on'];
     }
 
     /**

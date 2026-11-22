@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
- * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint and Uncanny Automator built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.20
+ * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint, Uncanny Automator and forums built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
+ * Version: 1.0.21
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.20');
+define('SMSTUNNEL_VERSION', '1.0.21');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -2092,7 +2092,8 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
 
         // Localize script with translated strings
         // Note: wp_localize_script handles escaping automatically, no need for esc_js()
-        wp_localize_script('smstunnel-login-2fa', 'smstunnel2FA', array(
+        // The filter is used by the forums module, only while it is on, to tell the script about wpForo's form.
+        wp_localize_script('smstunnel-login-2fa', 'smstunnel2FA', apply_filters('smstunnel_login_2fa_script_data', array(
             'ajaxUrl'              => admin_url('admin-ajax.php'),
             'checking'             => __('Checking...', 'smstunnel'),
             'verifying'            => __('Verifying credentials...', 'smstunnel'),
@@ -2111,7 +2112,7 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             'skipping'             => __('Skipping...', 'smstunnel'),
             'skipPhone'            => __('Skip - I don\'t have my phone', 'smstunnel'),
             'error'                => __('Error. Please try again.', 'smstunnel'),
-        ));
+        )));
     }
 
     /**
@@ -2228,6 +2229,10 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
 
         // Format phone number to E.164
         $phone = $this->format_phone_number($phone);
+
+        if ($this->is_blocked_form($phone)) {
+            wp_send_json_error(array('message' => __('Premium-rate numbers are not allowed. Please use a standard mobile number.', 'smstunnel')));
+        }
 
         // Validate E.164 format
         if (!$this->is_valid_e164($phone)) {
@@ -2349,6 +2354,9 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
 
         // Format and validate phone
         $phone = $this->format_phone_number($phone);
+        if ($this->is_blocked_form($phone)) {
+            wp_send_json_error(array('message' => __('Premium-rate numbers are not allowed. Please use a standard mobile number.', 'smstunnel')));
+        }
         if (!$this->is_valid_e164($phone)) {
             wp_send_json_error(array('message' => __('Invalid phone number format. Please use international format (e.g., +40712345678).', 'smstunnel')));
         }
@@ -2740,8 +2748,18 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
         }
 
         $phone = $this->format_phone_number($phone);
+        if ($this->is_blocked_form($phone)) {
+            return new WP_Error('2fa_blocked_number', __('Premium-rate numbers are not allowed. Please use a standard mobile number.', 'smstunnel'));
+        }
         if (!$this->is_valid_e164($phone)) {
             return new WP_Error('2fa_invalid_phone', __('<strong>Error:</strong> Invalid phone number format. Please update your phone in your profile.', 'smstunnel'));
+        }
+
+        // With the forums module on and wpForo active, wpForo's own login form reaches this route: it gets the same
+        // limit as the AJAX route above, on the same counter. Off, this filter is false and nothing here runs.
+        if (apply_filters('smstunnel_2fa_limit_form_route', false)
+            && !$this->check_sms_rate_limit('2fa_send_' . $this->get_client_ip() . '_' . $user->ID, 3, 15 * MINUTE_IN_SECONDS)) {
+            return new WP_Error('2fa_rate_limited', __('Too many requests, please try again later.', 'smstunnel'));
         }
 
         // Generate and send code
@@ -2831,6 +2849,11 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
     public function format_phone_number($phone) {
         $phone = preg_replace('/[^0-9+]/', '', $phone);
 
+        // A "+" followed by 0 has no country code: it stays as it is, and is refused, instead of becoming another number.
+        if (preg_match('/^\++0/', $phone)) {
+            return '+' . ltrim($phone, '+');
+        }
+
         if (preg_match('/^\+[1-9]\d{6,14}$/', $phone)) {
             return $phone;
         }
@@ -2916,7 +2939,45 @@ do_action('smstunnel_send_sms', '+40712345678', 'Hello!');</pre>
             }
         }
 
+        return $this->is_trunk_zero_premium($phone);
+    }
+
+    /**
+     * A premium-rate range written with 0 after the country code.
+     *
+     * Only for countries where no national number starts with that 0. In Italy the 0 belongs to the number
+     * (+39 089 is a landline in Salerno), so Italy is not listed.
+     *
+     * @param string $phone Number.
+     * @return bool
+     */
+    private function is_trunk_zero_premium($phone) {
+        $patterns = array(
+            '/^\+400+(90|80)[0-9]+$/',
+            '/^\+440+(90|91|98)[0-9]+$/',
+            '/^\+10+(900)[0-9]+$/',
+            '/^\+490+(900|137|138)[0-9]+$/',
+            '/^\+330+(89)[0-9]+$/',
+            '/^\+340+(80[3-7]|90[3-7])[0-9]+$/',
+        );
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, (string) $phone)) {
+                return true;
+            }
+        }
+
         return false;
+    }
+
+    /**
+     * Whether a formatted number must be refused before any send: no country code, or a premium-rate range.
+     *
+     * @param string $phone Result of format_phone_number().
+     * @return bool
+     */
+    private function is_blocked_form($phone) {
+        return 0 === strpos((string) $phone, '+0') || $this->is_trunk_zero_premium($phone);
     }
 }
 
@@ -2961,7 +3022,7 @@ register_activation_hook(__FILE__, function() {
  *
  * @param string $phone Phone number in E.164 format
  * @param string $message SMS message
- * @param array $args Optional arguments: is_2fa, order_id, source
+ * @param array $args Optional arguments: is_2fa, order_id, source, idempotency_key
  * @return array Result with success/error
  */
 function smstunnel_send_sms($phone, $message, $args = array()) {
@@ -2989,6 +3050,9 @@ function smstunnel_send_sms($phone, $message, $args = array()) {
 
     // Send via API - use dedicated 2FA endpoint for verification messages
     $api = new SMSTunnel_API();
+    if (!empty($args['idempotency_key'])) {
+        $api->set_idempotency_key($args['idempotency_key']);
+    }
     if ($args['is_2fa']) {
         // Use dedicated 2FA endpoint with server-side code validation
         $result = $api->send_2fa_sms($phone, $message);
@@ -3074,6 +3138,12 @@ if (!function_exists('smstunnel_is_premium_number')) {
             '/^\+33(89)[0-9]+$/',
             '/^\+39(89|166|899)[0-9]+$/',
             '/^\+34(80[3-7]|90[3-7])[0-9]+$/',
+            '/^\+400+(90|80)[0-9]+$/',
+            '/^\+440+(90|91|98)[0-9]+$/',
+            '/^\+10+(900)[0-9]+$/',
+            '/^\+490+(900|137|138)[0-9]+$/',
+            '/^\+330+(89)[0-9]+$/',
+            '/^\+340+(80[3-7]|90[3-7])[0-9]+$/',
         );
         foreach ($premium_patterns as $pattern) {
             if (preg_match($pattern, $phone)) {

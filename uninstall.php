@@ -52,6 +52,10 @@ $smstunnel_options_to_delete = array(
     // Locally generated RSA key pair (SMSTunnel_Encryption::ensure_keys_exist)
     'smstunnel_public_key',
     'smstunnel_private_key',
+    // Forums module
+    'smstunnel_forums_on',
+    'smstunnel_forums_settings',
+    'smstunnel_forums_alert_state',
 );
 
 foreach ($smstunnel_options_to_delete as $smstunnel_option) {
@@ -64,7 +68,16 @@ foreach ($smstunnel_users as $smstunnel_user_id) {
     delete_user_meta($smstunnel_user_id, 'smstunnel_phone');
     delete_user_meta($smstunnel_user_id, 'smstunnel_trusted_devices');
     delete_user_meta($smstunnel_user_id, 'smstunnel_setup_notice_dismissed');
+    // Forums module: the member's number, switch, pending code and recent texts.
+    delete_user_meta($smstunnel_user_id, 'smstunnel_forums_phone');
+    delete_user_meta($smstunnel_user_id, 'smstunnel_forums_texts');
+    delete_user_meta($smstunnel_user_id, 'smstunnel_forums_pending');
+    delete_user_meta($smstunnel_user_id, 'smstunnel_forums_log');
 }
+
+// Forums module: queued texts.
+wp_unschedule_hook('smstunnel_forums_send_alert');
+wp_unschedule_hook('smstunnel_forums_send_member');
 
 // Delete transients
 global $wpdb;
@@ -72,6 +85,9 @@ global $wpdb;
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_smstunnel_%'");
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Uninstall cleanup
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_smstunnel_%'");
+// Forums module: a lock left behind by a request that died.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Uninstall cleanup
+$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'smstunnel\_forums\_lock\_%'");
 
 // Drop custom table
 $smstunnel_table_name = $wpdb->prefix . 'smstunnel_log';

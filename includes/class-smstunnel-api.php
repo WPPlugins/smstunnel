@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class SMSTunnel_API {
 
     /**
+     * The code of the API's 429 for the daily limit set on an API key. That refusal is final: a text sent again after
+     * 00:00 UTC would go out on the new day's count and reach the person late.
+     */
+    const KEY_DAILY_CAP_REACHED = 'KEY_DAILY_CAP_REACHED';
+
+    /**
      * API base URL
      */
     private $api_base;
@@ -25,6 +31,11 @@ class SMSTunnel_API {
     private $device_id;
 
     /**
+     * Idempotency-Key for the requests of this client ('' = no header).
+     */
+    private $idempotency_key = '';
+
+    /**
      * Constructor
      *
      * @param string|null $api_key API key to use instead of the saved one (e.g. to check a key before saving it)
@@ -38,6 +49,16 @@ class SMSTunnel_API {
         $this->api_base = rtrim($server_url, '/');
         $this->api_key = (null === $api_key) ? get_option('smstunnel_api_key', '') : (string) $api_key;
         $this->device_id = get_option('smstunnel_device_id', '');
+    }
+
+    /**
+     * Send an Idempotency-Key with this client's requests: one key per text, the same key if that text is tried
+     * again, so a repeat can't send it twice. Without a key the requests are exactly as they always were.
+     *
+     * @param string $key 1 to 255 printable ASCII characters.
+     */
+    public function set_idempotency_key($key) {
+        $this->idempotency_key = (string) $key;
     }
 
     /**
@@ -689,10 +710,27 @@ class SMSTunnel_API {
      * limit is exceeded the caller should back off rather than treat it as a
      * permanent failure.
      *
+     * The exception is the daily limit set on this API key, which is final: the
+     * result says so (error_code KEY_DAILY_CAP_REACHED, rate_limited false), and
+     * its reason in SMS History doesn't ask anyone to try again. The reason holds
+     * none of the API's numbers, because it also reaches visitors on sign-in forms.
+     *
      * @param array $response Raw wp_remote_request response
      * @return array
      */
     private function rate_limited_response($response) {
+        $answer = json_decode(wp_remote_retrieve_body($response), true);
+        if (is_array($answer) && isset($answer['code']) && self::KEY_DAILY_CAP_REACHED === $answer['code']) {
+            return array(
+                'success'      => false,
+                'error'        => __("Not sent: the daily limit set on this site's SMSTunnel API key was reached.", 'smstunnel'),
+                'error_code'   => self::KEY_DAILY_CAP_REACHED,
+                'rate_limited' => false,
+                'retry_after'  => 0,
+                'status'       => 429,
+            );
+        }
+
         $retry_after = wp_remote_retrieve_header($response, 'retry-after');
         $retry_after = is_numeric($retry_after) ? (int) $retry_after : 0;
 
@@ -762,6 +800,10 @@ class SMSTunnel_API {
             ),
             'timeout' => $timeout,
         );
+
+        if ('' !== $this->idempotency_key) {
+            $args['headers']['Idempotency-Key'] = $this->idempotency_key;
+        }
 
         if ($body && in_array($method, array('POST', 'PUT', 'PATCH'))) {
             $args['body'] = wp_json_encode($body);
