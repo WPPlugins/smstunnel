@@ -56,6 +56,10 @@ $smstunnel_options_to_delete = array(
     'smstunnel_forums_on',
     'smstunnel_forums_settings',
     'smstunnel_forums_alert_state',
+    // Form texts (SureForms, MetForm, Everest Forms)
+    'smstunnel_form_texts_on',
+    'smstunnel_form_texts_settings',
+    'smstunnel_form_texts_last',
 );
 
 foreach ($smstunnel_options_to_delete as $smstunnel_option) {
@@ -115,3 +119,7 @@ $smstunnel_frm_active = get_option('forminator_activated_addons');
 if (is_array($smstunnel_frm_active) && in_array('smstunnel', $smstunnel_frm_active, true)) {
     update_option('forminator_activated_addons', array_values(array_diff($smstunnel_frm_active, array('smstunnel'))));
 }
+
+// Booking texts and the Two Factor method.
+require __DIR__ . '/includes/integrations/bookings/uninstall.php';
+require __DIR__ . '/includes/integrations/two-factor/uninstall.php';

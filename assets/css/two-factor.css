@@ -1,0 +1,29 @@
+/**
+ * SMSTunnel Two Factor method: the panel in the profile.
+ */
+
+.smstunnel-two-factor {
+    max-width: 640px;
+}
+
+.smstunnel-two-factor [hidden] {
+    display: none !important;
+}
+
+.smstunnel-two-factor label span {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.smstunnel-two-factor .button-link {
+    margin-left: 8px;
+}
+
+.smstunnel-two-factor-message {
+    min-height: 1.4em;
+    color: #007017;
+}
+
+.smstunnel-two-factor-message.is-error {
+    color: #b32d2e;
+}

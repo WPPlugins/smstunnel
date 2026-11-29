@@ -9,6 +9,10 @@
  * - Uncanny Automator: the "SMSTunnel" integration with a "Send a text" action.
  * - AutomatorWP: keeps the "+" of numbers passed to smstunnel_send_sms() by "Call a function".
  * - bbPress, BuddyPress, wpForo, Asgaros Forum: the forums module, off until the owner turns it on (SMSTunnel > Forums).
+ * - SureForms, MetForm, Everest Forms: texts per form, off until the owner turns them on (SMSTunnel > Form texts).
+ * - Simply Schedule Appointments, Events Manager, Booking Calendar: booking texts, off until the owner turns them on
+ *   (SMSTunnel > Booking texts).
+ * - Two Factor: a sign-in code by text as one of its methods, off until the owner turns it on (SMSTunnel > Two Factor).
  *
  * Every text goes out through smstunnel_send_sms(), one text per recipient.
  *
@@ -71,6 +75,130 @@ final class SMSTunnel_Integrations {
             require_once $dir . 'forums/class-smstunnel-forums.php';
             SMSTunnel_Forums::init();
         }
+
+        // Form texts: off by default. Without one of these form plugins nothing loads. With one, and no text turned
+        // on, only the settings screen in wp-admin does, so the owner has somewhere to turn them on.
+        if (self::is_form_texts_host_active() && ((is_admin() && !wp_doing_ajax()) || self::is_form_texts_switch_on())) {
+            require_once $dir . 'form-texts/class-smstunnel-form-texts.php';
+            SMSTunnel_Form_Texts::init();
+        }
+
+        // Booking texts: the same. Without one of these booking plugins nothing loads.
+        if (self::is_booking_host_active() && ((is_admin() && !wp_doing_ajax()) || '' !== self::switch_value('smstunnel_bookings_on'))) {
+            require_once $dir . 'bookings/class-smstunnel-bookings.php';
+            SMSTunnel_Bookings::init();
+        }
+
+        // Two Factor: the same.
+        if (self::is_two_factor_active() && ((is_admin() && !wp_doing_ajax()) || '' !== self::switch_value('smstunnel_two_factor_on'))) {
+            require_once $dir . 'two-factor/class-smstunnel-two-factor.php';
+            SMSTunnel_Two_Factor::init();
+        }
+    }
+
+    /**
+     * A switch of a module, read from the options WordPress already loaded: no query.
+     *
+     * @param string $option Option name.
+     * @return string Its value, or '' while everything in the module is off.
+     */
+    public static function switch_value($option) {
+        $options = wp_load_alloptions();
+
+        return isset($options[$option]) ? (string) $options[$option] : '';
+    }
+
+    /**
+     * Whether a booking plugin of the booking texts module is active.
+     *
+     * @return bool
+     */
+    public static function is_booking_host_active() {
+        return self::is_ssa_active() || self::is_events_manager_active() || self::is_booking_calendar_active();
+    }
+
+    /**
+     * Whether Simply Schedule Appointments is active.
+     *
+     * @return bool
+     */
+    public static function is_ssa_active() {
+        return class_exists('Simply_Schedule_Appointments', false) && function_exists('ssa');
+    }
+
+    /**
+     * Whether an Events Manager version with the em_booking_status_changed hook and time slots is active.
+     *
+     * @return bool
+     */
+    public static function is_events_manager_active() {
+        return defined('EM_VERSION') && version_compare(EM_VERSION, '7.2', '>=');
+    }
+
+    /**
+     * Whether a Booking Calendar version with the wpbc_booking_after_save hook is active.
+     *
+     * @return bool
+     */
+    public static function is_booking_calendar_active() {
+        return defined('WP_BK_VERSION_NUM') && version_compare(WP_BK_VERSION_NUM, '11.5', '>=');
+    }
+
+    /**
+     * Whether a Two Factor version that asks for an e-mailed code when none of a user's methods exists any more is active.
+     *
+     * @return bool
+     */
+    public static function is_two_factor_active() {
+        return class_exists('Two_Factor_Core', false) && class_exists('Two_Factor_Provider', false)
+            && defined('TWO_FACTOR_VERSION') && version_compare(TWO_FACTOR_VERSION, '0.17.0', '>=');
+    }
+
+    /**
+     * Whether a form plugin of the form texts module is active: SureForms, MetForm or Everest Forms.
+     *
+     * @return bool
+     */
+    public static function is_form_texts_host_active() {
+        return self::is_sureforms_active() || self::is_metform_active() || self::is_everest_forms_active();
+    }
+
+    /**
+     * Whether a text is turned on for at least one form. Read from the options WordPress already loaded: no query.
+     *
+     * @return bool
+     */
+    public static function is_form_texts_switch_on() {
+        $options = wp_load_alloptions();
+
+        return isset($options['smstunnel_form_texts_on']) && 'yes' === $options['smstunnel_form_texts_on'];
+    }
+
+    /**
+     * Whether a SureForms version with the srfm_form_submit hook on both of its paths is active.
+     *
+     * @return bool
+     */
+    public static function is_sureforms_active() {
+        return defined('SRFM_VER') && version_compare(SRFM_VER, '1.0.0', '>=');
+    }
+
+    /**
+     * Whether a MetForm version with the metform_after_store_form_data hook is active.
+     *
+     * @return bool
+     */
+    public static function is_metform_active() {
+        return defined('METFORM_VERSION') && version_compare(METFORM_VERSION, '3.0.0', '>=');
+    }
+
+    /**
+     * Whether an Everest Forms version with the everest_forms_process_complete hook is active.
+     *
+     * @return bool
+     */
+    public static function is_everest_forms_active() {
+        return defined('EVF_VERSION') && version_compare(EVF_VERSION, '2.0.0', '>=');
     }
 
     /**

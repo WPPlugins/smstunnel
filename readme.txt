@@ -4,7 +4,7 @@ Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.21
+Stable tag: 1.0.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,15 @@ Messages can include the answers from the form. Numbers must be in international
 
 SMSTunnel is not affiliated with, endorsed by, or sponsored by WPManageNinja (Fluent Forms) or WPMU DEV / Incsub (Forminator). Fluent Forms and Forminator are trademarks of their owners.
 
+= Texts for SureForms, MetForm and Everest Forms, built in =
+
+If one of these form plugins is active, SMSTunnel > Form texts lists your forms. For each one you can turn on:
+
+* **Text to you** - one text to each of your numbers (up to 5) when the form is submitted.
+* **Text back** - a text to the number typed in the form, with limits.
+
+Both are off until you turn them on. They work with the free versions; the FAQ has the details. SMSTunnel is not affiliated with, endorsed by, or sponsored by Brainstorm Force (SureForms), Wpmet (MetForm) or WPEverest (Everest Forms). These names are trademarks of their owners.
+
 = Texts for LatePoint bookings, built in =
 
 If LatePoint is active, SMSTunnel appears among its SMS processors. The free LatePoint has none of its own. Turn SMSTunnel on in LatePoint > Settings > Notifications, under SMS Processors, and save.
@@ -44,6 +53,16 @@ If LatePoint is active, SMSTunnel appears among its SMS processors. The free Lat
 * **Sign-in codes** - customers who sign in with their phone number get LatePoint's one-time code by text. In LatePoint > Settings > General, under Customers, choose Phone Number as the field used for authentication and One-time code as the authentication method. Like this plugin's own login codes, these codes are not encrypted.
 
 Numbers must include the country code (+40...). Numbers without it, premium-rate numbers and several numbers in one step are skipped, and LatePoint's activity log says why.
+
+= Texts for Simply Schedule Appointments, Events Manager and Booking Calendar, built in =
+
+If one of these booking plugins is active, SMSTunnel > Booking texts lets you turn on texts to the customer (a confirmation, a cancellation notice, the new time, and a reminder from 1 to 168 hours before) and a copy to you. Each has its own switch and its own words, and is off until you turn it on. They work with the free versions; the FAQ has the details.
+
+SMSTunnel is not affiliated with, endorsed by, or sponsored by NSquared (Simply Schedule Appointments), Pixelite (Events Manager) or wpdevelop (Booking Calendar). These names are trademarks of their owners.
+
+= A sign-in code by text for the Two Factor plugin =
+
+If the Two Factor plugin (0.17 or newer) is active, SMSTunnel > Two Factor adds a method to it: a code by text, for users who confirm their own number in their profile. It is off until you turn it on. SMSTunnel is not affiliated with, endorsed by, or sponsored by the authors of Two Factor.
 
 = Texts from Uncanny Automator and AutomatorWP =
 
@@ -77,11 +96,11 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by bbPress, BuddyPre
 
 * Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
-* Form Notifications - Built-in texts for Fluent Forms and Forminator: to you, and to the person who filled in the form
-* Booking Texts - LatePoint's Send SMS workflow steps and phone sign-in codes, with the free LatePoint
+* Form Notifications - Built-in texts for Fluent Forms, Forminator, SureForms, MetForm and Everest Forms: to you, and to the person who filled in the form
+* Booking Texts - Confirmations, changes and reminders for Simply Schedule Appointments, Events Manager and Booking Calendar; LatePoint's Send SMS workflow steps and phone sign-in codes
 * Automations - A "Send a text" action for Uncanny Automator; AutomatorWP can call this plugin too
 * Forums - Optional alerts for your team, and texts each member turns on, for bbPress, BuddyPress, wpForo and Asgaros Forum
-* Two-Factor Authentication - Optional SMS codes to secure WordPress logins
+* Two-Factor Authentication - Optional SMS codes to secure WordPress logins, on their own or as a method of the Two Factor plugin
 * End-to-End Encryption - Optional; texts of any length, in any alphabet, are encrypted for your phone before they leave your site
 
 == Installation ==
@@ -91,7 +110,7 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by bbPress, BuddyPre
 3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
-6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" in the Description. For LatePoint bookings and for automations, see "Texts for LatePoint bookings" and "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum"
+6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" or "Texts for SureForms, MetForm and Everest Forms" in the Description. For bookings, see "Texts for LatePoint bookings" and "Texts for Simply Schedule Appointments, Events Manager and Booking Calendar". For automations, see "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum"
 
 == Frequently Asked Questions ==
 
@@ -109,11 +128,35 @@ The plugin is free and SMSTunnel has a free plan, with paid plans for higher lim
 
 = Can I use SMS OTP codes for WordPress login (two-factor authentication)? =
 
-Yes. Turn on "WordPress Login 2FA" in SMSTunnel > Settings and choose the user roles that need it. After their password, those users enter a one-time code (OTP) sent by SMS, on the WordPress login and on the WooCommerce My Account login. The code is an extra step and doesn't replace the password.
+Yes. Turn on "WordPress Login 2FA" in SMSTunnel > Settings and choose the user roles that need it. After their password, those users enter a one-time code (OTP) sent by SMS, on the WordPress login and on the WooCommerce My Account login. The code is an extra step and doesn't replace the password. If you use the Two Factor plugin, turn on SMSTunnel > Two Factor instead.
 
 = Does it work with WooCommerce, Contact Form 7 and other plugins? =
 
-Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, LatePoint and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
+Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
+
+= How do the texts for SureForms, MetForm and Everest Forms work? =
+
+In SMSTunnel > Form texts, pick a form and write the message: {field:...} adds one answer, {all_fields} all of them (only in the text to you), and {form_name} and {site_name} are there too. Passwords and uploaded files are left out. In a text back, an answer is cut at 40 characters, and links and e-mail addresses in it are left out.
+
+Numbers must be in international format (+40...); numbers without the country code and premium-rate numbers are skipped. A form is open to anyone, so texts back are limited: at most 5 an hour and 20 a day from one internet address, and 3 a day to one number. One number gets at most one text for a submission, a text that failed is not tried again, and there is no way to text a list of people from this screen. The screen shows what happened at the last submission of each form.
+
+The texts go out when the form is accepted, also if you don't store entries in the form plugin. With Everest Forms, an entry marked as spam sends nothing. Tested with SureForms 2.14.3, MetForm 4.3.5 (forms made in Elementor and in its own builder) and Everest Forms 3.6.6.
+
+= How do the booking texts work? =
+
+A booking that waits for approval is confirmed by text when you approve it. Messages can include {when}, {date}, {time}, {service}, {customer_name} and {site_name}. Turning a text on announces nothing about bookings already in the calendar. When the booking plugin is told not to notify a customer, the customer is not texted either.
+
+Numbers must be in international format (+40...); numbers without the country code and premium-rate numbers are skipped. With Events Manager's own phone field set up, its default country is used. A booking form is open to anyone, so the texts visitors can cause are limited: at most 6 an hour and 20 a day from one internet address, and 6 a day to one number. A text that failed is not sent again; only a reminder is tried, at most 3 times in all. When you cancel or move an event in Events Manager, each of its bookings gets its own text, at most 20 a minute. There is no way to text a list of people from this screen.
+
+A new time is not announced for Events Manager's repeating events and time slots. Deleting a booking or an event in Events Manager sends nothing. Reminders use WP-Cron, so they go out when the site has visitors.
+
+Needs Events Manager 7.2 or Booking Calendar 11.5, or newer. Tested with Simply Schedule Appointments 1.6.13.9, Events Manager 7.7.1 and Booking Calendar 12.0.1.
+
+= How does the code for the Two Factor plugin work? =
+
+Turn it on in SMSTunnel > Two Factor. After that, only users who confirm their own number with a code, in their own profile, and enable the method there get codes. Like this plugin's own login codes, these texts are not end-to-end encrypted. A code works once, for 10 minutes.
+
+When this site is not connected, no phone is online, a code can't be sent or the codes of the day are used up, sign-in offers the user's other methods, or a code by e-mail from Two Factor. Leave Two Factor's Email method on: without it, someone whose only method is a text can't sign in while no phone is online. Tested with Two Factor 0.17.0.
 
 = Does it work with an iPhone? =
 
@@ -137,10 +180,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms or Forminator forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers), when verifying API connections, and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms, Forminator, SureForms, MetForm or Everest Forms forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers, and, once you turn on texts in SMSTunnel > Booking texts, the texts about a booking when it is made, changed or due, and, once you turn on SMSTunnel > Two Factor, the sign-in codes of the users who chose that method and the codes that confirm their numbers), when verifying API connections, when a user of that method signs in, to check that a phone is online (at most once a minute), and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
-  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it
+  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it. For bookings, it is the text you wrote, with the date, the service and the customer's name; the copy to you also has the customer's number. For the Two Factor method, it is your site name and the code
   * When checking your phones: API key only
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
@@ -170,6 +213,11 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.22 =
+* New: SureForms, MetForm and Everest Forms. If one of these form plugins is active, SMSTunnel > Form texts lets you turn on, for each form, a text to you when it is submitted and a text back to the number typed in it. Both are off until you turn them on, and a site that doesn't use them works as before.
+* New: Simply Schedule Appointments, Events Manager and Booking Calendar. If one of these booking plugins is active, SMSTunnel > Booking texts lets you turn on a confirmation, a cancellation notice, the new time, a reminder and a copy to you. Each is off until you turn it on.
+* New: A sign-in code by text as a method of the Two Factor plugin, off until you turn it on (SMSTunnel > Two Factor).
 
 = 1.0.21 =
 * New: Forums. If bbPress, BuddyPress, wpForo or Asgaros Forum is active, SMSTunnel > Forums lets you turn on a text for your team when a post is reported or held for approval, and lets each member turn on a personal text for a reply or a mention, with their own confirmed number. It is off until you turn it on, and a site that doesn't use it works as before.

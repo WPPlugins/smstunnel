@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.21\n"
+"Project-Id-Version: SMSTunnel 1.0.22\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smstunnel\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-21T18:07:51+00:00\n"
+"POT-Creation-Date: 2026-11-28T22:58:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: smstunnel.php
-msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, LatePoint, Uncanny Automator and forums built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
+msgid "Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, booking plugins, Uncanny Automator and forums built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption."
 msgstr ""
 
 #. Author of the plugin
@@ -41,75 +41,77 @@ msgstr ""
 msgid "https://smstunnel.io"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:70
-#: includes/class-smstunnel-api.php:349
-#: includes/class-smstunnel-api.php:413
-#: includes/class-smstunnel-api.php:466
-#: includes/class-smstunnel-api.php:526
-#: includes/class-smstunnel-api.php:569
-#: includes/class-smstunnel-api.php:623
+#: includes/class-smstunnel-api.php:76
+#: includes/class-smstunnel-api.php:355
+#: includes/class-smstunnel-api.php:419
+#: includes/class-smstunnel-api.php:472
+#: includes/class-smstunnel-api.php:532
+#: includes/class-smstunnel-api.php:575
+#: includes/class-smstunnel-api.php:629
 #: smstunnel.php:1568
 #: smstunnel.php:1629
 msgid "API key not configured."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:122
-#: includes/class-smstunnel-api.php:398
-#: includes/class-smstunnel-api.php:452
+#: includes/class-smstunnel-api.php:128
+#: includes/class-smstunnel-api.php:404
+#: includes/class-smstunnel-api.php:458
 #: includes/class-smstunnel-quick-setup.php:578
 #: includes/class-smstunnel-rest-api.php:162
-#: includes/integrations/class-smstunnel-integrations.php:402
+#: includes/integrations/bookings/class-smstunnel-bookings.php:737
+#: includes/integrations/class-smstunnel-integrations.php:530
+#: includes/integrations/form-texts/class-smstunnel-form-texts.php:419
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:158
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:116
 msgid "Unknown error"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:148
+#: includes/class-smstunnel-api.php:154
 msgid "Encryption failed: the text could not be prepared."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:161
+#: includes/class-smstunnel-api.php:167
 msgid "Invalid device public key. Please re-scan the QR code."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:201
+#: includes/class-smstunnel-api.php:207
 msgid "Encryption failed: this text is too long for RSA alone, and this site could not use AES-256-GCM encryption. Ask your host to enable OpenSSL with AES-256-GCM."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:202
+#: includes/class-smstunnel-api.php:208
 msgid "This text is too long for the encryption your phone uses. Update the SMSTunnel app on your phone, then pair it again: SMSTunnel > Settings > End-to-End Encryption, Remove E2E Pairing, then Start E2E Pairing."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:210
+#: includes/class-smstunnel-api.php:216
 msgid "Encryption failed. The message may be too long for RSA encryption."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:254
+#: includes/class-smstunnel-api.php:260
 msgid "Failed to send encrypted SMS"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:388
+#: includes/class-smstunnel-api.php:394
 msgid "Invalid 2FA message format"
 msgstr ""
 
-#: includes/class-smstunnel-api.php:501
+#: includes/class-smstunnel-api.php:507
 #: smstunnel.php:1548
 msgid "Invalid API key."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:512
+#: includes/class-smstunnel-api.php:518
 msgid "Connection failed."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:555
+#: includes/class-smstunnel-api.php:561
 msgid "Failed to get usage."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:598
+#: includes/class-smstunnel-api.php:604
 msgid "Failed to get status."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:694
+#: includes/class-smstunnel-api.php:700
 msgid "Failed to get received messages."
 msgstr ""
 
@@ -118,12 +120,12 @@ msgid "Not sent: the daily limit set on this site's SMSTunnel API key was reache
 msgstr ""
 
 #. translators: %d: number of seconds to wait before retrying
-#: includes/class-smstunnel-api.php:717
+#: includes/class-smstunnel-api.php:740
 #, php-format
 msgid "Rate limit reached. Please try again in %d seconds."
 msgstr ""
 
-#: includes/class-smstunnel-api.php:721
+#: includes/class-smstunnel-api.php:744
 #: smstunnel.php:1294
 msgid "Rate limit reached. Please wait a moment and try again."
 msgstr ""
@@ -386,50 +388,415 @@ msgstr ""
 msgid "None of your phones has been online since %s."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:294
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:41
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:42
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:140
+msgid "Booking texts"
+msgstr ""
+
+#. translators: keep {site_name}, {service} and {when} as they are
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:67
+msgid "{site_name}: your booking is confirmed. {service}, {when}."
+msgstr ""
+
+#. translators: keep {site_name}, {service} and {when} as they are
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:69
+msgid "{site_name}: your booking was cancelled. {service}, {when}."
+msgstr ""
+
+#. translators: keep {site_name}, {service} and {when} as they are
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:71
+msgid "{site_name}: your booking has a new time. {service}, {when}."
+msgstr ""
+
+#. translators: keep {site_name}, {service} and {when} as they are
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:73
+msgid "{site_name}: a reminder of your booking. {service}, {when}."
+msgstr ""
+
+#. translators: keep {status}, {customer_name}, {service}, {when} and {phone} as they are
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:75
+msgid "{status}: {customer_name}, {service}, {when}. {phone}"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:89
+msgid "The number comes from the Phone field of the booking form: turn it on for each appointment type, in its Customer Information. A customer who was asked to opt in to notifications and did not gets no texts."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:90
+msgid "Times are written in the customer's time zone, like in Simply Schedule Appointments' own e-mails."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:91
+msgid "A time held while someone still pays or fills in a form is not a booking: nothing is sent until it is booked."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:95
+msgid "The number comes from the Phone field of the booking form, or from the profile of a signed-in attendee."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:96
+msgid "One text for each booking, not for each space. When you cancel an event and Events Manager cancels its bookings, or when you change the date or time of an event, each booking gets its own text, at most 20 a minute."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:97
+msgid "A new time is announced for events that stand on their own, not for repeating events or time slots. Deleting a booking or an event sends nothing."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:98
+msgid "On the screen of one booking, the status change is texted only when you tick the box that sends the e-mail."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:102
+msgid "A booking is confirmed when it is approved. Rejecting it (moving it to the trash) or deleting it sends the cancellation text. Setting a booking as pending sends nothing."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:103
+msgid "When Booking Calendar is told not to send e-mails about a change, the customer is not texted about it either."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:104
+msgid "Bookings imported from another calendar send nothing when they are imported."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:141
+msgid "Texts to a customer about their own booking, and a copy to you. Each is off until you turn it on."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:180
+msgid "Numbers must include the country code (+40...). Numbers without it, and premium-rate numbers, are skipped."
+msgstr ""
+
+#. translators: 1: texts per hour, 2: texts per day, 3: texts per number per day
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:184
+#, php-format
+msgid "Anyone can fill in a booking form, so the texts visitors can cause are limited: at most %1$d an hour and %2$d a day from one internet address, and %3$d a day to one number. What you do in wp-admin is not limited."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:187
+msgid "Turning a text on announces nothing about bookings already in the calendar. A text that failed is not sent again; a reminder that failed is tried at most 3 times in all."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:195
+msgid "Texts to the customer"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:198
+msgid "Confirmation"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:198
+msgid "Text the customer when a booking is confirmed (one that waits for approval: when it is approved)"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:199
+msgid "Cancellation"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:199
+msgid "Text the customer when a booking is cancelled or declined"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:200
+msgid "New time"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:200
+msgid "Text the customer when a confirmed booking has a new date or time"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:201
+msgid "Reminder"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:201
+msgid "Text the customer some hours before"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:204
+msgid "Hours before"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:207
+msgid "From 1 to 168 hours (7 days). Checked about every 15 minutes, when the site has visitors. A booking made, or confirmed by text, later than that gets no reminder. For a booking without a time, the hours are counted from 9:00 of its first day."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:212
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:363
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:227
+msgid "Phone field"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:215
+msgid "Name of the field with the phone number in your booking form. In Booking Calendar's own forms it is \"phone\"."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:221
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:223
+msgid "Copy to you"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:223
+msgid "Text your number when a booking is made"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:225
+msgid "Changes"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:226
+msgid "Also when a customer cancels or moves a booking"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:229
+msgid "Your number"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:232
+msgid "One number, in international format with the country code. If it is also the customer's number, only the text to the customer goes out."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:237
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:388
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:203
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:117
+msgid "Save changes"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:240
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:391
+msgid "Placeholders"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:243
+msgid "Date and time (only the date for a booking without a time, both dates for one of several days)"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:244
+msgid "Date and time of the start, on their own"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:245
+msgid "Appointment type, event or resource"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:246
+msgid "Customer's name. In texts to the customer only its letters are kept, up to 30, because it goes to whatever number was typed."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:247
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:396
+msgid "Site name"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:248
+msgid "What happened, and the customer's number (only in the copy to you)"
+msgstr ""
+
+#. translators: %s: what happened at the last booking, or "-"
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:255
+#, php-format
+msgid "Last booking text: %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:262
+#, php-format
+msgid "Next check for reminders: %s"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:282
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:161
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:340
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:375
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:251
+#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:75
+#: smstunnel.php:869
+#: smstunnel.php:993
+#: smstunnel.php:1128
+msgid "Message"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:315
+msgid "New booking."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:316
+msgid "Confirmation."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:317
+msgid "Cancellation."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:318
+msgid "New time."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:319
+msgid "Reminder."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:323
+msgid "Text to the customer: sent."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:324
+msgid "Text to the customer: failed."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:325
+msgid "Text to the customer: not sent, there is no phone number."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:326
+msgid "Text to the customer: not sent, the number is not a valid international number, or is a premium-rate number."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:327
+msgid "Text to the customer: not sent, the same text already went to that number."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:328
+msgid "Text to the customer: not sent, the message is empty."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:329
+msgid "Text to the customer: not sent, too many texts for this visitor or number."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:330
+msgid "Text to the customer: not sent, notifications were off for this booking."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:334
+msgid "Copy to you: sent."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:335
+msgid "Copy to you: failed."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:336
+msgid "Copy to you: not sent, your number is not valid."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:337
+msgid "Copy to you: not sent, the customer has the same number."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:338
+msgid "Copy to you: not sent, the message is empty."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:339
+msgid "Copy to you: not sent, too many copies today."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:368
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:440
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:299
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:89
+msgid "Saved."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:369
+msgid "The confirmation was not turned on: write its message."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:370
+msgid "The cancellation text was not turned on: write its message."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:371
+msgid "The text about a new time was not turned on: write its message."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:372
+msgid "The reminder was not turned on: write its message."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:373
+msgid "The copy to you was not turned on: write its message."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:374
+msgid "The copy to you was not turned on: enter one valid phone number, with + and the country code."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:375
+msgid "That booking plugin is not active."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:388
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:458
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:323
+#: includes/integrations/forums/class-smstunnel-forums-admin.php:369
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:143
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings.php:725
+#: includes/integrations/class-smstunnel-integrations.php:587
+msgid "This site is not linked to your phone yet, so no text can be sent."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings.php:859
+msgid "New booking"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings.php:860
+msgid "New booking, not confirmed yet"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings.php:861
+msgid "Booking cancelled"
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings.php:862
+msgid "Booking moved"
+msgstr ""
+
+#: includes/integrations/class-smstunnel-integrations.php:422
 msgid "No phone number, nothing was sent."
 msgstr ""
 
 #. translators: %s: what was given instead of one phone number
-#: includes/integrations/class-smstunnel-integrations.php:302
+#: includes/integrations/class-smstunnel-integrations.php:430
 #, php-format
 msgid "One text goes to one number. Nothing was sent to: %s"
 msgstr ""
 
 #. translators: %s: comma-separated values that are not valid phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:320
-#: includes/integrations/class-smstunnel-integrations.php:431
+#: includes/integrations/class-smstunnel-integrations.php:448
+#: includes/integrations/class-smstunnel-integrations.php:559
 #, php-format
 msgid "Skipped (not a valid international number, or a premium-rate number): %s"
 msgstr ""
 
 #. translators: %s: comma-separated phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:421
+#: includes/integrations/class-smstunnel-integrations.php:549
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:163
 #, php-format
 msgid "Text sent to %s."
 msgstr ""
 
 #. translators: 1: phone number, 2: error message
-#: includes/integrations/class-smstunnel-integrations.php:426
+#: includes/integrations/class-smstunnel-integrations.php:554
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:114
 #, php-format
 msgid "Not sent to %1$s: %2$s"
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:435
+#: includes/integrations/class-smstunnel-integrations.php:563
 msgid "No valid phone number, nothing was sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:448
+#: includes/integrations/class-smstunnel-integrations.php:576
 msgid "The texts go out from your own Android phone and number, through the SMSTunnel app."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:459
-msgid "This site is not linked to your phone yet, so no text can be sent."
-msgstr ""
-
-#: includes/integrations/class-smstunnel-integrations.php:460
+#: includes/integrations/class-smstunnel-integrations.php:588
 msgid "Open SMSTunnel > Quick Setup"
 msgstr ""
 
@@ -461,15 +828,6 @@ msgstr ""
 msgid "A name for this text, e.g. New request"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:161
-#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:251
-#: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:75
-#: smstunnel.php:869
-#: smstunnel.php:993
-#: smstunnel.php:1128
-msgid "Message"
-msgstr ""
-
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:163
 msgid "Text of the message"
 msgstr ""
@@ -497,6 +855,7 @@ msgid "Enable this text"
 msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:271
+#: includes/integrations/form-texts/class-smstunnel-form-texts.php:322
 #: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:92
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:148
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:104
@@ -515,6 +874,7 @@ msgid ""
 msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:327
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:320
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:240
 msgid "Phone number(s)"
 msgstr ""
@@ -542,6 +902,202 @@ msgstr ""
 
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:371
 msgid "Pick the phone field from the smartcodes menu, e.g. {inputs.phone}. The number must include the country code (+40...); numbers without it are skipped."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:46
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:47
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:112
+msgid "Form texts"
+msgstr ""
+
+#. translators: keep {form_name} and {all_fields} as they are
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:71
+msgid ""
+"New submission of {form_name}:\n"
+"{all_fields}"
+msgstr ""
+
+#. translators: keep {site_name} as it is
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:81
+msgid "{site_name}: thanks, your form was received."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:113
+msgid "A text to you when someone submits a form, and an optional text back to the number they typed in it. Both are off until you turn them on for a form."
+msgstr ""
+
+#. translators: %d: form ID
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:157
+#, php-format
+msgid "Form %d"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:192
+msgid "Form"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:193
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:313
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:316
+msgid "Text to you"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:194
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:348
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:351
+msgid "Text back"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:195
+msgid "Last submission"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:200
+msgid "No forms yet."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:209
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:210
+msgid "On"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:209
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:210
+msgid "Off"
+msgstr ""
+
+#. translators: %d: how many texts
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:249
+#, php-format
+msgid "Texts sent to you: %d."
+msgstr ""
+
+#. translators: %d: how many texts
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:253
+#, php-format
+msgid "Texts to you that failed: %d."
+msgstr ""
+
+#. translators: %d: how many numbers
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:257
+#, php-format
+msgid "Numbers of yours that were skipped: %d."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:261
+msgid "Text back: sent."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:262
+msgid "Text back: failed."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:263
+msgid "Text back: not sent, the phone field was empty."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:264
+msgid "Text back: not sent, the number is not a valid international number, or is a premium-rate number."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:265
+msgid "Text back: not sent, that number already got the text to you."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:266
+msgid "Text back: not sent, the message is empty."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:267
+msgid "Text back: not sent, too many texts back for this visitor or number."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:304
+msgid "All forms"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:317
+msgid "Text the numbers below when this form is submitted"
+msgstr ""
+
+#. translators: %d: how many numbers can be added
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:326
+#, php-format
+msgid "Your own numbers, up to %d, separated by commas, in international format with the country code, e.g. +40712345678. Each number gets its own text."
+msgstr ""
+
+#. translators: %s: comma-separated values
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:333
+#, php-format
+msgid "These will be skipped (not a valid international number, a premium-rate number, or one too many): %s"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:343
+msgid "You can use the placeholders listed below. {all_fields} adds every answer as \"Label: value\". Longer texts are cut at 1600 characters."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:353
+msgid "Text the person who submitted the form, at the number they typed"
+msgstr ""
+
+#. translators: 1: texts per hour, 2: texts per day, 3: texts per number per day
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:357
+#, php-format
+msgid "Anyone can fill in a public form, so texts back are limited: at most %1$d an hour and %2$d a day from one internet address, and %3$d a day to one number. If the number is one of yours above, only the text to you goes out."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:366
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:228
+msgid "Choose a field"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:371
+msgid "The number must include the country code (+40...). Numbers without it, and premium-rate numbers, are skipped."
+msgstr ""
+
+#. translators: %d: how many characters
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:381
+#, php-format
+msgid "Answers added here are cut at %d characters, and links and e-mail addresses in them are left out. {all_fields} is not available here."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:394
+msgid "Every answer (only in the text to you)"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:395
+#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:342
+msgid "Form name"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:403
+msgid "This form has no fields yet. Add them in the form plugin, then come back here."
+msgstr ""
+
+#. translators: %s: what happened at the last submission, or "-"
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:409
+#, php-format
+msgid "Last submission: %s"
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:441
+msgid "The text to you was not turned on: enter at least one valid phone number."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:442
+msgid "The text to you was not turned on: write the message."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:443
+msgid "The text back was not turned on: choose the field with the phone number."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:444
+msgid "The text back was not turned on: write its message."
+msgstr ""
+
+#: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:445
+msgid "That form was not found."
 msgstr ""
 
 #: includes/integrations/forminator/class-smstunnel-forminator-addon.php:89
@@ -634,14 +1190,6 @@ msgstr ""
 msgid "The text is set up for this form."
 msgstr ""
 
-#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:227
-msgid "Phone field"
-msgstr ""
-
-#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:228
-msgid "Choose a field"
-msgstr ""
-
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:235
 msgid "The number must include the country code, e.g. +40712345678. In a Phone field, set Validation to International."
 msgstr ""
@@ -662,16 +1210,13 @@ msgstr ""
 msgid "All non-empty fields"
 msgstr ""
 
-#: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:342
-msgid "Form name"
-msgstr ""
-
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:343
 msgid "Submission ID"
 msgstr ""
 
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:400
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:259
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:591
 msgid "Remove"
 msgstr ""
 
@@ -823,10 +1368,6 @@ msgstr ""
 msgid "These texts go out from your phone, under your mobile plan. Once this number is reached, no more go out that day."
 msgstr ""
 
-#: includes/integrations/forums/class-smstunnel-forums-admin.php:203
-msgid "Save changes"
-msgstr ""
-
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:219
 msgid "Numbers that get the alerts"
 msgstr ""
@@ -863,10 +1404,12 @@ msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:249
 #: includes/integrations/forums/class-smstunnel-forums-member.php:160
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:604
 msgid "Code from the text"
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:250
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:607
 msgid "Confirm"
 msgstr ""
 
@@ -884,10 +1427,6 @@ msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:272
 msgid "Add and send a code"
-msgstr ""
-
-#: includes/integrations/forums/class-smstunnel-forums-admin.php:299
-msgid "Saved."
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:300
@@ -908,6 +1447,7 @@ msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:304
 #: includes/integrations/forums/class-smstunnel-forums-member.php:217
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:624
 msgid "Please enter a mobile number with + and the country code, for example +40712345678."
 msgstr ""
 
@@ -921,16 +1461,20 @@ msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:307
 #: includes/integrations/forums/class-smstunnel-forums-member.php:262
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:665
 msgid "That code is not valid. Check the text, or ask for a new code."
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:308
 #: includes/integrations/forums/class-smstunnel-forums-member.php:222
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:145
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:629
 msgid "A code was just sent. Please wait a minute before asking for another."
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:309
 #: includes/integrations/forums/class-smstunnel-forums-member.php:232
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:642
 #: smstunnel.php:2287
 #: smstunnel.php:2375
 #: smstunnel.php:2378
@@ -940,12 +1484,8 @@ msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:310
 #: includes/integrations/forums/class-smstunnel-forums-member.php:248
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:652
 msgid "The code could not be sent. Please try again later."
-msgstr ""
-
-#: includes/integrations/forums/class-smstunnel-forums-admin.php:323
-#: includes/integrations/forums/class-smstunnel-forums-admin.php:369
-msgid "You do not have permission to do this."
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-member.php:148
@@ -953,10 +1493,12 @@ msgid "Get a text when someone replies to your post or mentions you. Texts are o
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-member.php:152
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:596
 msgid "Your mobile number, with + and the country code"
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-member.php:155
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:599
 msgid "Send me a code"
 msgstr ""
 
@@ -987,10 +1529,12 @@ msgid "Remove my number"
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-member.php:201
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:574
 msgid "One moment..."
 msgstr ""
 
 #: includes/integrations/forums/class-smstunnel-forums-member.php:202
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:575
 msgid "That did not work. Please try again."
 msgstr ""
 
@@ -1097,6 +1641,172 @@ msgstr ""
 #: smstunnel.php:264
 #: smstunnel.php:959
 msgid "SMS History"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:40
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:41
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:85
+msgid "Two Factor"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:59
+msgid "One more step: the methods of this site are chosen in Settings > Two-Factor. Tick this one there too."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:62
+msgid "The Email method is turned off in Settings > Two-Factor. Turn it on: without it, someone whose only method is a text can't sign in while no phone is online, after you turn this off, or after SMSTunnel is deactivated."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:67
+msgid "SMSTunnel's own two-factor login is on too. Someone who uses both gets two codes for one sign-in: keep only one of them."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:86
+msgid "Adds a sign-in code by text to the methods of the Two Factor plugin. Nobody gets a code until you turn it on here, and after that only users who add and confirm their own number in their profile and enable the method there."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:110
+msgid "Sign-in code by text"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:112
+msgid "Offer it as a method in Two Factor"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:120
+msgid "What to know"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:122
+msgid "These texts are not end-to-end encrypted, also when end-to-end encryption is on for your other texts: the SMSTunnel server can read the code on its way to your phone. They count as sign-in codes of your SMSTunnel plan."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:123
+msgid "A code has six digits, is kept only as a hash, works once and for 10 minutes, and stops working after 5 wrong tries. SMS History shows the text with the code hidden."
+msgstr ""
+
+#. translators: 1: codes per 15 minutes, 2: codes per day
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:127
+#, php-format
+msgid "At most %1$d codes in 15 minutes and %2$d in a day for one user. Two Factor adds its own waiting time after each wrong code."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:130
+msgid "When this site is not connected, no phone is online, a code could not be sent or the codes of the day are used up, sign-in offers the user's other methods instead. Someone who has none gets a code by e-mail from Two Factor, until texts work again."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:131
+msgid "If you turn this off, or SMSTunnel is deactivated, Two Factor asks these users for a code by e-mail (or for their other methods). Leave the Email method on in Settings > Two-Factor."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:132
+msgid "A user can enable this method only when there is another way in: the Email method of the site, or a method of their own such as Recovery Codes."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:52
+msgid "Text message (SMSTunnel)"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:61
+msgid "Send a code by text"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:139
+msgid "The code could not be sent. Sign in again to get a code another way. If that does not help, ask a site administrator."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:142
+msgid "Too many codes were asked for. Use the last one you got, or try again later."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:148
+msgid "Too many wrong codes. Ask for a new one below."
+msgstr ""
+
+#. translators: %s: phone number with its middle hidden
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:152
+#, php-format
+msgid "Enter the code texted to %s."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:157
+msgid "Sign in again"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:161
+msgid "Verification code:"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:167
+msgid "Verify"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor-provider.php:170
+msgid "Resend code"
+msgstr ""
+
+#. translators: 1: site name, 2: six-digit code
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:471
+#, php-format
+msgid "%1$s: your sign-in code is %2$s. It works for 10 minutes. If you did not just sign in, change your password."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:564
+msgid "This user has confirmed a number. Only they can change it, in their own profile."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:564
+msgid "This user has no confirmed number. Only they can add it, in their own profile."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:576
+msgid "Remove your number? This method is then turned off for you. If it is your only one, signing in will ask for your password only."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:584
+msgid "A code is texted to your own number when you sign in, by the Android phone this site is linked to. The code is an ordinary text: it is not end-to-end encrypted, also when end-to-end encryption is on for other texts of this site."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:585
+msgid "When the phone is offline or the code can't be sent, sign-in offers your other methods, or a code by e-mail. Keep another method, such as Recovery Codes."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:588
+msgid "Your number:"
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:590
+msgid "Change"
+msgstr ""
+
+#. translators: 1: site name, 2: six-digit code
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:649
+#, php-format
+msgid "%1$s: your code to confirm this number is %2$s. It works for 10 minutes. If you did not ask for it, ignore this text."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:655
+msgid "A code is on its way to your number. Type it below."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:704
+msgid "Your new number is confirmed."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:705
+msgid "Your number is confirmed. Tick the box above and save your profile to use this method."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:723
+msgid "Your number was removed and this method is off for you."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:739
+msgid "This is not available."
+msgstr ""
+
+#: includes/integrations/two-factor/class-smstunnel-two-factor.php:743
+msgid "To change your number, first revalidate your session (the button at the top of Two-Factor Options), then reload this page."
 msgstr ""
 
 #. translators: %1$s: code of the phone number field, keep it as it is
