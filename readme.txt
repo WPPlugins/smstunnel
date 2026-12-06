@@ -4,7 +4,7 @@ Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.22
+Stable tag: 1.0.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -214,6 +214,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 == Changelog ==
 
+= 1.0.23 =
+* Fixed: A number written without + and the country code, such as 202 555 0143 or 712 345 678, had a + put in front of it, so the text went to whichever country its first digits named (202 555 0143 is a US number, but +20 is Egypt). Such a number is now skipped, as the form and booking texts of this plugin already did: write numbers with + and the country code. This is the check the SMSTunnel add-ons use (Contact Form 7, WPForms, Gravity Forms, Ninja Forms, Formidable Forms, The Events Calendar, Amelia and Bookly). Numbers starting with + are read exactly as before.
+* Fixed: A number written with 00 and the country code, such as 0040 712 345 678, was refused. It is now read as +40 712 345 678.
+
 = 1.0.22 =
 * New: SureForms, MetForm and Everest Forms. If one of these form plugins is active, SMSTunnel > Form texts lets you turn on, for each form, a text to you when it is submitted and a text back to the number typed in it. Both are off until you turn them on, and a site that doesn't use them works as before.
 * New: Simply Schedule Appointments, Events Manager and Booking Calendar. If one of these booking plugins is active, SMSTunnel > Booking texts lets you turn on a confirmation, a cancellation notice, the new time, a reminder and a copy to you. Each is off until you turn it on.
@@ -344,6 +348,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.23 =
+A number without + and the country code is now skipped instead of going to another country; numbers written with 00 and the country code now get their texts.
 
 = 1.0.21 =
 New: optional texts for bbPress, BuddyPress, wpForo and Asgaros Forum, off until you turn them on in SMSTunnel > Forums. Stricter reading of phone numbers.

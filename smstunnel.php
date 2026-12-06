@@ -3,7 +3,7 @@
  * Plugin Name: SMSTunnel
  * Plugin URI: https://smstunnel.io/integrations/smstunnel/
  * Description: Send texts from your WordPress site through your own Android phone and number - linked by QR code, revocable anytime. Texts for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, booking plugins, Uncanny Automator and forums built in. Optional SMS two-factor authentication for WordPress logins. Optional end-to-end encryption.
- * Version: 1.0.22
+ * Version: 1.0.23
  * Author: SMSTunnel.io
  * Author URI: https://smstunnel.io
  * Text Domain: smstunnel
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SMSTUNNEL_VERSION', '1.0.22');
+define('SMSTUNNEL_VERSION', '1.0.23');
 define('SMSTUNNEL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SMSTUNNEL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SMSTUNNEL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -3159,7 +3159,8 @@ if (!function_exists('smstunnel_sanitize_recipient')) {
      * Normalize and validate a recipient phone number.
      *
      * Strips everything except digits and a leading "+", then validates against
-     * E.164 and rejects premium-rate numbers.
+     * E.164 and rejects premium-rate numbers. The number must name its country:
+     * "+" or "00" and the country code.
      *
      * @param string $phone Raw phone input.
      * @return string Normalized E.164 number, or '' if invalid / disallowed.
@@ -3171,10 +3172,24 @@ if (!function_exists('smstunnel_sanitize_recipient')) {
         $phone = (string) $phone;
         // "+49 (0) 170 1234567": the (0) is the trunk prefix written for local callers, not a digit to dial.
         $phone = (string) preg_replace('/\(\s*0\s*\)/', ' ', $phone);
-        // Keep a single leading + and digits only.
-        $has_plus = (strpos($phone, '+') === 0);
-        $digits = preg_replace('/[^0-9]/', '', $phone);
-        $normalized = ($has_plus ? '+' : '+') . $digits; // assume international
+        // A "+" before the first digit: "+40 712…", " +40…", "(+40) 712…", "tel:+40…".
+        $has_plus = (preg_match('/^[^0-9]*\+/', $phone) === 1);
+        $digits = (string) preg_replace('/[^0-9]/', '', $phone);
+        if ($has_plus) {
+            $normalized = '+' . $digits;
+        } elseif (strpos($digits, '00') === 0) {
+            // "0040 712 345 678": 00 is the international prefix, the same as "+".
+            $normalized = '+' . substr($digits, 2);
+            // "0011 44 …" is Australia's international prefix, not "00" and a 1: no North American number
+            // starts with 0 or 1 after the +1.
+            if (preg_match('/^\+1[01]/', $normalized)) {
+                return '';
+            }
+        } else {
+            // No "+" and no "00", so no country code. Up to 1.0.22 a "+" was put in front: a number written the
+            // national way ("202 555 0143", "712 345 678") went to whichever country its first digits named.
+            return '';
+        }
 
         if (!smstunnel_validate_e164($normalized)) {
             return '';
