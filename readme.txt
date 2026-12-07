@@ -4,7 +4,7 @@ Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.23
+Stable tag: 1.0.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,14 +36,14 @@ Messages can include the answers from the form. Numbers must be in international
 
 SMSTunnel is not affiliated with, endorsed by, or sponsored by WPManageNinja (Fluent Forms) or WPMU DEV / Incsub (Forminator). Fluent Forms and Forminator are trademarks of their owners.
 
-= Texts for SureForms, MetForm and Everest Forms, built in =
+= Texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder, built in =
 
 If one of these form plugins is active, SMSTunnel > Form texts lists your forms. For each one you can turn on:
 
 * **Text to you** - one text to each of your numbers (up to 5) when the form is submitted.
 * **Text back** - a text to the number typed in the form, with limits.
 
-Both are off until you turn them on. They work with the free versions; the FAQ has the details. SMSTunnel is not affiliated with, endorsed by, or sponsored by Brainstorm Force (SureForms), Wpmet (MetForm) or WPEverest (Everest Forms). These names are trademarks of their owners.
+Both are off until you turn them on. They work with the free versions; the FAQ has the details. SMSTunnel is not affiliated with, endorsed by, or sponsored by Brainstorm Force (SureForms, Spectra), Wpmet (MetForm), WPEverest (Everest Forms), Automattic (Jetpack), Kadence WP (Kadence Blocks), Themeisle (Otter Blocks) or Crocoblock (JetFormBuilder). These names are trademarks of their owners.
 
 = Texts for LatePoint bookings, built in =
 
@@ -92,14 +92,19 @@ Tested with bbPress 2.6.22, BuddyPress 14.5.6, wpForo 3.2.5 and Asgaros Forum 3.
 
 SMSTunnel is not affiliated with, endorsed by, or sponsored by bbPress, BuddyPress, gVectors (wpForo) or Asgaros Forum. These names are trademarks of their owners.
 
+= A text when your site e-mails you =
+
+SMSTunnel > E-mail texts can text your own phone when WordPress sends you certain e-mails, such as a login lockout, a contact form message or a comment waiting for approval. You choose the e-mails by address, by the plugin that sent them and by words in the subject. Texts go only to your own numbers, with limits, and the e-mails themselves are never changed or held back. It is off until you turn it on and needs WordPress 5.9 or newer; the FAQ has the details.
+
 = Key Features =
 
 * Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
-* Form Notifications - Built-in texts for Fluent Forms, Forminator, SureForms, MetForm and Everest Forms: to you, and to the person who filled in the form
+* Form Notifications - Built-in texts for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder: to you, and to the person who filled in the form
 * Booking Texts - Confirmations, changes and reminders for Simply Schedule Appointments, Events Manager and Booking Calendar; LatePoint's Send SMS workflow steps and phone sign-in codes
 * Automations - A "Send a text" action for Uncanny Automator; AutomatorWP can call this plugin too
 * Forums - Optional alerts for your team, and texts each member turns on, for bbPress, BuddyPress, wpForo and Asgaros Forum
+* E-mail Texts - Optional; a short text to your own phone when WordPress sends you the e-mails you choose
 * Two-Factor Authentication - Optional SMS codes to secure WordPress logins, on their own or as a method of the Two Factor plugin
 * End-to-End Encryption - Optional; texts of any length, in any alphabet, are encrypted for your phone before they leave your site
 
@@ -110,7 +115,7 @@ SMSTunnel is not affiliated with, endorsed by, or sponsored by bbPress, BuddyPre
 3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
-6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" or "Texts for SureForms, MetForm and Everest Forms" in the Description. For bookings, see "Texts for LatePoint bookings" and "Texts for Simply Schedule Appointments, Events Manager and Booking Calendar". For automations, see "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum"
+6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" or "Texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder" in the Description. For bookings, see "Texts for LatePoint bookings" and "Texts for Simply Schedule Appointments, Events Manager and Booking Calendar". For automations, see "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum". For a text when your site e-mails you, see "A text when your site e-mails you"
 
 == Frequently Asked Questions ==
 
@@ -132,15 +137,17 @@ Yes. Turn on "WordPress Login 2FA" in SMSTunnel > Settings and choose the user r
 
 = Does it work with WooCommerce, Contact Form 7 and other plugins? =
 
-Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
+Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
 
-= How do the texts for SureForms, MetForm and Everest Forms work? =
+= How do the texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder work? =
 
 In SMSTunnel > Form texts, pick a form and write the message: {field:...} adds one answer, {all_fields} all of them (only in the text to you), and {form_name} and {site_name} are there too. Passwords and uploaded files are left out. In a text back, an answer is cut at 40 characters, and links and e-mail addresses in it are left out.
 
 Numbers must be in international format (+40...); numbers without the country code and premium-rate numbers are skipped. A form is open to anyone, so texts back are limited: at most 5 an hour and 20 a day from one internet address, and 3 a day to one number. One number gets at most one text for a submission, a text that failed is not tried again, and there is no way to text a list of people from this screen. The screen shows what happened at the last submission of each form.
 
 The texts go out when the form is accepted, also if you don't store entries in the form plugin. With Everest Forms, an entry marked as spam sends nothing. Tested with SureForms 2.14.3, MetForm 4.3.5 (forms made in Elementor and in its own builder) and Everest Forms 3.6.6.
+
+With Jetpack, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder, nothing is sent for a submission the form plugin refused or marked as spam; with Otter Blocks and JetFormBuilder, also when one of the form's own steps, such as its e-mail, failed and the visitor was told so. Jetpack: the forms saved in Jetpack Forms (each form added with a recent Jetpack is one); a form that an older Jetpack placed straight into a page is not listed. Spectra and Otter Blocks: the forms in your pages, posts and synced patterns. Spectra sends its own e-mail first and reports the form as failed when that e-mail can't go out, so then no text goes either. Kadence Blocks: its Advanced Form. Tested with Jetpack 16.4, Spectra 2.20.7, Kadence Blocks 3.9.2.1, Otter Blocks 3.2.14 and JetFormBuilder 3.6.8.3.
 
 = How do the booking texts work? =
 
@@ -157,6 +164,16 @@ Needs Events Manager 7.2 or Booking Calendar 11.5, or newer. Tested with Simply 
 Turn it on in SMSTunnel > Two Factor. After that, only users who confirm their own number with a code, in their own profile, and enable the method there get codes. Like this plugin's own login codes, these texts are not end-to-end encrypted. A code works once, for 10 minutes.
 
 When this site is not connected, no phone is online, a code can't be sent or the codes of the day are used up, sign-in offers the user's other methods, or a code by e-mail from Two Factor. Leave Two Factor's Email method on: without it, someone whose only method is a text can't sign in while no phone is online. Tested with Two Factor 0.17.0.
+
+= How do the e-mail texts work? =
+
+Turn them on in SMSTunnel > E-mail texts, with your number and at least one rule. Texts go only to your own numbers (up to 3), never to anyone an e-mail was sent to or names. The first rule texts every e-mail to your site's admin address; the suggested rules cover e-mails from WordPress itself and from the security, form and shop plugins active on your site. They tell e-mails apart by who sent them, so they work in any language. Subjects are written in your site's language and each plugin words them its own way, so for a rule with words in the subject, copy the words from the list of recent e-mails to you. That list shows what happened to each e-mail, and makes a rule from one with a click.
+
+At most 5 texts an hour and 20 a day unless you change them, and one text for the same subject within 60 minutes, so a burst of e-mails, such as many login lockouts, can't use up your texts of the day. The screen says when a limit was reached. When SMSTunnel > Form texts already texted each of your numbers about a form that was submitted, the form plugin's e-mail about it is not texted again. The e-mails themselves go out exactly as before: they are never changed, delayed or held back.
+
+Only the To: addresses of an e-mail are read, not its copies (Cc, Bcc). An e-mail that could not be sent is not texted, and a mail plugin that replaces the way WordPress sends e-mails may not report the e-mails it sends; WP Mail SMTP, FluentSMTP and Post SMTP do. With the "Optimize email sending" option of WP Mail SMTP, the text follows when the e-mail is queued. The text goes out in the background through WP-Cron, usually within a minute. Each text is one SMS: a long subject is cut, and the start of the e-mail, without links, is added only if there is room. Texts are kept in SMS History, so leave the start of the e-mail off if e-mails to you carry sign-in codes or other private details. A text that failed is not tried again. Of the e-mails to you, only the subject, the time, the address and the sender are kept, for 7 days (the last 30), never what they say.
+
+Tested with Limit Login Attempts Reloaded 3.4.11, Wordfence 9.2.0 (without a license key), Contact Form 7 6.2.6 (6.1.4 on PHP 7.4), WP Mail SMTP 4.10.5, FluentSMTP 2.4.5, Post SMTP 4.0.4 and the e-mails of WordPress itself. SMSTunnel is not affiliated with, endorsed by, or sponsored by these plugins or their authors; their names are trademarks of their owners.
 
 = Does it work with an iPhone? =
 
@@ -180,10 +197,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms, Forminator, SureForms, MetForm or Everest Forms forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers, and, once you turn on texts in SMSTunnel > Booking texts, the texts about a booking when it is made, changed or due, and, once you turn on SMSTunnel > Two Factor, the sign-in codes of the users who chose that method and the codes that confirm their numbers), when verifying API connections, when a user of that method signs in, to check that a phone is online (at most once a minute), and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks or JetFormBuilder forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers, and, once you turn on texts in SMSTunnel > Booking texts, the texts about a booking when it is made, changed or due, and, once you turn on SMSTunnel > Two Factor, the sign-in codes of the users who chose that method and the codes that confirm their numbers, and, once you turn on SMSTunnel > E-mail texts, a text to your own numbers for each e-mail to you that matches your rules), when verifying API connections, when a user of that method signs in, to check that a phone is online (at most once a minute), and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
-  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it. For bookings, it is the text you wrote, with the date, the service and the customer's name; the copy to you also has the customer's number. For the Two Factor method, it is your site name and the code
+  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it. For bookings, it is the text you wrote, with the date, the service and the customer's name; the copy to you also has the customer's number. For the Two Factor method, it is your site name and the code. For e-mail texts, it is your site name and the subject of the e-mail, and about 100 characters from its start, without links, if you chose that
   * When checking your phones: API key only
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
@@ -213,6 +230,10 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.24 =
+* New: E-mail texts. SMSTunnel > E-mail texts can text your own phone when WordPress sends you certain e-mails, such as a login lockout, a contact form message or a comment waiting for approval. You choose the e-mails by address, by the plugin that sent them and by words in the subject, and limits keep a burst of e-mails from using up your texts. When Form texts already texted you about a form that was submitted, the form's e-mail is not texted again. It is off until you turn it on and needs WordPress 5.9; the e-mails themselves go out exactly as before, and a site that doesn't use it works as before.
+* New: Jetpack Forms, Spectra, Kadence Blocks (Advanced Form), Otter Blocks and JetFormBuilder join SMSTunnel > Form texts: for each form, a text to you when it is submitted and a text back to the number typed in it, with the same limits. Both are off until you turn them on, and a site that doesn't use them works as before.
 
 = 1.0.23 =
 * Fixed: A number written without + and the country code, such as 202 555 0143 or 712 345 678, had a + put in front of it, so the text went to whichever country its first digits named (202 555 0143 is a US number, but +20 is Egypt). Such a number is now skipped, as the form and booking texts of this plugin already did: write numbers with + and the country code. This is the check the SMSTunnel add-ons use (Contact Form 7, WPForms, Gravity Forms, Ninja Forms, Formidable Forms, The Events Calendar, Amelia and Bookly). Numbers starting with + are read exactly as before.
@@ -348,6 +369,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.24 =
+New, off until you turn them on: E-mail texts, a text to your own phone for the e-mails you choose, and Form texts for Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder.
 
 = 1.0.23 =
 A number without + and the country code is now skipped instead of going to another country; numbers written with 00 and the country code now get their texts.

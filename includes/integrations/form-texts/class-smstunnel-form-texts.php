@@ -1,6 +1,7 @@
 <?php
 /**
- * SMSTunnel - texts for SureForms, MetForm and Everest Forms.
+ * SMSTunnel - texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and
+ * JetFormBuilder.
  *
  * When one of these forms is submitted:
  * - "Text to you": one text to each number the site owner set for that form (at most five);
@@ -68,11 +69,32 @@ final class SMSTunnel_Form_Texts {
     const REPLIES_PER_NUMBER_DAY = 3;
 
     /**
+     * Folder of each form plugin, as on WordPress.org: how the e-mail texts module tells that plugin's e-mails apart.
+     */
+    const PLUGIN_FOLDERS = array(
+        'sureforms'      => 'sureforms',
+        'metform'        => 'metform',
+        'everest-forms'  => 'everest-forms',
+        'jetpack-forms'  => 'jetpack',
+        'spectra'        => 'ultimate-addons-for-gutenberg',
+        'kadence'        => 'kadence-blocks',
+        'otter'          => 'otter-blocks',
+        'jetformbuilder' => 'jetformbuilder',
+    );
+
+    /**
      * Submissions already handled in this request (host, form and entry).
      *
      * @var array<string, bool>
      */
     private static $done = array();
+
+    /**
+     * The owner's numbers that got a text to you in this request, by host.
+     *
+     * @var array<string, string[]>
+     */
+    private static $owner_texted = array();
 
     /**
      * Called on plugins_loaded, only when one of the form plugins is active.
@@ -93,7 +115,8 @@ final class SMSTunnel_Form_Texts {
     }
 
     /**
-     * The form plugins.
+     * The form plugins. A form is a post of post_type; for the two where a form is a block in a page (post_type ''),
+     * a form is that block, by its own ID, and the adapter lists and finds them.
      *
      * @return array<string, array{name: string, post_type: string, file: string, class: string}>
      */
@@ -117,7 +140,103 @@ final class SMSTunnel_Form_Texts {
                 'file'      => 'class-smstunnel-form-texts-everest.php',
                 'class'     => 'SMSTunnel_Form_Texts_Everest',
             ),
+            'jetpack-forms' => array(
+                'name'      => 'Jetpack Forms',
+                'post_type' => 'jetpack_form',
+                'file'      => 'class-smstunnel-form-texts-jetpack.php',
+                'class'     => 'SMSTunnel_Form_Texts_Jetpack',
+            ),
+            'spectra'       => array(
+                'name'      => 'Spectra',
+                'post_type' => '',
+                'file'      => 'class-smstunnel-form-texts-spectra.php',
+                'class'     => 'SMSTunnel_Form_Texts_Spectra',
+            ),
+            'kadence'       => array(
+                'name'      => 'Kadence Blocks',
+                'post_type' => 'kadence_form',
+                'file'      => 'class-smstunnel-form-texts-kadence.php',
+                'class'     => 'SMSTunnel_Form_Texts_Kadence',
+            ),
+            'otter'         => array(
+                'name'      => 'Otter Blocks',
+                'post_type' => '',
+                'file'      => 'class-smstunnel-form-texts-otter.php',
+                'class'     => 'SMSTunnel_Form_Texts_Otter',
+            ),
+            'jetformbuilder' => array(
+                'name'      => 'JetFormBuilder',
+                'post_type' => 'jet-form-builder',
+                'file'      => 'class-smstunnel-form-texts-jetformbuilder.php',
+                'class'     => 'SMSTunnel_Form_Texts_JetFormBuilder',
+            ),
         );
+    }
+
+    /**
+     * Whether a form of this host is a block in a page (Spectra, Otter Blocks) rather than a post of its own.
+     *
+     * @param string $host Host key.
+     * @return bool
+     */
+    public static function in_pages($host) {
+        $hosts = self::hosts();
+
+        return isset($hosts[$host]) && '' === $hosts[$host]['post_type'];
+    }
+
+    /**
+     * A form ID as kept in the settings: the post ID, or for a form that is a block in a page, the block's own ID.
+     *
+     * @param string $host    Host key.
+     * @param mixed  $form_id Form ID.
+     * @return int|string 0 or '' when it is not one.
+     */
+    public static function form_key($host, $form_id) {
+        if (!self::in_pages($host)) {
+            return (int) $form_id;
+        }
+
+        $form_id = is_scalar($form_id) ? (string) $form_id : '';
+
+        return 1 === preg_match('/^[A-Za-z0-9_-]{1,80}$/', $form_id) ? $form_id : '';
+    }
+
+    /**
+     * A form that is a block in a page, as its adapter finds it: an object with ID (the key) and post_title.
+     *
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form key.
+     * @param bool       $trashed Whether a form in a page in the trash counts.
+     * @return object|null Null when there is no such form (or the plugin is not active).
+     */
+    public static function page_form($host, $form_id, $trashed = false) {
+        $hosts = self::active_hosts();
+
+        if (!isset($hosts[$host]) || !self::in_pages($host) || '' === self::form_key($host, $form_id)) {
+            return null;
+        }
+
+        $form = call_user_func(array($hosts[$host]['class'], 'form'), (string) $form_id, $trashed);
+
+        return is_object($form) ? $form : null;
+    }
+
+    /**
+     * Name of a form, for {form_name}.
+     *
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form key.
+     * @return string
+     */
+    private static function form_name($host, $form_id) {
+        if (!self::in_pages($host)) {
+            return self::plain((string) get_post_field('post_title', $form_id, 'raw'));
+        }
+
+        $form = self::page_form($host, $form_id);
+
+        return $form ? self::plain((string) $form->post_title) : '';
     }
 
     /**
@@ -130,6 +249,11 @@ final class SMSTunnel_Form_Texts {
             'sureforms'     => SMSTunnel_Integrations::is_sureforms_active(),
             'metform'       => SMSTunnel_Integrations::is_metform_active(),
             'everest-forms' => SMSTunnel_Integrations::is_everest_forms_active(),
+            'jetpack-forms' => SMSTunnel_Integrations::is_jetpack_forms_active(),
+            'spectra'       => SMSTunnel_Integrations::is_spectra_active(),
+            'kadence'       => SMSTunnel_Integrations::is_kadence_blocks_active(),
+            'otter'         => SMSTunnel_Integrations::is_otter_blocks_active(),
+            'jetformbuilder' => SMSTunnel_Integrations::is_jetformbuilder_active(),
         );
 
         return array_intersect_key(self::hosts(), array_filter($active));
@@ -163,8 +287,8 @@ final class SMSTunnel_Form_Texts {
     /**
      * Settings of one form.
      *
-     * @param string $host    Host key.
-     * @param int    $form_id Form ID.
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form ID, or the key of a form that is a block in a page.
      * @return array<string, string>
      */
     public static function form_settings($host, $form_id) {
@@ -177,8 +301,8 @@ final class SMSTunnel_Form_Texts {
     /**
      * Whether a form was ever set up.
      *
-     * @param string $host    Host key.
-     * @param int    $form_id Form ID.
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form ID, or the key of a form that is a block in a page.
      * @return bool
      */
     public static function is_set_up($host, $form_id) {
@@ -191,20 +315,20 @@ final class SMSTunnel_Form_Texts {
      * Save the settings of one form and keep the switch in step.
      *
      * @param string                $host     Host key.
-     * @param int                   $form_id  Form ID.
+     * @param int|string            $form_id  Form ID, or the key of a form that is a block in a page.
      * @param array<string, string> $settings Settings.
      */
     public static function save_form_settings($host, $form_id, $settings) {
         $all = get_option(self::OPTION, array());
         $all = is_array($all) ? $all : array();
 
-        $all[$host][(int) $form_id] = array_intersect_key(array_merge(self::defaults(), $settings), self::defaults());
+        $all[$host][self::form_key($host, $form_id)] = array_intersect_key(array_merge(self::defaults(), $settings), self::defaults());
 
         $on = false;
         foreach ($all as $key => $forms) {
             foreach ((array) $forms as $id => $form) {
                 // A form that was deleted for good.
-                if (!get_post($id)) {
+                if (self::is_gone($key, $id)) {
                     unset($all[$key][$id]);
                     continue;
                 }
@@ -222,10 +346,28 @@ final class SMSTunnel_Form_Texts {
     }
 
     /**
+     * Whether a form of the settings was deleted for good.
+     *
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form key.
+     * @return bool
+     */
+    private static function is_gone($host, $form_id) {
+        if (!self::in_pages($host)) {
+            return !get_post($form_id);
+        }
+
+        // Only the plugin can tell where its forms are: while it is not active, its settings stay.
+        $hosts = self::active_hosts();
+
+        return isset($hosts[$host]) && null === self::page_form($host, $form_id, true);
+    }
+
+    /**
      * Fields of a form, as the host describes them.
      *
-     * @param string $host    Host key.
-     * @param int    $form_id Form ID.
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form ID (or key).
      * @return array<string, array{label: string, phone: bool}>
      */
     public static function fields($host, $form_id) {
@@ -236,7 +378,7 @@ final class SMSTunnel_Form_Texts {
         }
 
         try {
-            $fields = call_user_func(array($hosts[$host]['class'], 'fields'), (int) $form_id);
+            $fields = call_user_func(array($hosts[$host]['class'], 'fields'), self::form_key($host, $form_id));
         } catch (\Throwable $e) {
             $fields = array();
         }
@@ -259,6 +401,26 @@ final class SMSTunnel_Form_Texts {
         return $parsed;
     }
 
+    /**
+     * The owner's numbers that got a text to you in this request about a form of the plugin in this folder. The
+     * e-mail texts module doesn't text them again for that plugin's e-mail about the same submission.
+     *
+     * @param string $plugin Folder of the plugin that sent an e-mail.
+     * @return string[]
+     */
+    public static function texted_owner($plugin) {
+        $folders = self::PLUGIN_FOLDERS;
+        $numbers = array();
+
+        foreach (self::$owner_texted as $host => $texted) {
+            if (isset($folders[$host]) && $folders[$host] === $plugin) {
+                $numbers = array_merge($numbers, $texted);
+            }
+        }
+
+        return array_values(array_unique($numbers));
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Sending.
     // ---------------------------------------------------------------------------------------------
@@ -266,17 +428,22 @@ final class SMSTunnel_Form_Texts {
     /**
      * A form was submitted and accepted. Called by the host adapters.
      *
-     * @param string   $host     Host key.
-     * @param int      $form_id  Form ID.
-     * @param int      $entry_id Saved entry, or 0 when the host does not store it (or does not say).
-     * @param callable $answers  Returns the answers: field key => make_answer(). Called only for a form that is set up.
+     * @param string     $host     Host key.
+     * @param int|string $form_id  Form ID (for a form that is a block in a page, the block's ID).
+     * @param int        $entry_id Saved entry, or 0 when the host does not store it (or does not say).
+     * @param callable   $answers  Returns the answers: field key => make_answer(). Called only for a form that is set up.
      */
     public static function submitted($host, $form_id, $entry_id, $answers) {
-        $form_id  = (int) $form_id;
+        $form_id  = self::form_key($host, $form_id);
         $entry_id = (int) $entry_id;
+
+        if (is_int($form_id) ? $form_id < 1 : '' === $form_id) {
+            return;
+        }
+
         $settings = self::form_settings($host, $form_id);
 
-        if ($form_id < 1 || ('yes' !== $settings['on'] && 'yes' !== $settings['reply'])) {
+        if ('yes' !== $settings['on'] && 'yes' !== $settings['reply']) {
             return;
         }
 
@@ -303,7 +470,7 @@ final class SMSTunnel_Form_Texts {
      * Send the texts of one submission.
      *
      * @param string                $host       Host key.
-     * @param int                   $form_id    Form ID.
+     * @param int|string            $form_id    Form ID, or the key of a form that is a block in a page.
      * @param string                $submission What identifies this submission.
      * @param array<string, string> $settings   Settings of the form.
      * @param array                 $answers    Answers.
@@ -314,7 +481,7 @@ final class SMSTunnel_Form_Texts {
 
         if ('yes' === $settings['on']) {
             $numbers = self::owner_numbers($settings['to']);
-            $message = self::message($settings['message'], $form_id, $answers, false);
+            $message = self::message($settings['message'], $host, $form_id, $answers, false);
             $result  = array(
                 'sent'    => 0,
                 'failed'  => 0,
@@ -328,6 +495,7 @@ final class SMSTunnel_Form_Texts {
 
                 if ('' === $error) {
                     $result['sent']++;
+                    self::$owner_texted[$host][] = $phone;
                 } else {
                     $result['failed']++;
                     $result['error'] = $error;
@@ -348,7 +516,7 @@ final class SMSTunnel_Form_Texts {
      * Text back the person who filled in the form.
      *
      * @param string                $host       Host key.
-     * @param int                   $form_id    Form ID.
+     * @param int|string            $form_id    Form ID, or the key of a form that is a block in a page.
      * @param string                $submission What identifies this submission.
      * @param array<string, string> $settings   Settings of the form.
      * @param array                 $answers    Answers.
@@ -381,7 +549,7 @@ final class SMSTunnel_Form_Texts {
             return $done('same');
         }
 
-        $message = self::message($settings['reply_message'], $form_id, $answers, true);
+        $message = self::message($settings['reply_message'], $host, $form_id, $answers, true);
         if ('' === $message) {
             return $done('message');
         }
@@ -455,9 +623,9 @@ final class SMSTunnel_Form_Texts {
     /**
      * Keep what happened, for the settings screen.
      *
-     * @param string $host    Host key.
-     * @param int    $form_id Form ID.
-     * @param array  $result  Counts, the result of the text back, and an error.
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form ID, or the key of a form that is a block in a page.
+     * @param array      $result  Counts, the result of the text back, and an error.
      */
     private static function remember($host, $form_id, $result) {
         $all = get_option(self::LAST_OPTION, array());
@@ -466,15 +634,15 @@ final class SMSTunnel_Form_Texts {
         $result['time']  = time();
         $result['error'] = isset($result['error']) ? self::cut(sanitize_text_field($result['error']), 200) : '';
 
-        $all[$host][(int) $form_id] = $result;
+        $all[$host][self::form_key($host, $form_id)] = $result;
         update_option(self::LAST_OPTION, $all, false);
     }
 
     /**
      * What happened at the last submission of a form.
      *
-     * @param string $host    Host key.
-     * @param int    $form_id Form ID.
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form ID, or the key of a form that is a block in a page.
      * @return array Empty when there was none.
      */
     public static function last($host, $form_id) {
@@ -494,21 +662,22 @@ final class SMSTunnel_Form_Texts {
      * A text back goes to whatever number a visitor typed, so there the answers are short and without links, and
      * {all_fields} adds nothing.
      *
-     * @param string $template Message from the settings.
-     * @param int    $form_id  Form ID.
-     * @param array  $answers  Answers.
-     * @param bool   $is_reply Whether this is the text back.
+     * @param string     $template Message from the settings.
+     * @param string     $host     Host key.
+     * @param int|string $form_id  Form ID.
+     * @param array      $answers  Answers.
+     * @param bool       $is_reply Whether this is the text back.
      * @return string
      */
-    private static function message($template, $form_id, $answers, $is_reply) {
+    private static function message($template, $host, $form_id, $answers, $is_reply) {
         $text = (string) preg_replace_callback(
             '/\{(all_fields|form_name|site_name|field:([^{}\r\n]+))\}/',
-            static function ($matches) use ($form_id, $answers, $is_reply) {
+            static function ($matches) use ($host, $form_id, $answers, $is_reply) {
                 switch ($matches[1]) {
                     case 'all_fields':
                         return $is_reply ? '' : self::all_answers($answers);
                     case 'form_name':
-                        return self::plain((string) get_post_field('post_title', $form_id, 'raw'));
+                        return self::form_name($host, $form_id);
                     case 'site_name':
                         return self::plain((string) get_bloginfo('name'));
                 }

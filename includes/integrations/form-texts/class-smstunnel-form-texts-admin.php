@@ -93,7 +93,7 @@ final class SMSTunnel_Form_Texts_Admin {
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: chooses what to show
         $host    = isset($_GET['host']) ? sanitize_key(wp_unslash($_GET['host'])) : '';
-        $form_id = isset($_GET['form']) ? absint(wp_unslash($_GET['form'])) : 0;
+        $form_id = isset($_GET['form']) ? self::form_id($host, sanitize_text_field(wp_unslash($_GET['form']))) : 0;
         $paged   = isset($_GET['paged']) ? max(1, absint(wp_unslash($_GET['paged']))) : 1;
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -106,7 +106,7 @@ final class SMSTunnel_Form_Texts_Admin {
             return;
         }
 
-        $form = $form_id > 0 ? self::form($hosts[$host], $form_id) : null;
+        $form = !empty($form_id) ? self::form($host, $hosts[$host], $form_id) : null;
         ?>
         <div class="wrap">
             <h1><?php esc_html_e('Form texts', 'smstunnel'); ?></h1>
@@ -132,13 +132,47 @@ final class SMSTunnel_Form_Texts_Admin {
     }
 
     /**
-     * A form of a host.
+     * Which forms of a host the list shows, when that needs saying.
      *
-     * @param array $host    Host.
-     * @param int   $form_id Form ID.
-     * @return WP_Post|null
+     * @param string $host Host key.
+     * @return string
      */
-    private static function form($host, $form_id) {
+    private static function list_note($host) {
+        if ('jetpack-forms' === $host) {
+            return __('These are the forms saved in Jetpack Forms. A form that an older version of Jetpack placed straight into a page is not listed.', 'smstunnel');
+        }
+
+        if (SMSTunnel_Form_Texts::in_pages($host)) {
+            return __('These are the forms in your pages, posts and synced patterns. A form in a theme template or a widget is not listed.', 'smstunnel');
+        }
+
+        return '';
+    }
+
+    /**
+     * A form ID from the request: a post ID, or for a form that is a block in a page, the block's ID.
+     *
+     * @param string $host Host key.
+     * @param string $raw  As sent.
+     * @return int|string
+     */
+    private static function form_id($host, $raw) {
+        return SMSTunnel_Form_Texts::in_pages($host) ? SMSTunnel_Form_Texts::form_key($host, $raw) : absint($raw);
+    }
+
+    /**
+     * A form of a host: its post, or for a form that is a block in a page, an object with ID and post_title.
+     *
+     * @param string     $key     Host key.
+     * @param array      $host    Host.
+     * @param int|string $form_id Form ID.
+     * @return WP_Post|object|null
+     */
+    private static function form($key, $host, $form_id) {
+        if ('' === $host['post_type']) {
+            return SMSTunnel_Form_Texts::page_form($key, $form_id);
+        }
+
         $post = get_post($form_id);
 
         return $post instanceof WP_Post && $host['post_type'] === $post->post_type && 'trash' !== $post->post_status ? $post : null;
@@ -165,16 +199,25 @@ final class SMSTunnel_Form_Texts_Admin {
      * @param int     $paged Page of the list.
      */
     private static function render_list($host, $hosts, $paged) {
-        $query = new WP_Query(array(
-            'post_type'              => $hosts[$host]['post_type'],
-            'post_status'            => array('publish', 'draft', 'pending', 'private', 'future'),
-            'posts_per_page'         => self::PER_PAGE,
-            'paged'                  => $paged,
-            'orderby'                => 'title',
-            'order'                  => 'ASC',
-            'update_post_meta_cache' => false,
-            'update_post_term_cache' => false,
-        ));
+        if ('' === $hosts[$host]['post_type']) {
+            // Forms that are a block in a page: the adapter finds them all.
+            $all   = array_values((array) call_user_func(array($hosts[$host]['class'], 'forms')));
+            $query = (object) array(
+                'posts'         => array_slice($all, ($paged - 1) * self::PER_PAGE, self::PER_PAGE),
+                'max_num_pages' => (int) ceil(count($all) / self::PER_PAGE),
+            );
+        } else {
+            $query = new WP_Query(array(
+                'post_type'              => $hosts[$host]['post_type'],
+                'post_status'            => array('publish', 'draft', 'pending', 'private', 'future'),
+                'posts_per_page'         => self::PER_PAGE,
+                'paged'                  => $paged,
+                'orderby'                => 'title',
+                'order'                  => 'ASC',
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
+            ));
+        }
 
         if (count($hosts) > 1) {
             echo '<nav class="nav-tab-wrapper" style="margin-bottom: 16px;">';
@@ -184,6 +227,11 @@ final class SMSTunnel_Form_Texts_Admin {
             echo '</nav>';
         } else {
             echo '<h2>' . esc_html($hosts[$host]['name']) . '</h2>';
+        }
+
+        $note = self::list_note($host);
+        if ('' !== $note) {
+            echo '<p>' . esc_html($note) . '</p>';
         }
         ?>
         <table class="widefat striped" style="max-width: 1100px;">
@@ -229,8 +277,8 @@ final class SMSTunnel_Form_Texts_Admin {
     /**
      * What happened at the last submission of a form, in words.
      *
-     * @param string $host    Host key.
-     * @param int    $form_id Form ID.
+     * @param string     $host    Host key.
+     * @param int|string $form_id Form ID, or the key of a form that is a block in a page.
      * @return string
      */
     private static function last_result($host, $form_id) {
@@ -461,9 +509,9 @@ final class SMSTunnel_Form_Texts_Admin {
         check_admin_referer('smstunnel_form_texts_save');
 
         $host    = isset($_POST['host']) ? sanitize_key(wp_unslash($_POST['host'])) : '';
-        $form_id = isset($_POST['form']) ? absint(wp_unslash($_POST['form'])) : 0;
+        $form_id = isset($_POST['form']) ? self::form_id($host, sanitize_text_field(wp_unslash($_POST['form']))) : 0;
         $hosts   = SMSTunnel_Form_Texts::active_hosts();
-        $form    = isset($hosts[$host]) ? self::form($hosts[$host], $form_id) : null;
+        $form    = isset($hosts[$host]) && !empty($form_id) ? self::form($host, $hosts[$host], $form_id) : null;
 
         if (!$form) {
             self::back(array(), array('gone'));

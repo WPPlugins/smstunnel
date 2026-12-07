@@ -9,10 +9,13 @@
  * - Uncanny Automator: the "SMSTunnel" integration with a "Send a text" action.
  * - AutomatorWP: keeps the "+" of numbers passed to smstunnel_send_sms() by "Call a function".
  * - bbPress, BuddyPress, wpForo, Asgaros Forum: the forums module, off until the owner turns it on (SMSTunnel > Forums).
- * - SureForms, MetForm, Everest Forms: texts per form, off until the owner turns them on (SMSTunnel > Form texts).
+ * - SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder: texts per
+ *   form, off until the owner turns them on (SMSTunnel > Form texts).
  * - Simply Schedule Appointments, Events Manager, Booking Calendar: booking texts, off until the owner turns them on
  *   (SMSTunnel > Booking texts).
  * - Two Factor: a sign-in code by text as one of its methods, off until the owner turns it on (SMSTunnel > Two Factor).
+ * - E-mail texts, on any site: a text to the owner's own number when WordPress sends them certain e-mails, off until
+ *   the owner turns it on (SMSTunnel > E-mail texts).
  *
  * Every text goes out through smstunnel_send_sms(), one text per recipient.
  *
@@ -94,6 +97,13 @@ final class SMSTunnel_Integrations {
             require_once $dir . 'two-factor/class-smstunnel-two-factor.php';
             SMSTunnel_Two_Factor::init();
         }
+
+        // E-mail texts: off by default. They need no other plugin, so while they are off only their settings screen
+        // loads, in wp-admin; nothing listens to e-mails.
+        if ((is_admin() && !wp_doing_ajax()) || '' !== self::switch_value('smstunnel_email_texts_on')) {
+            require_once $dir . 'email-texts/class-smstunnel-email-texts.php';
+            SMSTunnel_Email_Texts::init();
+        }
     }
 
     /**
@@ -155,12 +165,15 @@ final class SMSTunnel_Integrations {
     }
 
     /**
-     * Whether a form plugin of the form texts module is active: SureForms, MetForm or Everest Forms.
+     * Whether a form plugin of the form texts module is active: SureForms, MetForm, Everest Forms, Jetpack Forms,
+     * Spectra, Kadence Blocks, Otter Blocks or JetFormBuilder.
      *
      * @return bool
      */
     public static function is_form_texts_host_active() {
-        return self::is_sureforms_active() || self::is_metform_active() || self::is_everest_forms_active();
+        return self::is_sureforms_active() || self::is_metform_active() || self::is_everest_forms_active()
+            || self::is_jetpack_forms_active() || self::is_spectra_active() || self::is_kadence_blocks_active()
+            || self::is_otter_blocks_active() || self::is_jetformbuilder_active();
     }
 
     /**
@@ -199,6 +212,53 @@ final class SMSTunnel_Integrations {
      */
     public static function is_everest_forms_active() {
         return defined('EVF_VERSION') && version_compare(EVF_VERSION, '2.0.0', '>=');
+    }
+
+    /**
+     * Whether Jetpack is active with its Forms module, in a version that saves each form as a form of its own (the
+     * version read: 16.4).
+     *
+     * @return bool
+     */
+    public static function is_jetpack_forms_active() {
+        return defined('JETPACK__VERSION') && version_compare(JETPACK__VERSION, '16.4', '>=')
+            && class_exists('Jetpack') && is_callable(array('Jetpack', 'is_module_active')) && Jetpack::is_module_active('contact-form');
+    }
+
+    /**
+     * Whether Spectra is active, in the version read for its uagb_form_success hook (2.20) or later.
+     *
+     * @return bool
+     */
+    public static function is_spectra_active() {
+        return defined('UAGB_VER') && version_compare(UAGB_VER, '2.20.0', '>=');
+    }
+
+    /**
+     * Whether Kadence Blocks is active, in the version read for its Advanced Form hook (3.9) or later.
+     *
+     * @return bool
+     */
+    public static function is_kadence_blocks_active() {
+        return defined('KADENCE_BLOCKS_VERSION') && version_compare(KADENCE_BLOCKS_VERSION, '3.9.0', '>=');
+    }
+
+    /**
+     * Whether Otter Blocks is active, in the version read for its otter_form_after_submit hook (3.2) or later.
+     *
+     * @return bool
+     */
+    public static function is_otter_blocks_active() {
+        return defined('OTTER_BLOCKS_VERSION') && version_compare(OTTER_BLOCKS_VERSION, '3.2.0', '>=');
+    }
+
+    /**
+     * Whether JetFormBuilder is active, in the version read for its after-send hook (3.6) or later.
+     *
+     * @return bool
+     */
+    public static function is_jetformbuilder_active() {
+        return defined('JET_FORM_BUILDER_VERSION') && version_compare(JET_FORM_BUILDER_VERSION, '3.6.0', '>=');
     }
 
     /**
