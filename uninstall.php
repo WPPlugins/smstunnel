@@ -120,7 +120,8 @@ if (is_array($smstunnel_frm_active) && in_array('smstunnel', $smstunnel_frm_acti
     update_option('forminator_activated_addons', array_values(array_diff($smstunnel_frm_active, array('smstunnel'))));
 }
 
-// Booking texts, the Two Factor method and the e-mail texts.
+// Booking texts, the Two Factor method, the e-mail texts and More texts.
 require __DIR__ . '/includes/integrations/bookings/uninstall.php';
 require __DIR__ . '/includes/integrations/two-factor/uninstall.php';
 require __DIR__ . '/includes/integrations/email-texts/uninstall.php';
+require __DIR__ . '/includes/integrations/more-texts/uninstall.php';

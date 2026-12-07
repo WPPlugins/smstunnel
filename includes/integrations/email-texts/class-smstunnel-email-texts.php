@@ -908,6 +908,11 @@ final class SMSTunnel_Email_Texts {
                 SMSTunnel_Bookings::process_touched();
             }
 
+            // So does More texts, with its copies about donations, tickets and job listings.
+            if (class_exists('SMSTunnel_More_Texts', false)) {
+                SMSTunnel_More_Texts::process_waiting();
+            }
+
             if (!self::record($caught)) {
                 return;
             }
@@ -989,6 +994,9 @@ final class SMSTunnel_Email_Texts {
         } elseif ($mail['rule'] >= 0 && self::booking_texted($mail['by'], $settings)) {
             // Booking texts already sent each of these numbers its copy about this booking.
             $status = 'booking';
+        } elseif ($mail['rule'] >= 0 && self::more_texted($mail['by'], $settings)) {
+            // More texts already sent each of these numbers its copy about this donation, ticket or job listing.
+            $status = 'more';
         } elseif ($mail['rule'] >= 0) {
             if (!SMSTunnel_Integrations::is_linked()) {
                 $status = 'unlinked';
@@ -1068,6 +1076,25 @@ final class SMSTunnel_Email_Texts {
 
         $numbers = self::numbers($settings['numbers']);
         $texted  = SMSTunnel_Bookings::texted_owner(substr($by, 7));
+
+        return !empty($texted) && !empty($numbers['valid']) && array() === array_diff($numbers['valid'], $texted);
+    }
+
+    /**
+     * Whether, in this request, More texts sent its copy to every one of the owner's numbers about an event of the
+     * plugin that sent this e-mail (GiveWP, Fluent Support or WP Job Manager, about that same event).
+     *
+     * @param string $by       Who sent the e-mail.
+     * @param array  $settings Settings.
+     * @return bool
+     */
+    private static function more_texted($by, $settings) {
+        if (0 !== strpos($by, 'plugin:') || !class_exists('SMSTunnel_More_Texts', false)) {
+            return false;
+        }
+
+        $numbers = self::numbers($settings['numbers']);
+        $texted  = SMSTunnel_More_Texts::texted_owner(substr($by, 7));
 
         return !empty($texted) && !empty($numbers['valid']) && array() === array_diff($numbers['valid'], $texted);
     }

@@ -15,6 +15,8 @@
  *   Restaurant Reservations, MotoPress Hotel Booking: booking texts, off until the owner turns them on (SMSTunnel >
  *   Booking texts).
  * - Two Factor: a sign-in code by text as one of its methods, off until the owner turns it on (SMSTunnel > Two Factor).
+ * - GiveWP, Fluent Support, WP Job Manager: texts about donations, support tickets and job listings, off until the
+ *   owner turns them on (SMSTunnel > More texts).
  * - E-mail texts, on any site: a text to the owner's own number when WordPress sends them certain e-mails, off until
  *   the owner turns it on (SMSTunnel > E-mail texts).
  *
@@ -97,6 +99,12 @@ final class SMSTunnel_Integrations {
         if (self::is_two_factor_active() && ((is_admin() && !wp_doing_ajax()) || '' !== self::switch_value('smstunnel_two_factor_on'))) {
             require_once $dir . 'two-factor/class-smstunnel-two-factor.php';
             SMSTunnel_Two_Factor::init();
+        }
+
+        // More texts (GiveWP, Fluent Support, WP Job Manager): the same. Before E-mail texts, which asks it what it sent.
+        if (self::is_more_texts_host_active() && ((is_admin() && !wp_doing_ajax()) || '' !== self::switch_value('smstunnel_more_texts_on'))) {
+            require_once $dir . 'more-texts/class-smstunnel-more-texts.php';
+            SMSTunnel_More_Texts::init();
         }
 
         // E-mail texts: off by default. They need no other plugin, so while they are off only their settings screen
@@ -201,6 +209,42 @@ final class SMSTunnel_Integrations {
     public static function is_two_factor_active() {
         return class_exists('Two_Factor_Core', false) && class_exists('Two_Factor_Provider', false)
             && defined('TWO_FACTOR_VERSION') && version_compare(TWO_FACTOR_VERSION, '0.17.0', '>=');
+    }
+
+    /**
+     * Whether a plugin of the more texts module is active: GiveWP, Fluent Support or WP Job Manager.
+     *
+     * @return bool
+     */
+    public static function is_more_texts_host_active() {
+        return self::is_givewp_active() || self::is_fluent_support_active() || self::is_wp_job_manager_active();
+    }
+
+    /**
+     * Whether a GiveWP version with its own Phone field (3.9.0) is active.
+     *
+     * @return bool
+     */
+    public static function is_givewp_active() {
+        return defined('GIVE_VERSION') && version_compare(GIVE_VERSION, '3.9.0', '>=') && function_exists('give_update_payment_status');
+    }
+
+    /**
+     * Whether a Fluent Support version that tells whether a customer may be notified (2.5) is active.
+     *
+     * @return bool
+     */
+    public static function is_fluent_support_active() {
+        return defined('FLUENT_SUPPORT_VERSION') && version_compare(FLUENT_SUPPORT_VERSION, '2.5', '>=');
+    }
+
+    /**
+     * Whether a WP Job Manager version with the job_manager_user_edit_job_listing hook and the expired status is active.
+     *
+     * @return bool
+     */
+    public static function is_wp_job_manager_active() {
+        return defined('JOB_MANAGER_VERSION') && version_compare(JOB_MANAGER_VERSION, '2.0', '>=');
     }
 
     /**

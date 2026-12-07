@@ -512,6 +512,7 @@ final class SMSTunnel_Email_Texts_Admin {
             'unlinked' => __('Not texted: this site is not linked to your phone.', 'smstunnel'),
             'form'     => __('Not texted: Form texts already texted you about this form.', 'smstunnel'),
             'booking'  => __('Not texted: Booking texts already texted you about this booking.', 'smstunnel'),
+            'more'     => __('Not texted: More texts already texted you about this.', 'smstunnel'),
         );
         ?>
         <table class="widefat striped" style="max-width: 1200px;">
