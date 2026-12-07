@@ -4,7 +4,7 @@ Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.24
+Stable tag: 1.0.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,11 +54,11 @@ If LatePoint is active, SMSTunnel appears among its SMS processors. The free Lat
 
 Numbers must include the country code (+40...). Numbers without it, premium-rate numbers and several numbers in one step are skipped, and LatePoint's activity log says why.
 
-= Texts for Simply Schedule Appointments, Events Manager and Booking Calendar, built in =
+= Texts for Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking, built in =
 
 If one of these booking plugins is active, SMSTunnel > Booking texts lets you turn on texts to the customer (a confirmation, a cancellation notice, the new time, and a reminder from 1 to 168 hours before) and a copy to you. Each has its own switch and its own words, and is off until you turn it on. They work with the free versions; the FAQ has the details.
 
-SMSTunnel is not affiliated with, endorsed by, or sponsored by NSquared (Simply Schedule Appointments), Pixelite (Events Manager) or wpdevelop (Booking Calendar). These names are trademarks of their owners.
+SMSTunnel is not affiliated with, endorsed by, or sponsored by NSquared (Simply Schedule Appointments), Pixelite (Events Manager), wpdevelop (Booking Calendar), WPManageNinja (Fluent Booking), the authors of Easy Appointments, Five Star Plugins (Five Star Restaurant Reservations) or MotoPress (Hotel Booking). These names are trademarks of their owners.
 
 = A sign-in code by text for the Two Factor plugin =
 
@@ -101,7 +101,7 @@ SMSTunnel > E-mail texts can text your own phone when WordPress sends you certai
 * Your Own Phone and Number - Texts are sent from your SIM, on your mobile plan; recipients see your number and can reply
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
 * Form Notifications - Built-in texts for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder: to you, and to the person who filled in the form
-* Booking Texts - Confirmations, changes and reminders for Simply Schedule Appointments, Events Manager and Booking Calendar; LatePoint's Send SMS workflow steps and phone sign-in codes
+* Booking Texts - Confirmations, changes and reminders for Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking; LatePoint's Send SMS workflow steps and phone sign-in codes
 * Automations - A "Send a text" action for Uncanny Automator; AutomatorWP can call this plugin too
 * Forums - Optional alerts for your team, and texts each member turns on, for bbPress, BuddyPress, wpForo and Asgaros Forum
 * E-mail Texts - Optional; a short text to your own phone when WordPress sends you the e-mails you choose
@@ -115,7 +115,7 @@ SMSTunnel > E-mail texts can text your own phone when WordPress sends you certai
 3. Install the SMSTunnel app on your Android phone from Google Play: https://play.google.com/store/apps/details?id=io.smstunnel.app
 4. Go to SMSTunnel > Quick Setup and scan the QR code with the app
 5. Approve the connection on your phone. To unlink the site later, remove the connection in the app (Connections)
-6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" or "Texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder" in the Description. For bookings, see "Texts for LatePoint bookings" and "Texts for Simply Schedule Appointments, Events Manager and Booking Calendar". For automations, see "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum". For a text when your site e-mails you, see "A text when your site e-mails you"
+6. Optional: to get a text when a form is submitted, see "Texts for Fluent Forms and Forminator" or "Texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder" in the Description. For bookings, see "Texts for LatePoint bookings" and "Texts for Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking". For automations, see "Texts from Uncanny Automator and AutomatorWP". For a forum, see "Texts for bbPress, BuddyPress, wpForo and Asgaros Forum". For a text when your site e-mails you, see "A text when your site e-mails you"
 
 == Frequently Asked Questions ==
 
@@ -137,7 +137,7 @@ Yes. Turn on "WordPress Login 2FA" in SMSTunnel > Settings and choose the user r
 
 = Does it work with WooCommerce, Contact Form 7 and other plugins? =
 
-Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
+Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations, MotoPress Hotel Booking, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
 
 = How do the texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder work? =
 
@@ -157,7 +157,9 @@ Numbers must be in international format (+40...); numbers without the country co
 
 A new time is not announced for Events Manager's repeating events and time slots. Deleting a booking or an event in Events Manager sends nothing. Reminders use WP-Cron, so they go out when the site has visitors.
 
-Needs Events Manager 7.2 or Booking Calendar 11.5, or newer. Tested with Simply Schedule Appointments 1.6.13.9, Events Manager 7.7.1 and Booking Calendar 12.0.1.
+With Fluent Booking and Five Star Restaurant Reservations, a booking that waits for its payment is confirmed by text when it is paid. Of a recurring booking in Fluent Booking or Easy Appointments, only the first one is confirmed by text; each gets its reminder. With MotoPress Hotel Booking, {when} is the check-in, at your check-in time, and the check-out day; new dates are not texted.
+
+Needs Events Manager 7.2, Booking Calendar 11.5, Fluent Booking 2.4, Easy Appointments 4.0.2.1, Five Star Restaurant Reservations 2.10.1 or MotoPress Hotel Booking 6.0, or newer. Tested with Simply Schedule Appointments 1.6.13.9, Events Manager 7.7.1, Booking Calendar 12.0.1, Fluent Booking 2.6.0, Easy Appointments 4.0.6, Five Star Restaurant Reservations 2.10.1 and Hotel Booking Lite 6.5.0.
 
 = How does the code for the Two Factor plugin work? =
 
@@ -169,7 +171,7 @@ When this site is not connected, no phone is online, a code can't be sent or the
 
 Turn them on in SMSTunnel > E-mail texts, with your number and at least one rule. Texts go only to your own numbers (up to 3), never to anyone an e-mail was sent to or names. The first rule texts every e-mail to your site's admin address; the suggested rules cover e-mails from WordPress itself and from the security, form and shop plugins active on your site. They tell e-mails apart by who sent them, so they work in any language. Subjects are written in your site's language and each plugin words them its own way, so for a rule with words in the subject, copy the words from the list of recent e-mails to you. That list shows what happened to each e-mail, and makes a rule from one with a click.
 
-At most 5 texts an hour and 20 a day unless you change them, and one text for the same subject within 60 minutes, so a burst of e-mails, such as many login lockouts, can't use up your texts of the day. The screen says when a limit was reached. When SMSTunnel > Form texts already texted each of your numbers about a form that was submitted, the form plugin's e-mail about it is not texted again. The e-mails themselves go out exactly as before: they are never changed, delayed or held back.
+At most 5 texts an hour and 20 a day unless you change them, and one text for the same subject within 60 minutes, so a burst of e-mails, such as many login lockouts, can't use up your texts of the day. The screen says when a limit was reached. When SMSTunnel > Form texts already texted each of your numbers about a form that was submitted, the form plugin's e-mail about it is not texted again. Likewise, when SMSTunnel > Booking texts already sent its copy to each of your numbers about a booking, the booking plugin's e-mail sent with it is not texted again; Fluent Booking e-mails a new booking a little later, in the background, so that e-mail is still texted. The e-mails themselves go out exactly as before: they are never changed, delayed or held back.
 
 Only the To: addresses of an e-mail are read, not its copies (Cc, Bcc). An e-mail that could not be sent is not texted, and a mail plugin that replaces the way WordPress sends e-mails may not report the e-mails it sends; WP Mail SMTP, FluentSMTP and Post SMTP do. With the "Optimize email sending" option of WP Mail SMTP, the text follows when the e-mail is queued. The text goes out in the background through WP-Cron, usually within a minute. Each text is one SMS: a long subject is cut, and the start of the e-mail, without links, is added only if there is room. Texts are kept in SMS History, so leave the start of the e-mail off if e-mails to you carry sign-in codes or other private details. A text that failed is not tried again. Of the e-mails to you, only the subject, the time, the address and the sender are kept, for 7 days (the last 30), never what they say.
 
@@ -230,6 +232,10 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.25 =
+* New: Fluent Booking, Easy Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking (also its free Lite edition) join SMSTunnel > Booking texts: a confirmation, a cancellation notice, the new time (not with MotoPress Hotel Booking), a reminder and a copy to you. Each is off until you turn it on, and a site that doesn't use them works as before.
+* Improved: With Booking texts and E-mail texts both on, a booking gave your number two texts: the copy to you and the text for the booking plugin's e-mail to you. When the copy already reached each of your E-mail texts numbers, that e-mail is no longer texted; the list of recent e-mails says why. Fluent Booking e-mails a new booking a little later, in the background, so that e-mail is still texted. Nothing changes unless both are on.
 
 = 1.0.24 =
 * New: E-mail texts. SMSTunnel > E-mail texts can text your own phone when WordPress sends you certain e-mails, such as a login lockout, a contact form message or a comment waiting for approval. You choose the e-mails by address, by the plugin that sent them and by words in the subject, and limits keep a burst of e-mails from using up your texts. When Form texts already texted you about a form that was submitted, the form's e-mail is not texted again. It is off until you turn it on and needs WordPress 5.9; the e-mails themselves go out exactly as before, and a site that doesn't use it works as before.
@@ -369,6 +375,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.25 =
+New, off until you turn them on: Booking texts for Fluent Booking, Easy Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking. With E-mail texts also on, a booking plugin's e-mail sent with the copy to you is not texted again.
 
 = 1.0.24 =
 New, off until you turn them on: E-mail texts, a text to your own phone for the e-mails you choose, and Form texts for Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder.

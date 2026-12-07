@@ -11,8 +11,9 @@
  * - bbPress, BuddyPress, wpForo, Asgaros Forum: the forums module, off until the owner turns it on (SMSTunnel > Forums).
  * - SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder: texts per
  *   form, off until the owner turns them on (SMSTunnel > Form texts).
- * - Simply Schedule Appointments, Events Manager, Booking Calendar: booking texts, off until the owner turns them on
- *   (SMSTunnel > Booking texts).
+ * - Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star
+ *   Restaurant Reservations, MotoPress Hotel Booking: booking texts, off until the owner turns them on (SMSTunnel >
+ *   Booking texts).
  * - Two Factor: a sign-in code by text as one of its methods, off until the owner turns it on (SMSTunnel > Two Factor).
  * - E-mail texts, on any site: a text to the owner's own number when WordPress sends them certain e-mails, off until
  *   the owner turns it on (SMSTunnel > E-mail texts).
@@ -124,7 +125,9 @@ final class SMSTunnel_Integrations {
      * @return bool
      */
     public static function is_booking_host_active() {
-        return self::is_ssa_active() || self::is_events_manager_active() || self::is_booking_calendar_active();
+        return self::is_ssa_active() || self::is_events_manager_active() || self::is_booking_calendar_active()
+            || self::is_fluent_booking_active() || self::is_easy_appointments_active() || self::is_restaurant_reservations_active()
+            || self::is_motopress_hotel_booking_active();
     }
 
     /**
@@ -152,6 +155,42 @@ final class SMSTunnel_Integrations {
      */
     public static function is_booking_calendar_active() {
         return defined('WP_BK_VERSION_NUM') && version_compare(WP_BK_VERSION_NUM, '11.5', '>=');
+    }
+
+    /**
+     * Whether a Fluent Booking version that saves rescheduled bookings in one step and has NotificationGate is active.
+     *
+     * @return bool
+     */
+    public static function is_fluent_booking_active() {
+        return defined('FLUENT_BOOKING_VERSION') && version_compare(FLUENT_BOOKING_VERSION, '2.4', '>=');
+    }
+
+    /**
+     * Whether an Easy Appointments version whose e-mail links can't be forged, with status hooks, is active.
+     *
+     * @return bool
+     */
+    public static function is_easy_appointments_active() {
+        return defined('EASY_APPOINTMENTS_VERSION') && version_compare(EASY_APPOINTMENTS_VERSION, '4.0.2.1', '>=');
+    }
+
+    /**
+     * Whether a Five Star Restaurant Reservations version with the safer cancellation form of 2.10.1 is active.
+     *
+     * @return bool
+     */
+    public static function is_restaurant_reservations_active() {
+        return defined('RTB_VERSION') && version_compare(RTB_VERSION, '2.10.1', '>=') && defined('RTB_BOOKING_POST_TYPE');
+    }
+
+    /**
+     * Whether MotoPress Hotel Booking (Lite or the paid edition) is active.
+     *
+     * @return bool
+     */
+    public static function is_motopress_hotel_booking_active() {
+        return function_exists('MPHB') && class_exists('HotelBookingPlugin', false) && version_compare((string) MPHB()->getVersion(), '6.0', '>=');
     }
 
     /**

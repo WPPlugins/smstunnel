@@ -2,8 +2,9 @@
 /**
  * SMSTunnel booking texts: the settings screen (SMSTunnel > Booking texts).
  *
- * Exists only on a site with Simply Schedule Appointments, Events Manager or Booking Calendar. There is no screen, list
- * or action here that can text people.
+ * Exists only on a site with Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy
+ * Appointments, Five Star Restaurant Reservations or MotoPress Hotel Booking. There is no screen, list or action here
+ * that can text people.
  *
  * @package SMSTunnel
  * @author Narcis Bodea <contact@narboweb.ro>
@@ -102,6 +103,31 @@ final class SMSTunnel_Bookings_Admin {
                     __('A booking is confirmed when it is approved. Rejecting it (moving it to the trash) or deleting it sends the cancellation text. Setting a booking as pending sends nothing.', 'smstunnel'),
                     __('When Booking Calendar is told not to send e-mails about a change, the customer is not texted about it either.', 'smstunnel'),
                     __('Bookings imported from another calendar send nothing when they are imported.', 'smstunnel'),
+                );
+            case 'fluent-booking':
+                return array(
+                    __('The number comes from the attendee\'s phone: choose "Attendee Phone Number" as a location of the event type, or ask for a phone number in its booking form.', 'smstunnel'),
+                    __('Times are written in the time zone the attendee booked in, like in Fluent Booking\'s own e-mails.', 'smstunnel'),
+                    __('A booking that waits for its payment is confirmed by text when it is paid. Of a recurring series, only the first booking is confirmed by text; each gets its reminder.', 'smstunnel'),
+                    __('When Fluent Booking is told not to send notifications, the attendee is not texted either.', 'smstunnel'),
+                );
+            case 'easy-appointments':
+                return array(
+                    __('The number comes from the booking form: a field of the Phone type, which adds the country, or else the Phone field.', 'smstunnel'),
+                    __('A change saved in the appointment dialog is texted only when you tick the box that sends the e-mail, or when the appointment is cancelled.', 'smstunnel'),
+                    __('Of a repeated booking, only the first appointment is confirmed by text; each gets its reminder.', 'smstunnel'),
+                );
+            case 'restaurant-reservations':
+                return array(
+                    __('The number comes from the Phone field of the booking form. {service} is the location, when you have several.', 'smstunnel'),
+                    __('Rejecting a reservation sends the cancellation text. A guest marked as arrived gets no reminder.', 'smstunnel'),
+                    __('A change you save without sending notifications is not texted either. A reservation that waits for its deposit is confirmed by text when it is paid.', 'smstunnel'),
+                );
+            case 'motopress-hotel-booking':
+                return array(
+                    __('The number comes from the Phone field of the checkout. {service} is the accommodation type, and {when} the check-in, at the check-in time of your settings, and the check-out day.', 'smstunnel'),
+                    __('A booking the guest still has to confirm by e-mail, or still has to pay, is confirmed by text when that is done. New dates are not texted (only the paid edition can change them); the reminder uses the dates the booking has then.', 'smstunnel'),
+                    __('Bookings imported from other calendars are never texted.', 'smstunnel'),
                 );
         }
 

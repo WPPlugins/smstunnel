@@ -898,7 +898,17 @@ final class SMSTunnel_Email_Texts {
             $caught       = self::$caught;
             self::$caught = array();
 
-            if (empty($caught) || !self::record($caught)) {
+            if (empty($caught)) {
+                return;
+            }
+
+            // Booking texts also does its work at the end of the request: it goes first, so a copy it sent you about a
+            // booking is known before the booking plugin's e-mail about that booking is looked at.
+            if (class_exists('SMSTunnel_Bookings', false)) {
+                SMSTunnel_Bookings::process_touched();
+            }
+
+            if (!self::record($caught)) {
                 return;
             }
 
@@ -976,6 +986,9 @@ final class SMSTunnel_Email_Texts {
         } elseif ($mail['rule'] >= 0 && self::form_texted($mail['by'], $settings)) {
             // Form texts already texted each of these numbers about this submission, with its answers.
             $status = 'form';
+        } elseif ($mail['rule'] >= 0 && self::booking_texted($mail['by'], $settings)) {
+            // Booking texts already sent each of these numbers its copy about this booking.
+            $status = 'booking';
         } elseif ($mail['rule'] >= 0) {
             if (!SMSTunnel_Integrations::is_linked()) {
                 $status = 'unlinked';
@@ -1036,6 +1049,25 @@ final class SMSTunnel_Email_Texts {
 
         $numbers = self::numbers($settings['numbers']);
         $texted  = SMSTunnel_Form_Texts::texted_owner(substr($by, 7));
+
+        return !empty($texted) && !empty($numbers['valid']) && array() === array_diff($numbers['valid'], $texted);
+    }
+
+    /**
+     * Whether, in this request, Booking texts sent its copy to every one of the owner's numbers about a booking of the
+     * plugin that sent this e-mail (the e-mail about that same booking).
+     *
+     * @param string $by       Who sent the e-mail.
+     * @param array  $settings Settings.
+     * @return bool
+     */
+    private static function booking_texted($by, $settings) {
+        if (0 !== strpos($by, 'plugin:') || !class_exists('SMSTunnel_Bookings', false)) {
+            return false;
+        }
+
+        $numbers = self::numbers($settings['numbers']);
+        $texted  = SMSTunnel_Bookings::texted_owner(substr($by, 7));
 
         return !empty($texted) && !empty($numbers['valid']) && array() === array_diff($numbers['valid'], $texted);
     }

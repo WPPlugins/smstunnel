@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.24\n"
+"Project-Id-Version: SMSTunnel 1.0.25\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smstunnel\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T15:44:16+00:00\n"
+"POT-Creation-Date: 2026-12-07T04:28:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
@@ -58,9 +58,9 @@ msgstr ""
 #: includes/class-smstunnel-api.php:458
 #: includes/class-smstunnel-quick-setup.php:578
 #: includes/class-smstunnel-rest-api.php:162
-#: includes/integrations/bookings/class-smstunnel-bookings.php:737
-#: includes/integrations/class-smstunnel-integrations.php:590
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1125
+#: includes/integrations/bookings/class-smstunnel-bookings.php:807
+#: includes/integrations/class-smstunnel-integrations.php:629
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1157
 #: includes/integrations/form-texts/class-smstunnel-form-texts.php:587
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:158
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:116
@@ -389,176 +389,228 @@ msgstr ""
 msgid "None of your phones has been online since %s."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:41
 #: includes/integrations/bookings/class-smstunnel-bookings-admin.php:42
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:140
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:43
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:166
 msgid "Booking texts"
 msgstr ""
 
 #. translators: keep {site_name}, {service} and {when} as they are
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:67
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:68
 msgid "{site_name}: your booking is confirmed. {service}, {when}."
 msgstr ""
 
 #. translators: keep {site_name}, {service} and {when} as they are
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:69
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:70
 msgid "{site_name}: your booking was cancelled. {service}, {when}."
 msgstr ""
 
 #. translators: keep {site_name}, {service} and {when} as they are
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:71
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:72
 msgid "{site_name}: your booking has a new time. {service}, {when}."
 msgstr ""
 
 #. translators: keep {site_name}, {service} and {when} as they are
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:73
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:74
 msgid "{site_name}: a reminder of your booking. {service}, {when}."
 msgstr ""
 
 #. translators: keep {status}, {customer_name}, {service}, {when} and {phone} as they are
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:75
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:76
 msgid "{status}: {customer_name}, {service}, {when}. {phone}"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:89
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:90
 msgid "The number comes from the Phone field of the booking form: turn it on for each appointment type, in its Customer Information. A customer who was asked to opt in to notifications and did not gets no texts."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:90
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:91
 msgid "Times are written in the customer's time zone, like in Simply Schedule Appointments' own e-mails."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:91
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:92
 msgid "A time held while someone still pays or fills in a form is not a booking: nothing is sent until it is booked."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:95
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:96
 msgid "The number comes from the Phone field of the booking form, or from the profile of a signed-in attendee."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:96
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:97
 msgid "One text for each booking, not for each space. When you cancel an event and Events Manager cancels its bookings, or when you change the date or time of an event, each booking gets its own text, at most 20 a minute."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:97
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:98
 msgid "A new time is announced for events that stand on their own, not for repeating events or time slots. Deleting a booking or an event sends nothing."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:98
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:99
 msgid "On the screen of one booking, the status change is texted only when you tick the box that sends the e-mail."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:102
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:103
 msgid "A booking is confirmed when it is approved. Rejecting it (moving it to the trash) or deleting it sends the cancellation text. Setting a booking as pending sends nothing."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:103
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:104
 msgid "When Booking Calendar is told not to send e-mails about a change, the customer is not texted about it either."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:104
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:105
 msgid "Bookings imported from another calendar send nothing when they are imported."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:141
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:109
+msgid "The number comes from the attendee's phone: choose \"Attendee Phone Number\" as a location of the event type, or ask for a phone number in its booking form."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:110
+msgid "Times are written in the time zone the attendee booked in, like in Fluent Booking's own e-mails."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:111
+msgid "A booking that waits for its payment is confirmed by text when it is paid. Of a recurring series, only the first booking is confirmed by text; each gets its reminder."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:112
+msgid "When Fluent Booking is told not to send notifications, the attendee is not texted either."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:116
+msgid "The number comes from the booking form: a field of the Phone type, which adds the country, or else the Phone field."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:117
+msgid "A change saved in the appointment dialog is texted only when you tick the box that sends the e-mail, or when the appointment is cancelled."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:118
+msgid "Of a repeated booking, only the first appointment is confirmed by text; each gets its reminder."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:122
+msgid "The number comes from the Phone field of the booking form. {service} is the location, when you have several."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:123
+msgid "Rejecting a reservation sends the cancellation text. A guest marked as arrived gets no reminder."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:124
+msgid "A change you save without sending notifications is not texted either. A reservation that waits for its deposit is confirmed by text when it is paid."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:128
+msgid "The number comes from the Phone field of the checkout. {service} is the accommodation type, and {when} the check-in, at the check-in time of your settings, and the check-out day."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:129
+msgid "A booking the guest still has to confirm by e-mail, or still has to pay, is confirmed by text when that is done. New dates are not texted (only the paid edition can change them); the reminder uses the dates the booking has then."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:130
+msgid "Bookings imported from other calendars are never texted."
+msgstr ""
+
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:167
 msgid "Texts to a customer about their own booking, and a copy to you. Each is off until you turn it on."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:180
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:206
 msgid "Numbers must include the country code (+40...). Numbers without it, and premium-rate numbers, are skipped."
 msgstr ""
 
 #. translators: 1: texts per hour, 2: texts per day, 3: texts per number per day
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:184
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:210
 #, php-format
 msgid "Anyone can fill in a booking form, so the texts visitors can cause are limited: at most %1$d an hour and %2$d a day from one internet address, and %3$d a day to one number. What you do in wp-admin is not limited."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:187
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:213
 msgid "Turning a text on announces nothing about bookings already in the calendar. A text that failed is not sent again; a reminder that failed is tried at most 3 times in all."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:195
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:221
 msgid "Texts to the customer"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:198
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:224
 msgid "Confirmation"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:198
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:224
 msgid "Text the customer when a booking is confirmed (one that waits for approval: when it is approved)"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:199
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:225
 msgid "Cancellation"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:199
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:225
 msgid "Text the customer when a booking is cancelled or declined"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:200
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:226
 msgid "New time"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:200
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:226
 msgid "Text the customer when a confirmed booking has a new date or time"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:201
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:227
 msgid "Reminder"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:201
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:227
 msgid "Text the customer some hours before"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:204
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:230
 msgid "Hours before"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:207
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:233
 msgid "From 1 to 168 hours (7 days). Checked about every 15 minutes, when the site has visitors. A booking made, or confirmed by text, later than that gets no reminder. For a booking without a time, the hours are counted from 9:00 of its first day."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:212
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:238
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:411
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:227
 msgid "Phone field"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:215
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:241
 msgid "Name of the field with the phone number in your booking form. In Booking Calendar's own forms it is \"phone\"."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:221
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:223
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:247
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:249
 msgid "Copy to you"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:223
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:249
 msgid "Text your number when a booking is made"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:225
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:251
 msgid "Changes"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:226
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:252
 msgid "Also when a customer cancels or moves a booking"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:229
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:255
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:213
 msgid "Your number"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:232
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:258
 msgid "One number, in international format with the country code. If it is also the customer's number, only the text to the customer goes out."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:237
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:263
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:270
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:436
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:203
@@ -566,49 +618,49 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:240
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:266
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:439
 msgid "Placeholders"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:243
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:269
 msgid "Date and time (only the date for a booking without a time, both dates for one of several days)"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:244
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:270
 msgid "Date and time of the start, on their own"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:245
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:271
 msgid "Appointment type, event or resource"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:246
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:272
 msgid "Customer's name. In texts to the customer only its letters are kept, up to 30, because it goes to whatever number was typed."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:247
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:273
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:444
 msgid "Site name"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:248
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:274
 msgid "What happened, and the customer's number (only in the copy to you)"
 msgstr ""
 
 #. translators: %s: what happened at the last booking, or "-"
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:255
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:281
 #, php-format
 msgid "Last booking text: %s"
 msgstr ""
 
 #. translators: %s: date and time
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:262
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:288
 #, php-format
 msgid "Next check for reminders: %s"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:282
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:308
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:161
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:388
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:423
@@ -620,121 +672,121 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:315
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:341
 msgid "New booking."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:316
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:342
 msgid "Confirmation."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:317
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:343
 msgid "Cancellation."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:318
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:344
 msgid "New time."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:319
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:345
 msgid "Reminder."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:323
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:349
 msgid "Text to the customer: sent."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:324
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:350
 msgid "Text to the customer: failed."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:325
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:351
 msgid "Text to the customer: not sent, there is no phone number."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:326
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:352
 msgid "Text to the customer: not sent, the number is not a valid international number, or is a premium-rate number."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:327
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:353
 msgid "Text to the customer: not sent, the same text already went to that number."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:328
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:354
 msgid "Text to the customer: not sent, the message is empty."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:329
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:355
 msgid "Text to the customer: not sent, too many texts for this visitor or number."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:330
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:356
 msgid "Text to the customer: not sent, notifications were off for this booking."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:334
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:360
 msgid "Copy to you: sent."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:335
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:361
 msgid "Copy to you: failed."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:336
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:362
 msgid "Copy to you: not sent, your number is not valid."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:337
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:363
 msgid "Copy to you: not sent, the customer has the same number."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:338
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:364
 msgid "Copy to you: not sent, the message is empty."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:339
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:365
 msgid "Copy to you: not sent, too many copies today."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:368
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:602
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:394
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:603
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:488
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:299
 #: includes/integrations/two-factor/class-smstunnel-two-factor-admin.php:89
 msgid "Saved."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:369
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:395
 msgid "The confirmation was not turned on: write its message."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:370
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:396
 msgid "The cancellation text was not turned on: write its message."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:371
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:397
 msgid "The text about a new time was not turned on: write its message."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:372
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:398
 msgid "The reminder was not turned on: write its message."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:373
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:399
 msgid "The copy to you was not turned on: write its message."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:374
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:400
 msgid "The copy to you was not turned on: enter one valid phone number, with + and the country code."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:375
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:401
 msgid "That booking plugin is not active."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:388
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:623
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:700
+#: includes/integrations/bookings/class-smstunnel-bookings-admin.php:414
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:624
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:701
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:506
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:323
 #: includes/integrations/forums/class-smstunnel-forums-admin.php:369
@@ -742,69 +794,69 @@ msgstr ""
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:725
-#: includes/integrations/class-smstunnel-integrations.php:647
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1108
+#: includes/integrations/bookings/class-smstunnel-bookings.php:795
+#: includes/integrations/class-smstunnel-integrations.php:686
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1140
 msgid "This site is not linked to your phone yet, so no text can be sent."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:859
+#: includes/integrations/bookings/class-smstunnel-bookings.php:929
 msgid "New booking"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:860
+#: includes/integrations/bookings/class-smstunnel-bookings.php:930
 msgid "New booking, not confirmed yet"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:861
+#: includes/integrations/bookings/class-smstunnel-bookings.php:931
 msgid "Booking cancelled"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:862
+#: includes/integrations/bookings/class-smstunnel-bookings.php:932
 msgid "Booking moved"
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:482
+#: includes/integrations/class-smstunnel-integrations.php:521
 msgid "No phone number, nothing was sent."
 msgstr ""
 
 #. translators: %s: what was given instead of one phone number
-#: includes/integrations/class-smstunnel-integrations.php:490
+#: includes/integrations/class-smstunnel-integrations.php:529
 #, php-format
 msgid "One text goes to one number. Nothing was sent to: %s"
 msgstr ""
 
 #. translators: %s: comma-separated values that are not valid phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:508
-#: includes/integrations/class-smstunnel-integrations.php:619
+#: includes/integrations/class-smstunnel-integrations.php:547
+#: includes/integrations/class-smstunnel-integrations.php:658
 #, php-format
 msgid "Skipped (not a valid international number, or a premium-rate number): %s"
 msgstr ""
 
 #. translators: %s: comma-separated phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:609
+#: includes/integrations/class-smstunnel-integrations.php:648
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:163
 #, php-format
 msgid "Text sent to %s."
 msgstr ""
 
 #. translators: 1: phone number, 2: error message
-#: includes/integrations/class-smstunnel-integrations.php:614
+#: includes/integrations/class-smstunnel-integrations.php:653
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:114
 #, php-format
 msgid "Not sent to %1$s: %2$s"
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:623
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1111
+#: includes/integrations/class-smstunnel-integrations.php:662
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1143
 msgid "No valid phone number, nothing was sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:636
+#: includes/integrations/class-smstunnel-integrations.php:675
 msgid "The texts go out from your own Android phone and number, through the SMSTunnel app."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:648
+#: includes/integrations/class-smstunnel-integrations.php:687
 msgid "Open SMSTunnel > Quick Setup"
 msgstr ""
 
@@ -937,13 +989,13 @@ msgstr ""
 
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:324
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:342
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:521
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:522
 msgid "Sent to"
 msgstr ""
 
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:325
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:349
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:522
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:523
 msgid "Sent by"
 msgstr ""
 
@@ -1053,82 +1105,86 @@ msgstr ""
 msgid "Not texted: Form texts already texted you about this form."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:519
-msgid "When"
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:514
+msgid "Not texted: Booking texts already texted you about this booking."
 msgstr ""
 
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:520
+msgid "When"
+msgstr ""
+
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:521
 msgid "Subject"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:523
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:524
 msgid "Text"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:524
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:525
 msgid "Make a rule"
 msgstr ""
 
 #. translators: %d: number of the rule
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:533
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:534
 #, php-format
 msgid "Rule %d."
 msgstr ""
 
 #. translators: %d: how many e-mails
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:541
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:542
 #, php-format
 msgid "%d more e-mail with the same subject was not texted."
 msgid_plural "%d more e-mails with the same subject were not texted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:546
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:547
 #: includes/integrations/email-texts/class-smstunnel-email-texts.php:625
 msgid "(no subject)"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:556
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:557
 msgid "Text me for e-mails like this"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:564
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:565
 msgid "A rule made here is for e-mails from the same sender to the same address; when the sender is not known, for the same subject. You can change it in Rules."
 msgstr ""
 
 #. translators: 1: date and time, 2: how many e-mails
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:589
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:590
 #, php-format
 msgid "A limit on texts was reached, last on %1$s: %2$d e-mail to you was not texted in the last 24 hours. You can raise the limits below."
 msgid_plural "A limit on texts was reached, last on %1$s: %2$d e-mails to you were not texted in the last 24 hours. You can raise the limits below."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:603
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:604
 msgid "E-mail texts were not turned on: enter at least one valid phone number, with + and the country code."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:604
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:605
 msgid "E-mail texts were not turned on: add at least one rule."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:606
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:607
 msgid "A rule with an address that is not a valid e-mail address was left out."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:607
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:608
 msgid "There can be at most 20 rules; the others were left out."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:608
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:609
 msgid "The rule was added."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:609
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:610
 msgid "That rule is already there, or there are already 20 rules."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:610
+#: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:611
 msgid "That e-mail is no longer in the list."
 msgstr ""
 
@@ -1168,7 +1224,7 @@ msgstr ""
 msgid "WordPress: a privacy request was confirmed"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1114
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1146
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:271
 #: includes/integrations/form-texts/class-smstunnel-form-texts.php:489
 #: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:92

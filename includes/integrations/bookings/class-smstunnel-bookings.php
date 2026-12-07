@@ -1,6 +1,7 @@
 <?php
 /**
- * SMSTunnel - booking texts for Simply Schedule Appointments, Events Manager and Booking Calendar.
+ * SMSTunnel - booking texts for Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy
+ * Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking.
  *
  * - The customer: a confirmation, a cancellation notice, the new time, and a reminder some hours before.
  * - The owner: a copy to one number.
@@ -101,6 +102,20 @@ final class SMSTunnel_Bookings {
     const OWNER_DAY = 100;
 
     /**
+     * Folders of each booking plugin, as on WordPress.org (and of its paid edition): how the e-mail texts module tells
+     * that plugin's e-mails apart.
+     */
+    const PLUGIN_FOLDERS = array(
+        'ssa'                     => array('simply-schedule-appointments'),
+        'events-manager'          => array('events-manager'),
+        'booking-calendar'        => array('booking'),
+        'fluent-booking'          => array('fluent-booking'),
+        'easy-appointments'       => array('easy-appointments'),
+        'restaurant-reservations' => array('restaurant-reservations'),
+        'motopress-hotel-booking' => array('motopress-hotel-booking-lite', 'motopress-hotel-booking'),
+    );
+
+    /**
      * Bookings that may have changed in this request: [host][booking] => what is known.
      *
      * @var array
@@ -120,6 +135,13 @@ final class SMSTunnel_Bookings {
      * @var array<string, bool>
      */
     private static $said = array();
+
+    /**
+     * The owner's numbers that got a copy in this request, by host.
+     *
+     * @var array<string, string[]>
+     */
+    private static $owner_texted = array();
 
     /**
      * Called on plugins_loaded, only when one of the booking plugins is active.
@@ -155,20 +177,40 @@ final class SMSTunnel_Bookings {
      */
     private static function hosts() {
         return array(
-            'ssa'              => array(
+            'ssa'                     => array(
                 'name'  => 'Simply Schedule Appointments',
                 'file'  => 'class-smstunnel-bookings-ssa.php',
                 'class' => 'SMSTunnel_Bookings_SSA',
             ),
-            'events-manager'   => array(
+            'events-manager'          => array(
                 'name'  => 'Events Manager',
                 'file'  => 'class-smstunnel-bookings-events-manager.php',
                 'class' => 'SMSTunnel_Bookings_Events_Manager',
             ),
-            'booking-calendar' => array(
+            'booking-calendar'        => array(
                 'name'  => 'Booking Calendar',
                 'file'  => 'class-smstunnel-bookings-booking-calendar.php',
                 'class' => 'SMSTunnel_Bookings_Booking_Calendar',
+            ),
+            'fluent-booking'          => array(
+                'name'  => 'Fluent Booking',
+                'file'  => 'class-smstunnel-bookings-fluent-booking.php',
+                'class' => 'SMSTunnel_Bookings_Fluent_Booking',
+            ),
+            'easy-appointments'       => array(
+                'name'  => 'Easy Appointments',
+                'file'  => 'class-smstunnel-bookings-easy-appointments.php',
+                'class' => 'SMSTunnel_Bookings_Easy_Appointments',
+            ),
+            'restaurant-reservations' => array(
+                'name'  => 'Five Star Restaurant Reservations',
+                'file'  => 'class-smstunnel-bookings-restaurant-reservations.php',
+                'class' => 'SMSTunnel_Bookings_Restaurant_Reservations',
+            ),
+            'motopress-hotel-booking' => array(
+                'name'  => 'MotoPress Hotel Booking',
+                'file'  => 'class-smstunnel-bookings-motopress-hotel-booking.php',
+                'class' => 'SMSTunnel_Bookings_MotoPress_Hotel_Booking',
             ),
         );
     }
@@ -180,9 +222,13 @@ final class SMSTunnel_Bookings {
      */
     public static function active_hosts() {
         $active = array(
-            'ssa'              => SMSTunnel_Integrations::is_ssa_active(),
-            'events-manager'   => SMSTunnel_Integrations::is_events_manager_active(),
-            'booking-calendar' => SMSTunnel_Integrations::is_booking_calendar_active(),
+            'ssa'                     => SMSTunnel_Integrations::is_ssa_active(),
+            'events-manager'          => SMSTunnel_Integrations::is_events_manager_active(),
+            'booking-calendar'        => SMSTunnel_Integrations::is_booking_calendar_active(),
+            'fluent-booking'          => SMSTunnel_Integrations::is_fluent_booking_active(),
+            'easy-appointments'       => SMSTunnel_Integrations::is_easy_appointments_active(),
+            'restaurant-reservations' => SMSTunnel_Integrations::is_restaurant_reservations_active(),
+            'motopress-hotel-booking' => SMSTunnel_Integrations::is_motopress_hotel_booking_active(),
         );
 
         return array_intersect_key(self::hosts(), array_filter($active));
@@ -418,6 +464,26 @@ final class SMSTunnel_Bookings {
         foreach ($later as $host => $rows) {
             wp_schedule_single_event(time(), self::HOOK_QUEUE, array($host, $rows));
         }
+    }
+
+    /**
+     * The owner's numbers that got a copy in this request about a booking of the plugin in this folder. The e-mail
+     * texts module doesn't text them again for that plugin's e-mail about the same booking.
+     *
+     * @param string $plugin Folder of the plugin that sent an e-mail.
+     * @return string[]
+     */
+    public static function texted_owner($plugin) {
+        $folders = self::PLUGIN_FOLDERS;
+        $numbers = array();
+
+        foreach (self::$owner_texted as $host => $texted) {
+            if (isset($folders[$host]) && in_array($plugin, $folders[$host], true)) {
+                $numbers = array_merge($numbers, $texted);
+            }
+        }
+
+        return array_values(array_unique($numbers));
     }
 
     /**
@@ -687,6 +753,10 @@ final class SMSTunnel_Bookings {
         }
 
         $error = self::send($owner['number'], $message, $host . '-owner', $host . '|' . $booking . '|owner-' . $what . '|' . $seq . '|' . $message);
+
+        if (null === $error || '' === $error) {
+            self::$owner_texted[$host][] = $owner['number'];
+        }
 
         return null === $error ? $done('same') : $done('' === $error ? 'sent' : 'failed', $error);
     }

@@ -511,6 +511,7 @@ final class SMSTunnel_Email_Texts_Admin {
             'limit_d'  => sprintf(__('Not texted: the limit of %d texts in a day was reached.', 'smstunnel'), (int) $settings['day']),
             'unlinked' => __('Not texted: this site is not linked to your phone.', 'smstunnel'),
             'form'     => __('Not texted: Form texts already texted you about this form.', 'smstunnel'),
+            'booking'  => __('Not texted: Booking texts already texted you about this booking.', 'smstunnel'),
         );
         ?>
         <table class="widefat striped" style="max-width: 1200px;">
