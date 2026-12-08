@@ -1,18 +1,25 @@
 <?php
 /**
- * SMSTunnel - more texts: GiveWP, Fluent Support and WP Job Manager.
+ * SMSTunnel - more texts: GiveWP, Fluent Support, WP Job Manager, LearnPress, Easy Digital Downloads and User
+ * Registration.
  *
  * - GiveWP: a thank-you to the donor when their donation is completed, and a copy to the owner.
  * - Fluent Support: a text to the customer when an agent replies to their ticket, and a copy to the owner when a
  *   customer opens a ticket.
  * - WP Job Manager: a copy to the owner when a job listing waits for approval, and a text to the employer when their
  *   listing is approved or has expired.
+ * - LearnPress: a text to the student when they are enrolled in a course and when they finish it, and a copy to the
+ *   owner of a new enrollment.
+ * - Easy Digital Downloads: a text to the customer when their order is complete, a copy to the owner, and a text to
+ *   the owner when an order is refunded.
+ * - User Registration: a copy to the owner when a registration waits for approval, and a text to the user when they are
+ *   approved or denied.
  *
  * Each is off until the owner turns it on in SMSTunnel > More texts. Until then, on a site with one of these plugins,
  * only that screen exists, in wp-admin; on any other site nothing here is loaded (see SMSTunnel_Integrations::load()).
  *
  * How it decides: the adapters listen to hooks that fire after the host saved what happened, and only note it. When
- * the request is over, the donation, the reply or the job listing is read again as the host saved it, and the texts go
+ * the request is over, the donation, the reply, the job listing, the enrollment, the order or the user is read again as the host saved it, and the texts go
  * out: the first few in that request, the rest through WP-Cron, 20 a minute. Each number gets at most one text for an
  * event, every text carries an Idempotency-Key, and a text that failed is not tried again.
  *
@@ -107,6 +114,9 @@ final class SMSTunnel_More_Texts {
         'give'           => array('give'),
         'fluent-support' => array('fluent-support', 'fluent-support-pro'),
         'wp-job-manager' => array('wp-job-manager'),
+        'learnpress'     => array('learnpress'),
+        'easy-digital-downloads' => array('easy-digital-downloads', 'easy-digital-downloads-pro'),
+        'user-registration'      => array('user-registration', 'user-registration-pro'),
     );
 
     /**
@@ -193,6 +203,36 @@ final class SMSTunnel_More_Texts {
                     'expired'  => 'customer',
                 ),
             ),
+            'learnpress'             => array(
+                'name'  => 'LearnPress',
+                'file'  => 'class-smstunnel-more-texts-learnpress.php',
+                'class' => 'SMSTunnel_More_Texts_LearnPress',
+                'texts' => array(
+                    'enrolled' => 'customer',
+                    'finished' => 'customer',
+                    'owner'    => 'owner',
+                ),
+            ),
+            'easy-digital-downloads' => array(
+                'name'  => 'Easy Digital Downloads',
+                'file'  => 'class-smstunnel-more-texts-edd.php',
+                'class' => 'SMSTunnel_More_Texts_EDD',
+                'texts' => array(
+                    'customer' => 'customer',
+                    'owner'    => 'owner',
+                    'refund'   => 'owner',
+                ),
+            ),
+            'user-registration'      => array(
+                'name'  => 'User Registration',
+                'file'  => 'class-smstunnel-more-texts-user-registration.php',
+                'class' => 'SMSTunnel_More_Texts_User_Registration',
+                'texts' => array(
+                    'owner'    => 'owner',
+                    'approved' => 'customer',
+                    'denied'   => 'customer',
+                ),
+            ),
         );
     }
 
@@ -206,6 +246,9 @@ final class SMSTunnel_More_Texts {
             'give'           => SMSTunnel_Integrations::is_givewp_active(),
             'fluent-support' => SMSTunnel_Integrations::is_fluent_support_active(),
             'wp-job-manager' => SMSTunnel_Integrations::is_wp_job_manager_active(),
+            'learnpress'             => SMSTunnel_Integrations::is_learnpress_active(),
+            'easy-digital-downloads' => SMSTunnel_Integrations::is_edd_active(),
+            'user-registration'      => SMSTunnel_Integrations::is_user_registration_active(),
         );
 
         return array_intersect_key(self::hosts(), array_filter($active));
@@ -400,10 +443,11 @@ final class SMSTunnel_More_Texts {
      *
      * @param string $host Host key.
      * @param string $what What happened, in the adapter's words.
-     * @param int    $id   What it happened to (donation, reply, ticket or job listing).
+     * @param int    $id   What it happened to (donation, reply, ticket, job listing, enrollment, order, refund or user).
      * @param array  $args {
      *     @type bool $manager Whether someone who manages the host caused it (not a visitor).
      *     @type bool $silent  Whether the host was told not to notify the person it is about.
+     *     @type int[] $with   What else tells the adapter where to read it (LearnPress: the student and the course).
      * }
      */
     public static function event($host, $what, $id, $args = array()) {
@@ -430,6 +474,10 @@ final class SMSTunnel_More_Texts {
             'visitor' => empty($args['manager']) && !wp_doing_cron() && !(defined('WP_CLI') && WP_CLI),
             'ip'      => md5((string) filter_var($ip, FILTER_VALIDATE_IP)),
         );
+
+        if (!empty($args['with']) && is_array($args['with'])) {
+            self::$waiting[$key]['with'] = array_map('intval', $args['with']);
+        }
 
         if (did_action('shutdown')) {
             // Noted while the request ends (WP Job Manager notes some submissions at shutdown): now.
@@ -552,7 +600,7 @@ final class SMSTunnel_More_Texts {
      * @param array<string, string> $wanted   Texts turned on: text key => customer or owner.
      */
     private static function process_event($host, $adapter, $row, $settings, $wanted) {
-        $event = call_user_func(array($adapter, 'describe'), (string) $row['what'], (int) $row['id'], $settings);
+        $event = call_user_func(array($adapter, 'describe'), (string) $row['what'], (int) $row['id'], $settings, isset($row['with']) && is_array($row['with']) ? $row['with'] : array());
 
         // Not saved as the hook said, changed since, or nothing to text about.
         if (!is_array($event) || empty($event['texts']) || empty($event['about'])) {
@@ -607,8 +655,17 @@ final class SMSTunnel_More_Texts {
             break;
         }
 
-        if (in_array('owner', $event['texts'], true) && isset($wanted['owner'])) {
-            $sent = self::text_owner($host, $row, $event, $settings, $limits, $texted);
+        // The copy to the owner: "owner" for every host; Easy Digital Downloads has a second one, about a refund.
+        $copy = '';
+        foreach ($event['texts'] as $text) {
+            if (is_string($text) && isset($wanted[$text]) && 'owner' === $wanted[$text]) {
+                $copy = $text;
+                break;
+            }
+        }
+
+        if ('' !== $copy) {
+            $sent = self::text_owner($host, $row, $event, $settings, $limits, $texted, $copy);
 
             $result['owner'] = $sent['result'];
             $result['sent']  = $sent['sent'];
@@ -687,9 +744,10 @@ final class SMSTunnel_More_Texts {
      * @param array    $settings Settings of the host.
      * @param callable $limits   Whether the limits of the visitors allow this event.
      * @param string   $texted   Number that already got a text about this event.
+     * @param string   $text     Text key: "owner", or "refund" for Easy Digital Downloads.
      * @return array{result: string, error: string, sent: int}
      */
-    private static function text_owner($host, $row, $event, $settings, $limits, $texted) {
+    private static function text_owner($host, $row, $event, $settings, $limits, $texted, $text = 'owner') {
         $done = static function ($result, $error = '', $sent = 0) {
             return array(
                 'result' => $result,
@@ -709,7 +767,7 @@ final class SMSTunnel_More_Texts {
             return $done('same');
         }
 
-        $message = self::message($settings['owner_message'], $event['owner_values'], !empty($event['test']));
+        $message = self::message($settings[$text . '_message'], $event['owner_values'], !empty($event['test']));
         if ('' === $message) {
             return $done('message');
         }
@@ -735,7 +793,7 @@ final class SMSTunnel_More_Texts {
                 continue;
             }
 
-            $answer = self::send($number, $message, $host . '-owner', $event['about'] . '|owner');
+            $answer = self::send($number, $message, $host . '-' . $text, $event['about'] . '|' . $text);
 
             if (null === $answer || '' === $answer) {
                 $sent++;

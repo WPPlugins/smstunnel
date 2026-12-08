@@ -101,7 +101,7 @@ final class SMSTunnel_Integrations {
             SMSTunnel_Two_Factor::init();
         }
 
-        // More texts (GiveWP, Fluent Support, WP Job Manager): the same. Before E-mail texts, which asks it what it sent.
+        // More texts (GiveWP, Fluent Support, WP Job Manager, LearnPress, Easy Digital Downloads, User Registration): the same. Before E-mail texts, which asks it what it sent.
         if (self::is_more_texts_host_active() && ((is_admin() && !wp_doing_ajax()) || '' !== self::switch_value('smstunnel_more_texts_on'))) {
             require_once $dir . 'more-texts/class-smstunnel-more-texts.php';
             SMSTunnel_More_Texts::init();
@@ -212,12 +212,41 @@ final class SMSTunnel_Integrations {
     }
 
     /**
-     * Whether a plugin of the more texts module is active: GiveWP, Fluent Support or WP Job Manager.
+     * Whether a plugin of the more texts module is active: GiveWP, Fluent Support, WP Job Manager, LearnPress, Easy
+     * Digital Downloads or User Registration.
      *
      * @return bool
      */
     public static function is_more_texts_host_active() {
-        return self::is_givewp_active() || self::is_fluent_support_active() || self::is_wp_job_manager_active();
+        return self::is_givewp_active() || self::is_fluent_support_active() || self::is_wp_job_manager_active()
+            || self::is_learnpress_active() || self::is_edd_active() || self::is_user_registration_active();
+    }
+
+    /**
+     * Whether a LearnPress version with the enrollment as it is read here (UserCourseModel::find(), 4.2.7) is active.
+     *
+     * @return bool
+     */
+    public static function is_learnpress_active() {
+        return defined('LEARNPRESS_VERSION') && version_compare(LEARNPRESS_VERSION, '4.2.7', '>=');
+    }
+
+    /**
+     * Whether an Easy Digital Downloads version with its own Phone field at checkout (3.3.8) is active.
+     *
+     * @return bool
+     */
+    public static function is_edd_active() {
+        return defined('EDD_VERSION') && version_compare(EDD_VERSION, '3.3.8', '>=') && function_exists('edd_get_order');
+    }
+
+    /**
+     * Whether a User Registration version with its approval of new users (UR_Admin_User_Manager) is active.
+     *
+     * @return bool
+     */
+    public static function is_user_registration_active() {
+        return defined('UR_VERSION') && version_compare(UR_VERSION, '4.0', '>=') && class_exists('UR_Admin_User_Manager');
     }
 
     /**

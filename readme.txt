@@ -4,7 +4,7 @@ Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.26
+Stable tag: 1.0.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,7 +102,7 @@ SMSTunnel > E-mail texts can text your own phone when WordPress sends you certai
 * Quick Setup by QR Code - Approve the connection on your phone, remove it anytime from the app
 * Form Notifications - Built-in texts for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder: to you, and to the person who filled in the form
 * Booking Texts - Confirmations, changes and reminders for Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations and MotoPress Hotel Booking; LatePoint's Send SMS workflow steps and phone sign-in codes
-* Donations, Support and Jobs - Optional texts for GiveWP, Fluent Support and WP Job Manager: to the donor, customer or employer, and a copy to you
+* Donations, Support, Jobs, Courses, Orders and Sign-ups - Optional texts for GiveWP, Fluent Support, WP Job Manager, LearnPress, Easy Digital Downloads and User Registration: to the person, and a copy to you
 * Automations - A "Send a text" action for Uncanny Automator; AutomatorWP can call this plugin too
 * Forums - Optional alerts for your team, and texts each member turns on, for bbPress, BuddyPress, wpForo and Asgaros Forum
 * E-mail Texts - Optional; a short text to your own phone when WordPress sends you the e-mails you choose
@@ -138,7 +138,7 @@ Yes. Turn on "WordPress Login 2FA" in SMSTunnel > Settings and choose the user r
 
 = Does it work with WooCommerce, Contact Form 7 and other plugins? =
 
-Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations, MotoPress Hotel Booking, GiveWP, Fluent Support, WP Job Manager, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
+Yes. Free add-ons cover [WooCommerce](https://wordpress.org/plugins/smstunnel-for-woocommerce/), [Contact Form 7](https://wordpress.org/plugins/smstunnel-for-cf7/), [WPForms](https://wordpress.org/plugins/smstunnel-for-wpforms/), [Gravity Forms](https://wordpress.org/plugins/smstunnel-notifications-for-gravity-forms/) and [The Events Calendar](https://wordpress.org/plugins/smstunnel-for-the-events-calendar/). Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks, JetFormBuilder, LatePoint, Simply Schedule Appointments, Events Manager, Booking Calendar, Fluent Booking, Easy Appointments, Five Star Restaurant Reservations, MotoPress Hotel Booking, GiveWP, Fluent Support, WP Job Manager, LearnPress, Easy Digital Downloads, User Registration, Two Factor and the forum plugins described above are built in. SMSTunnel is not affiliated with, endorsed by, or sponsored by WooCommerce, Contact Form 7, WPForms, Gravity Forms or The Events Calendar. These names are trademarks of their owners.
 
 = How do the texts for SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks and JetFormBuilder work? =
 
@@ -173,6 +173,24 @@ Fluent Support: its free edition keeps no phone number for a customer, so the nu
 WP Job Manager asks employers for no phone number: name the field that holds it, a field of the listing (added by code or by an add-on) or of the employer's profile. An edit of a published listing is copied to you when your settings send it back for approval. Listings approved or expired together are texted at most 20 a minute.
 
 Needs GiveWP 3.9, Fluent Support 2.5 or WP Job Manager 2.0, or newer. Tested with GiveWP 4.20.0.1, Fluent Support 2.5.1 and WP Job Manager 2.4.12. SMSTunnel is not affiliated with, endorsed by, or sponsored by GiveWP, WPManageNinja (Fluent Support) or Automattic (WP Job Manager). These names are trademarks of their owners.
+
+= How do the texts for LearnPress, Easy Digital Downloads and User Registration work? =
+
+They are three more tabs of SMSTunnel > More texts, each shown only while its plugin is active, with the same rules as above: every text has its own switch and your own words, is off until you turn it on, goes to one person, and is not sent again if it failed. They work with the free versions of these plugins.
+
+LearnPress: a text to the student when they are enrolled in a course (for a paid course, when its order is completed) and when they finish it, and a copy to you for a new enrollment. LearnPress has no phone field of its own, so the number comes from a field of the student's WordPress profile that you name; a student without a number there gets no text.
+
+Easy Digital Downloads: a text to the customer when an order is complete, and a copy to you. The number comes from Easy Digital Downloads' own Phone field at checkout, if you turned it on; otherwise from a field of the customer's WordPress profile that you name, so a guest without a number gets no text and you still get your copy. A refund is texted to you only. Test orders are texted only if you tick it, and their texts start with "Test:".
+
+User Registration: a copy to you when a registration waits for your approval, and a text to the user when you approve or deny it. Its free version has no phone field, so the number comes from a field of its form or of the WordPress profile that you name.
+
+With SMSTunnel > E-mail texts also on, User Registration's e-mail to you about a registration is not texted again when the copy already reached each of your numbers. LearnPress and Easy Digital Downloads send their e-mails a little later, in the background, so that e-mail is still texted: turn one of the two off for these plugins if you want a single text.
+
+Needs LearnPress 4.2.7, Easy Digital Downloads 3.3.8 or User Registration 4.0, or newer. Tested with LearnPress 4.5.1, Easy Digital Downloads 3.7.3 and User Registration 5.3.3. SMSTunnel is not affiliated with, endorsed by, or sponsored by ThimPress (LearnPress), Sandhills Development (Easy Digital Downloads) or WPEverest (User Registration & Membership). These names are trademarks of their owners.
+
+= I use an SMSTunnel add-on and E-mail texts. Do I get two texts about the same thing? =
+
+Not when the add-on already texted you. When the [add-on for Ultimate Member](https://wordpress.org/plugins/smstunnel-notifications-for-ultimate-member/) texted each of your E-mail texts numbers about a new member, or one who waits for your review, the e-mail that Ultimate Member sends you at the same moment is not texted again; the E-mail texts screen lists it as "an SMSTunnel add-on already texted you about this". If the add-on's text was not sent, or one of your E-mail texts numbers did not get it, the e-mail is texted as before. The e-mails themselves are never changed. SMSTunnel is not affiliated with, endorsed by, or sponsored by Ultimate Member. That name is a trademark of its owner.
 
 = How does the code for the Two Factor plugin work? =
 
@@ -212,10 +230,10 @@ This plugin connects to external services to provide certain functionality. Belo
 
 = SMSTunnel API =
 * **Purpose**: Core service that enables the plugin to communicate with the SMSTunnel mobile app for sending SMS messages from your phone
-* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks or JetFormBuilder forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers, and, once you turn on texts in SMSTunnel > Booking texts, the texts about a booking when it is made, changed or due, and, once you turn on SMSTunnel > More texts, its texts about donations, tickets and job listings, and, once you turn on SMSTunnel > Two Factor, the sign-in codes of the users who chose that method and the codes that confirm their numbers, and, once you turn on SMSTunnel > E-mail texts, a text to your own numbers for each e-mail to you that matches your rules), when verifying API connections, when a user of that method signs in, to check that a phone is online (at most once a minute), and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
+* **When data is sent**: During Quick Setup (when pairing via QR code), when sending SMS messages (including the texts you set up for Fluent Forms, Forminator, SureForms, MetForm, Everest Forms, Jetpack Forms, Spectra, Kadence Blocks, Otter Blocks or JetFormBuilder forms, each time such a form is submitted, and the texts LatePoint, Uncanny Automator or AutomatorWP hand to this plugin, and, once you turn on SMSTunnel > Forums, the alerts for your team, the personal texts members turned on, and the codes that confirm their numbers, and, once you turn on texts in SMSTunnel > Booking texts, the texts about a booking when it is made, changed or due, and, once you turn on SMSTunnel > More texts, its texts about donations, tickets, job listings, courses, orders and registrations, and, once you turn on SMSTunnel > Two Factor, the sign-in codes of the users who chose that method and the codes that confirm their numbers, and, once you turn on SMSTunnel > E-mail texts, a text to your own numbers for each e-mail to you that matches your rules), when verifying API connections, when a user of that method signs in, to check that a phone is online (at most once a minute), and when an administrator opens the Dashboard, the Plugins screen or SMSTunnel > Settings, to check that a phone is linked and online (at most every 10 minutes while no phone is online or the API key is refused, otherwise every 6 hours)
 * **Data sent**:
   * During setup: Site URL, site token (random identifier), admin email (for account creation)
-  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it. For bookings, it is the text you wrote, with the date, the service and the customer's name; the copy to you also has the customer's number. For More texts, it is the text you wrote, with the names, amount, title and link of the donation, ticket or job listing; your copy of a donation also has the donor's number. For the Two Factor method, it is your site name and the code. For e-mail texts, it is your site name and the subject of the e-mail, and about 100 characters from its start, without links, if you chose that
+  * When sending SMS: Phone number, message content (encrypted if E2E is enabled), API key for authentication. For form texts, the message contains the form answers you chose to include. For LatePoint, it is the text of your workflow step, or LatePoint's sign-in code. For forums, it is your site name, a fixed sentence and a link; a personal text also has the display name of whoever replied, without links or numbers, and an alert has the topic title only if you chose it. For bookings, it is the text you wrote, with the date, the service and the customer's name; the copy to you also has the customer's number. For More texts, it is the text you wrote, with the names, amount, title and link of the donation, ticket, job listing, course, order or registration; your copy of a donation or an order also has the donor's or customer's number, and your copy of a registration the user's e-mail address. For the Two Factor method, it is your site name and the code. For e-mail texts, it is your site name and the subject of the e-mail, and about 100 characters from its start, without links, if you chose that
   * When checking your phones: API key only
 * **Service provider**: SMSTunnel.io (NARBOWEB SRL)
 * **Privacy Policy**: https://smstunnel.io/privacy
@@ -245,6 +263,10 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.27 =
+* New: SMSTunnel > More texts also for LearnPress, Easy Digital Downloads and User Registration (their free versions). LearnPress: a text to the student when they are enrolled in a course and when they finish it, and a copy to you for a new enrollment. Easy Digital Downloads: a text to the customer when an order is complete and a copy to you; a refund is texted to you only. User Registration: a copy to you when a registration waits for your approval, and a text to the user when you approve or deny it. Each is off until you turn it on, and a site that doesn't use them works as before.
+* Fixed: With E-mail texts on next to the SMSTunnel add-on for Ultimate Member, you got two texts about one new member: the add-on's and one for Ultimate Member's e-mail. Now the e-mail is not texted again when the add-on already texted each of your E-mail texts numbers about it. Nothing else changes: with E-mail texts off, without such an add-on, or when the add-on's text did not reach every number, every text is the same as before.
 
 = 1.0.26 =
 * New: SMSTunnel > More texts, for GiveWP, Fluent Support and WP Job Manager (their free versions). GiveWP: a thank-you to the donor when a donation is complete, and a copy to you. Fluent Support: a text to the customer when an agent replies, and a copy to you for a new ticket. WP Job Manager: a copy to you when a listing waits for approval, and a text to the employer when it is approved or expires. Each is off until you turn it on, and a site that doesn't use them works as before.
@@ -392,6 +414,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.27 =
+New, off until you turn them on: More texts for LearnPress, Easy Digital Downloads and User Registration. Fixed: with E-mail texts next to the add-on for Ultimate Member, one new member is no longer texted twice.
 
 = 1.0.26 =
 New, off until you turn them on: More texts for GiveWP, Fluent Support and WP Job Manager, to the donor, customer or employer and a copy to you. With E-mail texts also on, their e-mail about the same donation, ticket or listing is not texted again when the copy already reached you.

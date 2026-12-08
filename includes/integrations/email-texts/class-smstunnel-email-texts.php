@@ -96,6 +96,30 @@ final class SMSTunnel_Email_Texts {
     const SMS_UCS2 = 70;
 
     /**
+     * SMSTunnel's own add-on plugins that text the owner through smstunnel_send_sms() at the end of the request
+     * (their "shutdown" callback, priority 10), by the folder of the plugin whose e-mails are about the same thing:
+     * the add-on's class, and the "source" of its texts to the owner about what that plugin also e-mails the owner.
+     *
+     * - SMSTunnel Notifications for Ultimate Member: a new member, or one who waits for review; Ultimate Member
+     *   e-mails the administrator about both.
+     *
+     * Not here: SMSTunnel Notifications for Tutor LMS. Tutor LMS (free) e-mails about an order when it is placed and
+     * the add-on texts about the enrollment when it is paid: two requests, so there is nothing to pair.
+     */
+    const ADDONS = array(
+        'ultimate-member' => array(
+            'class'   => 'SMSTunnel_Notifications_For_Ultimate_Member',
+            'sources' => array('ultimate-member-new_member', 'ultimate-member-review'),
+        ),
+    );
+
+    /**
+     * Where, in the "shutdown" action, the e-mails are looked at when one of those add-ons may still text the owner
+     * about one of them: right after the add-ons (10). Otherwise it is 5, as always.
+     */
+    const AFTER_ADDONS = 11;
+
+    /**
      * Settings of this request.
      *
      * @var array|null
@@ -117,6 +141,29 @@ final class SMSTunnel_Email_Texts {
     private static $asked = false;
 
     /**
+     * How many texts of an add-on of ADDONS each of the owner's numbers got in this request, by the folder of the
+     * plugin the add-on is for.
+     *
+     * @var array<string, array<string, int>>
+     */
+    private static $addon_texted = array();
+
+    /**
+     * How many e-mails of this request were left untexted because of those texts, by the same folder: one text of the
+     * add-on stands for one e-mail, never for more.
+     *
+     * @var array<string, int>
+     */
+    private static $addon_used = array();
+
+    /**
+     * Whether the e-mails of this request were already left for after the add-ons.
+     *
+     * @var bool
+     */
+    private static $waited = false;
+
+    /**
      * Called on plugins_loaded: by wp-admin always, elsewhere only while the texts are on.
      */
     public static function init() {
@@ -131,6 +178,78 @@ final class SMSTunnel_Email_Texts {
 
         add_action('wp_mail_succeeded', array(__CLASS__, 'caught'), 10, 1);
         add_action(self::HOOK_SEND, array(__CLASS__, 'send_waiting'));
+
+        // Only on a site with one of the add-ons of ADDONS: note the texts it sends to the owner.
+        if (array() !== self::addons()) {
+            add_action('smstunnel_sms_sent', array(__CLASS__, 'sent'), 10, 4);
+        }
+    }
+
+    /**
+     * The add-ons of ADDONS that are active on this site. Every plugin's file is loaded before plugins_loaded.
+     *
+     * @return array<string, array{class: string, sources: string[]}>
+     */
+    private static function addons() {
+        return array_filter(self::ADDONS, static function ($addon) {
+            return class_exists($addon['class'], false);
+        });
+    }
+
+    /**
+     * Action smstunnel_sms_sent: a text was handed to SMSTunnel. Note the number when it was accepted and one of the
+     * add-ons of ADDONS sent it to the owner. Nothing here changes a text.
+     *
+     * @param mixed $result  Result of smstunnel_send_sms().
+     * @param mixed $phone   Number.
+     * @param mixed $message Text.
+     * @param mixed $args    Arguments of smstunnel_send_sms().
+     */
+    public static function sent($result, $phone = '', $message = '', $args = array()) {
+        unset($message);
+
+        if (!is_array($result) || empty($result['success']) || !is_string($phone) || !is_array($args) || !isset($args['source']) || !is_string($args['source'])) {
+            return;
+        }
+
+        foreach (self::addons() as $folder => $addon) {
+            if (in_array($args['source'], $addon['sources'], true)) {
+                self::$addon_texted[$folder][$phone] = (isset(self::$addon_texted[$folder][$phone]) ? self::$addon_texted[$folder][$phone] : 0) + 1;
+            }
+        }
+    }
+
+    /**
+     * Whether the e-mails of this request should be looked at a little later in the "shutdown" action, after the
+     * add-ons of ADDONS sent their texts: only from this module's own place in that action (5), only once, and only
+     * when an e-mail that matches a rule was sent by the plugin one of the active add-ons is for.
+     *
+     * @return bool
+     */
+    private static function waits_for_addons() {
+        global $wp_filter;
+
+        if (self::$waited || empty(self::$caught) || !doing_action('shutdown') || self::is_dying()) {
+            return false;
+        }
+
+        $addons = self::addons();
+        $at     = isset($wp_filter['shutdown']) && is_object($wp_filter['shutdown']) && method_exists($wp_filter['shutdown'], 'current_priority') ? $wp_filter['shutdown']->current_priority() : false;
+
+        if (array() === $addons || !is_int($at) || $at >= self::AFTER_ADDONS) {
+            return false;
+        }
+
+        foreach (self::$caught as $mail) {
+            if ($mail['rule'] >= 0 && 0 === strpos($mail['by'], 'plugin:') && isset($addons[substr($mail['by'], 7)])) {
+                self::$waited = true;
+                add_action('shutdown', array(__CLASS__, 'at_shutdown'), self::AFTER_ADDONS);
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -895,6 +1014,10 @@ final class SMSTunnel_Email_Texts {
      */
     public static function at_shutdown() {
         try {
+            if (self::waits_for_addons()) {
+                return;
+            }
+
             $caught       = self::$caught;
             self::$caught = array();
 
@@ -908,7 +1031,7 @@ final class SMSTunnel_Email_Texts {
                 SMSTunnel_Bookings::process_touched();
             }
 
-            // So does More texts, with its copies about donations, tickets and job listings.
+            // So does More texts, with its copies about donations, tickets, job listings, orders and registrations.
             if (class_exists('SMSTunnel_More_Texts', false)) {
                 SMSTunnel_More_Texts::process_waiting();
             }
@@ -997,6 +1120,9 @@ final class SMSTunnel_Email_Texts {
         } elseif ($mail['rule'] >= 0 && self::more_texted($mail['by'], $settings)) {
             // More texts already sent each of these numbers its copy about this donation, ticket or job listing.
             $status = 'more';
+        } elseif ($mail['rule'] >= 0 && self::addon_texted($mail['by'], $settings)) {
+            // One of SMSTunnel's add-on plugins already texted each of these numbers about this, in this request.
+            $status = 'addon';
         } elseif ($mail['rule'] >= 0) {
             if (!SMSTunnel_Integrations::is_linked()) {
                 $status = 'unlinked';
@@ -1082,7 +1208,8 @@ final class SMSTunnel_Email_Texts {
 
     /**
      * Whether, in this request, More texts sent its copy to every one of the owner's numbers about an event of the
-     * plugin that sent this e-mail (GiveWP, Fluent Support or WP Job Manager, about that same event).
+     * plugin that sent this e-mail (GiveWP, Fluent Support, WP Job Manager, Easy Digital Downloads or User
+     * Registration, about that same event).
      *
      * @param string $by       Who sent the e-mail.
      * @param array  $settings Settings.
@@ -1097,6 +1224,41 @@ final class SMSTunnel_Email_Texts {
         $texted  = SMSTunnel_More_Texts::texted_owner(substr($by, 7));
 
         return !empty($texted) && !empty($numbers['valid']) && array() === array_diff($numbers['valid'], $texted);
+    }
+
+    /**
+     * Whether, in this request, one of SMSTunnel's add-on plugins (ADDONS) texted every one of the owner's numbers
+     * about what the plugin that sent this e-mail also e-mails the owner about (a new member). One such text to each
+     * number stands for one e-mail: a second e-mail of that plugin in the request is texted, unless the add-on
+     * texted each number twice.
+     *
+     * @param string $by       Who sent the e-mail.
+     * @param array  $settings Settings.
+     * @return bool
+     */
+    private static function addon_texted($by, $settings) {
+        if (0 !== strpos($by, 'plugin:') || empty(self::$addon_texted[substr($by, 7)])) {
+            return false;
+        }
+
+        $folder  = substr($by, 7);
+        $numbers = self::numbers($settings['numbers']);
+        $texted  = self::$addon_texted[$folder];
+        $used    = isset(self::$addon_used[$folder]) ? self::$addon_used[$folder] : 0;
+
+        if (empty($numbers['valid'])) {
+            return false;
+        }
+
+        foreach ($numbers['valid'] as $number) {
+            if (!isset($texted[$number]) || $texted[$number] <= $used) {
+                return false;
+            }
+        }
+
+        self::$addon_used[$folder] = $used + 1;
+
+        return true;
     }
 
     /**
