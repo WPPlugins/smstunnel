@@ -4,7 +4,7 @@ Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.27
+Stable tag: 1.0.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,7 +184,7 @@ Easy Digital Downloads: a text to the customer when an order is complete, and a 
 
 User Registration: a copy to you when a registration waits for your approval, and a text to the user when you approve or deny it. Its free version has no phone field, so the number comes from a field of its form or of the WordPress profile that you name.
 
-With SMSTunnel > E-mail texts also on, User Registration's e-mail to you about a registration is not texted again when the copy already reached each of your numbers. LearnPress and Easy Digital Downloads send their e-mails a little later, in the background, so that e-mail is still texted: turn one of the two off for these plugins if you want a single text.
+With SMSTunnel > E-mail texts also on, the e-mail one of these plugins sends you about the same registration, order or enrollment is not texted again when the copy already reached each of your E-mail texts numbers. User Registration's e-mail goes out at the same moment as the copy. Easy Digital Downloads sends its e-mail about an order later (half a minute or more), and LearnPress sends its e-mail about a new enrollment in the background: that e-mail is matched with your copy by the order or the enrollment it is about, for 15 minutes. When LearnPress's e-mail comes before the copy and its text already went out, you still get both: turn one of the two off for LearnPress if you want a single text every time. No text is held back for this, and the other e-mails of these plugins (LearnPress's "New order", for example) are texted as before.
 
 Needs LearnPress 4.2.7, Easy Digital Downloads 3.3.8 or User Registration 4.0, or newer. Tested with LearnPress 4.5.1, Easy Digital Downloads 3.7.3 and User Registration 5.3.3. SMSTunnel is not affiliated with, endorsed by, or sponsored by ThimPress (LearnPress), Sandhills Development (Easy Digital Downloads) or WPEverest (User Registration & Membership). These names are trademarks of their owners.
 
@@ -263,6 +263,9 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.28 =
+* Fixed: With a More texts copy and E-mail texts both on, you got two texts about one Easy Digital Downloads order or one LearnPress enrollment, because these plugins send their e-mail to you later, from another request. Now that e-mail is not texted again when the copy about the same order or enrollment reached each of your E-mail texts numbers in the 15 minutes before; the E-mail texts screen lists it as "More texts already texted you about this". For LearnPress, whose e-mail often comes first, its text is dropped if it is still waiting when the copy goes out; if it already went out, you get both, as before. When a copy was not accepted by one of your numbers, the e-mail is texted as before. No text is held back or delayed for this, and every other e-mail is texted as before.
 
 = 1.0.27 =
 * New: SMSTunnel > More texts also for LearnPress, Easy Digital Downloads and User Registration (their free versions). LearnPress: a text to the student when they are enrolled in a course and when they finish it, and a copy to you for a new enrollment. Easy Digital Downloads: a text to the customer when an order is complete and a copy to you; a refund is texted to you only. User Registration: a copy to you when a registration waits for your approval, and a text to the user when you approve or deny it. Each is off until you turn it on, and a site that doesn't use them works as before.
@@ -414,6 +417,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.28 =
+Fixed: with a More texts copy and E-mail texts both on, an Easy Digital Downloads order or a LearnPress enrollment is no longer texted to you twice when the copy already reached your numbers. For LearnPress, when its e-mail was texted before the copy went out, you still get both.
 
 = 1.0.27 =
 New, off until you turn them on: More texts for LearnPress, Easy Digital Downloads and User Registration. Fixed: with E-mail texts next to the add-on for Ultimate Member, one new member is no longer texted twice.

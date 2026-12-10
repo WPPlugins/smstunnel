@@ -120,6 +120,19 @@ final class SMSTunnel_Email_Texts {
     const AFTER_ADDONS = 11;
 
     /**
+     * For how long (15 minutes) a copy that More texts sent to the owner about an enrollment or an order stands for
+     * the e-mail the host sends about that same enrollment or order from a later request. LearnPress sends it from a
+     * background request it starts at once; Easy Digital Downloads from WP-Cron, 30 seconds later at the earliest and
+     * then at the next visit (or the next run of a server cron, often every 5 to 15 minutes).
+     */
+    const COPY_WINDOW = 900;
+
+    /**
+     * Most enrollments and orders with such a copy kept at one time.
+     */
+    const MAX_COPIES = 30;
+
+    /**
      * Settings of this request.
      *
      * @var array|null
@@ -586,6 +599,7 @@ final class SMSTunnel_Email_Texts {
             'by'      => $by,
             'rule'    => $rule,
             'text'    => $text,
+            'about'   => $rule >= 0 ? self::about($by) : '',
         );
     }
 
@@ -680,6 +694,24 @@ final class SMSTunnel_Email_Texts {
         }
 
         return '';
+    }
+
+    /**
+     * The enrollment or the order an e-mail is about, when it is the e-mail LearnPress or Easy Digital Downloads sends
+     * the administrator about one, and More texts has a text on for that plugin. Read, like the sender, from the code
+     * that is sending the e-mail right now.
+     *
+     * @param string $by Who sent the e-mail.
+     * @return string '' when it is any other e-mail.
+     */
+    private static function about($by) {
+        if (0 !== strpos($by, 'plugin:') || !class_exists('SMSTunnel_More_Texts', false)) {
+            return '';
+        }
+
+        $about = SMSTunnel_More_Texts::mail_about(substr($by, 7));
+
+        return is_string($about) && strlen($about) <= 100 ? $about : '';
     }
 
     /**
@@ -1117,6 +1149,10 @@ final class SMSTunnel_Email_Texts {
         } elseif ($mail['rule'] >= 0 && self::booking_texted($mail['by'], $settings)) {
             // Booking texts already sent each of these numbers its copy about this booking.
             $status = 'booking';
+        } elseif ($mail['rule'] >= 0 && self::copy_reached($log, $mail, $settings, $now)) {
+            // More texts already sent each of these numbers its copy about this enrollment or order, in the request
+            // where it happened; the host sent this e-mail about it later, from a request of its own.
+            $status = 'more';
         } elseif ($mail['rule'] >= 0 && self::more_texted($mail['by'], $settings)) {
             // More texts already sent each of these numbers its copy about this donation, ticket or job listing.
             $status = 'more';
@@ -1156,7 +1192,12 @@ final class SMSTunnel_Email_Texts {
             'r'  => (int) $mail['rule'],
             'st' => $status,
             'e'  => '',
-        ));
+        ) + (isset($mail['about']) && '' !== $mail['about'] ? array('p' => $mail['about']) : array()));
+
+        // A copy about this enrollment or order was not accepted: no later copy may take this e-mail's text back.
+        if (isset($mail['about']) && '' !== $mail['about'] && self::is_unpaired($log, $mail['about'], $now)) {
+            $log['recent'][0]['c'] = 1;
+        }
 
         if ('wait' !== $status) {
             return false;
@@ -1166,6 +1207,193 @@ final class SMSTunnel_Email_Texts {
         $log['queue'][$id] = $mail['text'];
 
         return true;
+    }
+
+    /**
+     * Whether More texts sent its copy about the enrollment or the order of this e-mail to every one of the owner's
+     * numbers, in an earlier request, less than COPY_WINDOW ago. One copy stands for one e-mail: it is used up here.
+     *
+     * @param array $log      The list, the queue and the copies, changed here.
+     * @param array $mail     E-mail of read().
+     * @param array $settings Settings.
+     * @param int   $now      Time.
+     * @return bool
+     */
+    private static function copy_reached(&$log, $mail, $settings, $now) {
+        $about = isset($mail['about']) ? (string) $mail['about'] : '';
+
+        if ('' === $about || empty($log['copies'][$about]) || self::is_unpaired($log, $about, $now)) {
+            return false;
+        }
+
+        $numbers = self::numbers($settings['numbers']);
+        if (empty($numbers['valid'])) {
+            return false;
+        }
+
+        foreach ($log['copies'][$about] as $index => $copy) {
+            if (empty($copy['x']) && abs($now - (int) $copy['t']) < self::COPY_WINDOW && array() === array_diff($numbers['valid'], $copy['n'])) {
+                unset($log['copies'][$about][$index]);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a copy about this enrollment or order was not accepted less than COPY_WINDOW ago (see no_copy()): then
+     * nothing is paired for it.
+     *
+     * @param array  $log   The list, the queue and the copies.
+     * @param string $about The enrollment or the order.
+     * @param int    $now   Time.
+     * @return bool
+     */
+    private static function is_unpaired($log, $about, $now) {
+        // "*": too many of them to keep each one, so nothing is paired (see save_log()).
+        foreach (array($about, '*') as $key) {
+            foreach (isset($log['copies'][$key]) && is_array($log['copies'][$key]) ? $log['copies'][$key] : array() as $copy) {
+                if (!empty($copy['x']) && abs($now - (int) $copy['t']) < self::COPY_WINDOW) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Take back the place in the hour and in the day that a text took at $taken, when it is dropped before it was
+     * handed to SMSTunnel. The same counters as SMSTunnel_Forums::take_slot() and under its lock; only while the
+     * counter is still the one the place was taken from (it started at or before $taken), and never below zero.
+     * Otherwise it is left as it is.
+     *
+     * @param int $taken When the text was queued.
+     */
+    private static function give_slots($taken) {
+        foreach (array('email_texts_hour' => HOUR_IN_SECONDS, 'email_texts_day' => DAY_IN_SECONDS) as $key => $window) {
+            $transient = 'smstunnel_forums_rl_' . md5($key);
+
+            SMSTunnel_Forums::with_lock('rl_' . $key, static function () use ($transient, $window, $taken) {
+                $now  = time();
+                $slot = get_transient($transient);
+
+                if (!is_array($slot) || empty($slot['until']) || (int) $slot['until'] <= $now || (int) $slot['until'] - $window > $taken || !isset($slot['n']) || (int) $slot['n'] < 1) {
+                    return false;
+                }
+
+                $slot['n'] = (int) $slot['n'] - 1;
+                set_transient($transient, $slot, max(1, (int) $slot['until'] - $now));
+
+                return true;
+            }, false);
+        }
+    }
+
+    /**
+     * More texts could not hand its copy about an enrollment or an order to every number and have it accepted (one
+     * refused it, a limit, the same words already sent for another one). For COPY_WINDOW from now nothing is paired
+     * for it: the copies kept for it are dropped, no copy that comes later is kept, and no text of an e-mail about it
+     * is taken out of the queue, so every e-mail about it is texted as if More texts were off.
+     *
+     * @param string $about The enrollment or the order, as SMSTunnel_More_Texts::mail_about() names it.
+     */
+    public static function no_copy($about) {
+        try {
+            if (!self::is_on() || !is_string($about) || '' === $about || strlen($about) > 100) {
+                return;
+            }
+
+            self::helpers();
+
+            SMSTunnel_Forums::with_lock('email_texts', static function () use ($about) {
+                $now = time();
+                $log = self::log(true);
+
+                foreach ($log['recent'] as $index => $entry) {
+                    if ($about === $entry['p']) {
+                        $log['recent'][$index]['c'] = 1;
+                    }
+                }
+
+                $log['copies'][$about] = array(
+                    array(
+                        't' => $now,
+                        'n' => array(),
+                        'x' => 1,
+                    ),
+                );
+                self::save_log($log, $now);
+            });
+        } catch (\Throwable $e) {
+            unset($e);
+        }
+    }
+
+    /**
+     * More texts sent its copy about an enrollment or an order, and every number it was meant for accepted it. When
+     * those are all of this module's numbers, the e-mail the host sends about that same enrollment or order from
+     * another request is not texted too: it is either still to come (the copy is kept for COPY_WINDOW), or it came a
+     * moment ago and its text still waits for WP-Cron (that text is taken out of the queue). A text that was already
+     * handed to SMSTunnel stays as it is, and nothing ever waits for a copy. One copy stands for one e-mail.
+     *
+     * @param string   $about   The enrollment or the order, as SMSTunnel_More_Texts::mail_about() names it.
+     * @param string[] $numbers The numbers that accepted the copy.
+     */
+    public static function copied($about, $numbers) {
+        try {
+            if (!self::is_on() || !is_string($about) || '' === $about || strlen($about) > 100 || !is_array($numbers) || empty($numbers)) {
+                return;
+            }
+
+            $mine = self::numbers(self::settings()['numbers']);
+            if (empty($mine['valid']) || array() !== array_diff($mine['valid'], $numbers)) {
+                return;
+            }
+
+            self::helpers();
+
+            $mine = $mine['valid'];
+
+            SMSTunnel_Forums::with_lock('email_texts', static function () use ($about, $mine) {
+                $now = time();
+                $log = self::log(true);
+
+                if (self::is_unpaired($log, $about, $now)) {
+                    return;
+                }
+
+                foreach ($log['recent'] as $index => $entry) {
+                    if ($about !== $entry['p'] || !empty($entry['c']) || abs($now - (int) $entry['f']) >= self::COPY_WINDOW || !in_array($entry['st'], array('wait', 'sent', 'failed'), true)) {
+                        continue;
+                    }
+
+                    // The e-mail about it came first: this copy is the one that goes with it.
+                    $log['recent'][$index]['c'] = 1;
+
+                    // Its text was not handed to SMSTunnel yet, and stands for this one e-mail only: it is not sent.
+                    if ('wait' === $entry['st'] && 1 === (int) $entry['n'] && isset($log['queue'][$entry['id']])) {
+                        unset($log['queue'][$entry['id']]);
+                        $log['recent'][$index]['st'] = 'more';
+                        self::give_slots((int) $entry['f']);
+                    }
+
+                    self::save_log($log, $now);
+
+                    return;
+                }
+
+                $log['copies'][$about][] = array(
+                    't' => $now,
+                    'n' => $mine,
+                );
+                self::save_log($log, $now);
+            });
+        } catch (\Throwable $e) {
+            unset($e);
+        }
     }
 
     /**
@@ -1354,7 +1582,7 @@ final class SMSTunnel_Email_Texts {
      * The list of recent e-mails and the queue.
      *
      * @param bool $fresh Read past the cache of this request (inside the lock).
-     * @return array{recent: array[], queue: array<string, string>}
+     * @return array{recent: array[], queue: array<string, string>, copies: array<string, array[]>}
      */
     public static function log($fresh = false) {
         if ($fresh) {
@@ -1373,20 +1601,35 @@ final class SMSTunnel_Email_Texts {
         $recent = array();
         foreach (isset($log['recent']) && is_array($log['recent']) ? $log['recent'] : array() as $entry) {
             if (is_array($entry) && isset($entry['id'], $entry['k'], $entry['f'], $entry['t'], $entry['st'])) {
-                $recent[] = array_merge(array('n' => 1, 's' => '', 'to' => '', 'by' => '', 'r' => -1, 'e' => ''), $entry);
+                $recent[] = array_merge(array('n' => 1, 's' => '', 'to' => '', 'by' => '', 'r' => -1, 'e' => '', 'p' => ''), $entry);
+            }
+        }
+
+        // The copies of More texts that may still stand for an e-mail (see copied()).
+        $copies = array();
+        foreach (isset($log['copies']) && is_array($log['copies']) ? $log['copies'] : array() as $about => $list) {
+            foreach (is_array($list) ? $list : array() as $copy) {
+                if (is_string($about) && is_array($copy) && isset($copy['t'], $copy['n']) && is_array($copy['n'])) {
+                    $copies[$about][] = array(
+                        't' => (int) $copy['t'],
+                        'n' => array_values(array_filter($copy['n'], 'is_string')),
+                    ) + (!empty($copy['x']) ? array('x' => 1) : array());
+                }
             }
         }
 
         return array(
             'recent' => $recent,
             'queue'  => isset($log['queue']) && is_array($log['queue']) ? $log['queue'] : array(),
+            'copies' => $copies,
         );
     }
 
     /**
-     * Save the list (at most MAX_RECENT e-mails of the last 7 days) and the queue of the e-mails still in it.
+     * Save the list (at most MAX_RECENT e-mails of the last 7 days), the queue of the e-mails still in it, and the
+     * copies of More texts that are younger than COPY_WINDOW (only when there is one).
      *
-     * @param array $log The list and the queue.
+     * @param array $log The list, the queue and the copies.
      * @param int   $now Time.
      */
     private static function save_log($log, $now) {
@@ -1399,10 +1642,61 @@ final class SMSTunnel_Email_Texts {
             $kept[$entry['id']] = true;
         }
 
-        update_option(self::LOG_OPTION, array(
+        // Only the e-mail of a host about an enrollment or an order keeps what it was about.
+        foreach ($recent as $index => $entry) {
+            if (isset($entry['p']) && '' === $entry['p']) {
+                unset($recent[$index]['p']);
+            }
+        }
+
+        $copies = array();
+        foreach (isset($log['copies']) && is_array($log['copies']) ? $log['copies'] : array() as $about => $list) {
+            $list = array_values(array_filter($list, static function ($copy) use ($now) {
+                return abs($now - (int) $copy['t']) < self::COPY_WINDOW;
+            }));
+
+            if (!empty($list)) {
+                $copies[$about] = array_slice($list, -3);
+            }
+        }
+
+        $data = array(
             'recent' => $recent,
             'queue'  => array_intersect_key($log['queue'], $kept),
-        ), false);
+        );
+
+        if (!empty($copies)) {
+            // At most MAX_COPIES are kept. The ones that say "nothing is paired for this" (see no_copy()) come first:
+            // losing a kept copy costs one more text, losing one of those could cost a text. If even those are too
+            // many, nothing at all is paired until COPY_WINDOW ends ("*").
+            $unpaired = array();
+            $plain    = array();
+            foreach ($copies as $about => $list) {
+                if (!empty($list[0]['x']) || !empty($list[count($list) - 1]['x'])) {
+                    $unpaired[$about] = $list;
+                } else {
+                    $plain[$about] = $list;
+                }
+            }
+
+            if (count($unpaired) > self::MAX_COPIES) {
+                unset($unpaired['*']);
+                $unpaired      = array_slice($unpaired, 1 - self::MAX_COPIES, null, true);
+                $unpaired['*'] = array(
+                    array(
+                        't' => $now,
+                        'n' => array(),
+                        'x' => 1,
+                    ),
+                );
+                $plain         = array();
+            }
+
+            $room           = self::MAX_COPIES - count($unpaired);
+            $data['copies'] = $unpaired + ($room > 0 ? array_slice($plain, -$room, null, true) : array());
+        }
+
+        update_option(self::LOG_OPTION, $data, false);
     }
 
     /**

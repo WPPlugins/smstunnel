@@ -13,7 +13,9 @@
  * Payments > Checkout, kept with the order as "_edd_phone"); when the order has none, it is the field of the
  * customer's WordPress profile the owner names, if they bought with an account. Refunds are texted to the owner only.
  * Test orders are texted only when the owner ticks it, starting with "Test:". Easy Digital Downloads sends its own
- * e-mails a little later, from WP-Cron.
+ * e-mails about an order a little later, from WP-Cron (30 seconds later at the earliest):
+ * EDD\Emails\Triggers::send_admin_notice($order) sends the one to the administrator. Its e-mails about a refund go out
+ * in the request of the refund.
  *
  * @package SMSTunnel
  * @author NARBOWEB SRL <support@smstunnel.io>
@@ -104,6 +106,9 @@ final class SMSTunnel_More_Texts_EDD {
 
         return array(
             'about'        => 'easy-digital-downloads|order|' . $id,
+            // What Easy Digital Downloads' e-mail to the administrator about this order is told apart by (see
+            // mail_about()).
+            'pair'         => 'order|' . (int) $id,
             'ref'          => (string) $id,
             'texts'        => array('customer', 'owner'),
             'phone'        => $phone,
@@ -127,6 +132,28 @@ final class SMSTunnel_More_Texts_EDD {
                 'phone'         => SMSTunnel_More_Texts::plain($phone, 30),
             ),
         );
+    }
+
+    /**
+     * The order that Easy Digital Downloads' e-mail being sent right now is about, when it is its e-mail to the
+     * administrator about a new order ("admin_order_notice"): read from the call that is sending it. Any other e-mail
+     * of Easy Digital Downloads, or an Easy Digital Downloads that sends it another way: ''.
+     *
+     * @return string "order|<order>", as describe() names the copy to the owner, or ''.
+     */
+    public static function mail_about() {
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Tells which order Easy Digital Downloads' e-mail is about; nothing is printed
+        foreach (debug_backtrace(0, 40) as $frame) {
+            if (!isset($frame['class'], $frame['function']) || 'EDD\\Emails\\Triggers' !== $frame['class'] || 'send_admin_notice' !== $frame['function']) {
+                continue;
+            }
+
+            $order = isset($frame['args'][0]) && is_object($frame['args'][0]) && isset($frame['args'][0]->id) && is_numeric($frame['args'][0]->id) ? (int) $frame['args'][0]->id : 0;
+
+            return $order > 0 ? 'order|' . $order : '';
+        }
+
+        return '';
     }
 
     /**

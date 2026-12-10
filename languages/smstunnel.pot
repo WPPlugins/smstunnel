@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.27\n"
+"Project-Id-Version: SMSTunnel 1.0.28\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smstunnel\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T22:26:12+00:00\n"
+"POT-Creation-Date: 2026-12-09T22:56:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
@@ -60,10 +60,10 @@ msgstr ""
 #: includes/class-smstunnel-rest-api.php:162
 #: includes/integrations/bookings/class-smstunnel-bookings.php:807
 #: includes/integrations/class-smstunnel-integrations.php:702
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1346
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1574
 #: includes/integrations/form-texts/class-smstunnel-form-texts.php:587
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:158
-#: includes/integrations/more-texts/class-smstunnel-more-texts.php:861
+#: includes/integrations/more-texts/class-smstunnel-more-texts.php:937
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:116
 msgid "Unknown error"
 msgstr ""
@@ -809,8 +809,8 @@ msgstr ""
 
 #: includes/integrations/bookings/class-smstunnel-bookings.php:795
 #: includes/integrations/class-smstunnel-integrations.php:759
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1329
-#: includes/integrations/more-texts/class-smstunnel-more-texts.php:849
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1557
+#: includes/integrations/more-texts/class-smstunnel-more-texts.php:925
 msgid "This site is not linked to your phone yet, so no text can be sent."
 msgstr ""
 
@@ -862,7 +862,7 @@ msgid "Not sent to %1$s: %2$s"
 msgstr ""
 
 #: includes/integrations/class-smstunnel-integrations.php:735
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1332
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1560
 msgid "No valid phone number, nothing was sent."
 msgstr ""
 
@@ -1164,7 +1164,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:549
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:744
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:776
 msgid "(no subject)"
 msgstr ""
 
@@ -1212,43 +1212,43 @@ msgstr ""
 msgid "That e-mail is no longer in the list."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:489
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:502
 msgid "WordPress: a comment is waiting for approval"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:490
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:503
 msgid "WordPress: a new comment"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:491
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:504
 msgid "WordPress: a new user"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:492
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:505
 msgid "WordPress: a user changed their password"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:493
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:506
 msgid "WordPress: a new password was asked for"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:494
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:507
 msgid "WordPress: the site has a technical issue"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:495
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:508
 msgid "WordPress: an update of WordPress"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:496
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:509
 msgid "WordPress: updates of plugins and themes"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:497
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:510
 msgid "WordPress: a privacy request was confirmed"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1335
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1563
 #: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:271
 #: includes/integrations/form-texts/class-smstunnel-form-texts.php:489
 #: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:92
@@ -2798,7 +2798,7 @@ msgid "That plugin is not active."
 msgstr ""
 
 #. translators: start of a text about a test donation
-#: includes/integrations/more-texts/class-smstunnel-more-texts.php:935
+#: includes/integrations/more-texts/class-smstunnel-more-texts.php:1011
 msgid "Test:"
 msgstr ""
 

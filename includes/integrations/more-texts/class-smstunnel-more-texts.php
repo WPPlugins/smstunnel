@@ -148,6 +148,14 @@ final class SMSTunnel_More_Texts {
     private static $owner_texted = array();
 
     /**
+     * The copies to the owner that SMSTunnel accepted in this request, by number and words: the enrollment or the
+     * order ("host|pair") each was about, or '' when it has none.
+     *
+     * @var array<string, string>
+     */
+    private static $copy_words = array();
+
+    /**
      * Called on plugins_loaded, only when one of the hosts is active.
      */
     public static function init() {
@@ -422,6 +430,37 @@ final class SMSTunnel_More_Texts {
     }
 
     /**
+     * The enrollment or the order that the e-mail being sent right now is about, when the plugin in this folder is
+     * sending the administrator its e-mail about one: the same words the copy to the owner about it was noted with
+     * (see process_event()). Asked by the e-mail texts module while WordPress sends an e-mail.
+     *
+     * @param string $plugin Folder of the plugin that is sending an e-mail.
+     * @return string '' for any other e-mail.
+     */
+    public static function mail_about($plugin) {
+        foreach (self::PLUGIN_FOLDERS as $host => $folders) {
+            if (!in_array($plugin, $folders, true)) {
+                continue;
+            }
+
+            $adapter = self::adapter($host);
+            if (null === $adapter || !is_callable(array($adapter, 'mail_about'))) {
+                return '';
+            }
+
+            try {
+                $about = call_user_func(array($adapter, 'mail_about'));
+            } catch (\Throwable $e) {
+                $about = '';
+            }
+
+            return is_string($about) && '' !== $about ? $host . '|' . $about : '';
+        }
+
+        return '';
+    }
+
+    /**
      * The adapter class of an active host with a text on.
      *
      * @param string $host Host key.
@@ -670,6 +709,24 @@ final class SMSTunnel_More_Texts {
             $result['owner'] = $sent['result'];
             $result['sent']  = $sent['sent'];
             $result['error'] = !empty($result['error']) ? $result['error'] : $sent['error'];
+
+            // The host e-mails the administrator about this enrollment or order from another request: the e-mail texts
+            // module is told that every number of the copy was handed this copy and accepted it, so it doesn't text
+            // that e-mail as well. Anything less (a number that refused it, a limit, the same words that already went
+            // out in this request for another enrollment or order) and it is told the opposite: nothing stands for
+            // the e-mails about it, and they are texted.
+            if (isset($event['pair']) && is_string($event['pair']) && '' !== $event['pair'] && class_exists('SMSTunnel_Email_Texts', false) && SMSTunnel_Email_Texts::is_on()) {
+                if ('sent' === $sent['result'] && !empty($sent['numbers'])) {
+                    SMSTunnel_Email_Texts::copied($host . '|' . $event['pair'], $sent['numbers']);
+                } else {
+                    SMSTunnel_Email_Texts::no_copy($host . '|' . $event['pair']);
+                }
+
+                // One text stood for two enrollments or orders: it stands for the e-mail of neither.
+                foreach ($sent['shared'] as $other) {
+                    SMSTunnel_Email_Texts::no_copy($other);
+                }
+            }
         }
 
         if (isset($result['customer']) || isset($result['owner'])) {
@@ -745,14 +802,18 @@ final class SMSTunnel_More_Texts {
      * @param callable $limits   Whether the limits of the visitors allow this event.
      * @param string   $texted   Number that already got a text about this event.
      * @param string   $text     Text key: "owner", or "refund" for Easy Digital Downloads.
-     * @return array{result: string, error: string, sent: int}
+     * @return array{result: string, error: string, sent: int, numbers: string[], shared: string[]} "numbers": the
+     *         numbers of the copy, when this very copy was handed to SMSTunnel for each of them and accepted. "shared":
+     *         the enrollments or orders ("pair") whose copy, with the same words, stood for this one in this request.
      */
     private static function text_owner($host, $row, $event, $settings, $limits, $texted, $text = 'owner') {
-        $done = static function ($result, $error = '', $sent = 0) {
+        $done = static function ($result, $error = '', $sent = 0, $numbers = array(), $shared = array()) {
             return array(
-                'result' => $result,
-                'error'  => $error,
-                'sent'   => $sent,
+                'result'  => $result,
+                'error'   => $error,
+                'sent'    => $sent,
+                'numbers' => $numbers,
+                'shared'  => $shared,
             );
         };
 
@@ -782,10 +843,13 @@ final class SMSTunnel_More_Texts {
 
         self::helpers();
 
-        $sent    = 0;
-        $failed  = 0;
-        $limited = 0;
-        $error   = '';
+        $sent     = 0;
+        $failed   = 0;
+        $limited  = 0;
+        $error    = '';
+        $accepted = 0;
+        $shared   = array();
+        $pair     = isset($event['pair']) && is_string($event['pair']) && '' !== $event['pair'] ? $host . '|' . $event['pair'] : '';
 
         foreach ($numbers as $number) {
             if (!SMSTunnel_Forums::take_slot('more_owner_' . $host, self::OWNER_DAY, DAY_IN_SECONDS)) {
@@ -794,25 +858,37 @@ final class SMSTunnel_More_Texts {
             }
 
             $answer = self::send($number, $message, $host . '-' . $text, $event['about'] . '|' . $text);
+            $words  = md5($number . '|' . $message);
 
             if (null === $answer || '' === $answer) {
                 $sent++;
                 self::$owner_texted[$host][] = $number;
+
+                if ('' === $answer) {
+                    // This copy itself was handed to SMSTunnel and accepted.
+                    $accepted++;
+                    self::$copy_words[$words] = $pair;
+                } elseif (isset(self::$copy_words[$words]) && '' !== self::$copy_words[$words] && self::$copy_words[$words] !== $pair) {
+                    // The same words already went to this number in this request, for another enrollment or order.
+                    $shared[] = self::$copy_words[$words];
+                }
             } else {
                 $failed++;
                 $error = '' !== $error ? $error : $answer;
             }
         }
 
+        $shared = array_values(array_unique($shared));
+
         if (0 === $failed && 0 === $limited) {
-            return $done('sent', '', $sent);
+            return $done('sent', '', $sent, count($numbers) === $accepted ? $numbers : array(), $shared);
         }
 
         if (0 === $sent) {
-            return $done($failed > 0 ? 'failed' : 'limit', $error);
+            return $done($failed > 0 ? 'failed' : 'limit', $error, 0, array(), $shared);
         }
 
-        return $done('partly', $error, $sent);
+        return $done('partly', $error, $sent, array(), $shared);
     }
 
     /**
