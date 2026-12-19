@@ -54,6 +54,16 @@ final class SMSTunnel_Email_Texts {
     const HOOK_SEND = 'smstunnel_email_texts_send';
 
     /**
+     * WP-Cron hook that notes the e-mails of a request whose end found the list busy (see record()).
+     */
+    const HOOK_RECORD = 'smstunnel_email_texts_record';
+
+    /**
+     * How many times WP-Cron tries to note such e-mails before they are given up.
+     */
+    const RECORD_TRIES = 5;
+
+    /**
      * Oldest WordPress with the wp_mail_succeeded action.
      */
     const NEEDS_WP = '5.9';
@@ -102,6 +112,10 @@ final class SMSTunnel_Email_Texts {
      *
      * - SMSTunnel Notifications for Ultimate Member: a new member, or one who waits for review; Ultimate Member
      *   e-mails the administrator about both.
+     * - SMSTunnel Member SMS Alerts (for WP-Members): the same two; WP-Members e-mails the administrator about a
+     *   registration when its "Notify admin" is on.
+     * - SMSTunnel Notifications for Profile Builder: a new member; Profile Builder e-mails the administrator about
+     *   a registration.
      *
      * Not here: SMSTunnel Notifications for Tutor LMS. Tutor LMS (free) e-mails about an order when it is placed and
      * the add-on texts about the enrollment when it is paid: two requests, so there is nothing to pair.
@@ -110,6 +124,14 @@ final class SMSTunnel_Email_Texts {
         'ultimate-member' => array(
             'class'   => 'SMSTunnel_Notifications_For_Ultimate_Member',
             'sources' => array('ultimate-member-new_member', 'ultimate-member-review'),
+        ),
+        'wp-members'      => array(
+            'class'   => 'SMSTunnel_Member_SMS_Alerts',
+            'sources' => array('wp-members-new_member', 'wp-members-review'),
+        ),
+        'profile-builder' => array(
+            'class'   => 'SMSTunnel_Profile_Builder_Notifications',
+            'sources' => array('profile-builder-new_member'),
         ),
     );
 
@@ -191,6 +213,7 @@ final class SMSTunnel_Email_Texts {
 
         add_action('wp_mail_succeeded', array(__CLASS__, 'caught'), 10, 1);
         add_action(self::HOOK_SEND, array(__CLASS__, 'send_waiting'));
+        add_action(self::HOOK_RECORD, array(__CLASS__, 'record_waiting'), 10, 2);
 
         // Only on a site with one of the add-ons of ADDONS: note the texts it sends to the owner.
         if (array() !== self::addons()) {
@@ -371,6 +394,7 @@ final class SMSTunnel_Email_Texts {
         delete_option(self::SWITCH_OPTION);
         delete_option(self::LOG_OPTION);
         wp_unschedule_hook(self::HOOK_SEND);
+        wp_unschedule_hook(self::HOOK_RECORD);
     }
 
     /**
@@ -1096,14 +1120,14 @@ final class SMSTunnel_Email_Texts {
      * Note the e-mails of a request in the list of recent ones, and queue a text for those that may get one.
      *
      * @param array[] $caught E-mails of read().
+     * @param int     $tries  How many times WP-Cron already tried to note them.
      * @return bool Whether a text is waiting.
      */
-    private static function record($caught) {
+    private static function record($caught, $tries = 0) {
         self::helpers();
 
         $settings = self::settings();
-
-        return (bool) SMSTunnel_Forums::with_lock('email_texts', static function () use ($caught, $settings) {
+        $note     = static function () use ($caught, $settings) {
             $now    = time();
             $log    = self::log(true);
             $queued = false;
@@ -1115,7 +1139,77 @@ final class SMSTunnel_Email_Texts {
             self::save_log($log, $now);
 
             return $queued;
-        }, false);
+        };
+
+        // null: the list was busy with other requests for 2 seconds. The e-mails are not dropped: they are handed to
+        // WP-Cron, which notes them in a request of its own.
+        $queued = SMSTunnel_Forums::with_lock('email_texts', $note, null);
+
+        if (null === $queued) {
+            self::record_later($caught, $tries);
+
+            return false;
+        }
+
+        return (bool) $queued;
+    }
+
+    /**
+     * Hand the e-mails of a request to WP-Cron, when the list stayed busy: only those that match a rule (the others
+     * would only be shown on the screen), and only RECORD_TRIES times.
+     *
+     * @param array[] $caught E-mails of read().
+     * @param int     $tries  How many times WP-Cron already tried.
+     */
+    private static function record_later($caught, $tries) {
+        $waiting = array();
+
+        foreach ((array) $caught as $mail) {
+            if (is_array($mail) && isset($mail['rule']) && (int) $mail['rule'] >= 0) {
+                $waiting[] = $mail;
+            }
+        }
+
+        if (empty($waiting) || (int) $tries >= self::RECORD_TRIES) {
+            return;
+        }
+
+        wp_schedule_single_event(time() + ((int) $tries > 0 ? MINUTE_IN_SECONDS : 0), self::HOOK_RECORD, array(array_slice($waiting, 0, 20), (int) $tries + 1));
+
+        if (0 === (int) $tries && !wp_doing_cron() && !(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) && !(defined('ALTERNATE_WP_CRON') && ALTERNATE_WP_CRON) && function_exists('spawn_cron')) {
+            spawn_cron();
+        }
+    }
+
+    /**
+     * WP-Cron: note the e-mails that record_later() kept, and send their texts. What Form texts, Booking texts, More
+     * texts or an add-on sent in the request of those e-mails is not known here any more, so each e-mail that matches
+     * a rule gets its text, within the limits.
+     *
+     * @param mixed $caught E-mails of read().
+     * @param mixed $tries  How many times WP-Cron tried, this one included.
+     */
+    public static function record_waiting($caught = array(), $tries = 1) {
+        try {
+            $mails = array();
+
+            foreach (is_array($caught) ? $caught : array() as $mail) {
+                if (!is_array($mail) || !isset($mail['subject'], $mail['key'], $mail['to'], $mail['by'], $mail['rule'], $mail['text'])
+                    || !is_string($mail['subject']) || !is_string($mail['key']) || !is_string($mail['to']) || !is_string($mail['by']) || !is_string($mail['text'])) {
+                    continue;
+                }
+
+                $mail['rule']  = (int) $mail['rule'];
+                $mail['about'] = isset($mail['about']) && is_string($mail['about']) ? $mail['about'] : '';
+                $mails[]       = $mail;
+            }
+
+            if (!empty($mails) && self::record($mails, max(1, (int) $tries))) {
+                self::send_waiting();
+            }
+        } catch (\Throwable $e) {
+            unset($e);
+        }
     }
 
     /**
@@ -1153,8 +1247,9 @@ final class SMSTunnel_Email_Texts {
             // More texts already sent each of these numbers its copy about this enrollment or order, in the request
             // where it happened; the host sent this e-mail about it later, from a request of its own.
             $status = 'more';
-        } elseif ($mail['rule'] >= 0 && self::more_texted($mail['by'], $settings)) {
-            // More texts already sent each of these numbers its copy about this donation, ticket or job listing.
+        } elseif ($mail['rule'] >= 0 && self::more_texted($mail['by'], $settings, isset($mail['about']) ? (string) $mail['about'] : '')) {
+            // More texts already sent each of these numbers its copy about this donation, ticket or job listing; for
+            // an e-mail that names its order or enrollment, its copy about that very one.
             $status = 'more';
         } elseif ($mail['rule'] >= 0 && self::addon_texted($mail['by'], $settings)) {
             // One of SMSTunnel's add-on plugins already texted each of these numbers about this, in this request.
@@ -1441,15 +1536,18 @@ final class SMSTunnel_Email_Texts {
      *
      * @param string $by       Who sent the e-mail.
      * @param array  $settings Settings.
+     * @param string $about    The enrollment or the order the e-mail is about, or ''. With one, only a copy about
+     *                         that very enrollment or order counts: a copy about another one of the same request
+     *                         says nothing about this e-mail.
      * @return bool
      */
-    private static function more_texted($by, $settings) {
+    private static function more_texted($by, $settings, $about = '') {
         if (0 !== strpos($by, 'plugin:') || !class_exists('SMSTunnel_More_Texts', false)) {
             return false;
         }
 
         $numbers = self::numbers($settings['numbers']);
-        $texted  = SMSTunnel_More_Texts::texted_owner(substr($by, 7));
+        $texted  = '' !== $about ? SMSTunnel_More_Texts::texted_owner_about($about) : SMSTunnel_More_Texts::texted_owner(substr($by, 7));
 
         return !empty($texted) && !empty($numbers['valid']) && array() === array_diff($numbers['valid'], $texted);
     }

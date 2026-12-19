@@ -2,9 +2,9 @@
 Contributors: narcisbodea, nicunarcisbodea
 Tags: sms, android, notifications, otp, two-factor authentication
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.28
+Stable tag: 1.0.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -190,7 +190,7 @@ Needs LearnPress 4.2.7, Easy Digital Downloads 3.3.8 or User Registration 4.0, o
 
 = I use an SMSTunnel add-on and E-mail texts. Do I get two texts about the same thing? =
 
-Not when the add-on already texted you. When the [add-on for Ultimate Member](https://wordpress.org/plugins/smstunnel-notifications-for-ultimate-member/) texted each of your E-mail texts numbers about a new member, or one who waits for your review, the e-mail that Ultimate Member sends you at the same moment is not texted again; the E-mail texts screen lists it as "an SMSTunnel add-on already texted you about this". If the add-on's text was not sent, or one of your E-mail texts numbers did not get it, the e-mail is texted as before. The e-mails themselves are never changed. SMSTunnel is not affiliated with, endorsed by, or sponsored by Ultimate Member. That name is a trademark of its owner.
+Not when the add-on already texted you. When the [add-on for Ultimate Member](https://wordpress.org/plugins/smstunnel-notifications-for-ultimate-member/) or, from 1.0.29, [SMSTunnel Member SMS Alerts](https://wordpress.org/plugins/smstunnel-member-sms-alerts/) (for WP-Members) texted each of your E-mail texts numbers about a new member, or one who waits for your review, the e-mail that Ultimate Member or WP-Members sends you at the same moment is not texted again; the E-mail texts screen lists it as "an SMSTunnel add-on already texted you about this". If the add-on's text was not sent, or one of your E-mail texts numbers did not get it, the e-mail is texted as before. The e-mails themselves are never changed. SMSTunnel is not affiliated with, endorsed by, or sponsored by Ultimate Member or WP-Members. These names are trademarks of their owners.
 
 = How does the code for the Two Factor plugin work? =
 
@@ -263,6 +263,13 @@ This plugin connects to external services to provide certain functionality. Belo
 7. Uncanny Automator: the "Send a text to a number with SMSTunnel" action, with Automator's tokens in the message
 
 == Changelog ==
+
+= 1.0.29 =
+* Security: Fluent Forms and Forminator, texts to a number typed by the visitor (such as the SMS (2) Autoresponder). A web address typed into the form reaches that number as plain words, not as a link ("example.com" reads "example. com"); an e-mail address in a field of its own stays as typed, and so do amounts, dates and times. What you wrote in the message, and the links of your own site, stay as they are; with Forminator's {all_fields}, a link from an HTML field of the form is plain words too. A number typed by the visitor into a form field gets at most 5 such texts in 24 hours. Numbers typed in the settings and the numbers of your own options in the form (a select of departments) work as before and are not limited, and the texts to them are not changed.
+* Security: Forminator: a placeholder typed into a field (such as {site_url} or {email-1}) is no longer filled in.
+* Fixed: Three rare ways to miss a text with E-mail texts on next to More texts or Booking texts. A copy about one order no longer stands for the e-mail about another order of the same request. A copy that was refused is no longer counted as sent when the same words follow in the same request. And when many requests end at the same moment, an e-mail that matches a rule is kept for WP-Cron instead of being dropped.
+* Fixed: With E-mail texts on next to the add-on SMSTunnel Member SMS Alerts (for WP-Members), you got two texts about one new member. Now WP-Members' e-mail is not texted again when the add-on already texted each of your E-mail texts numbers about it, as with the add-on for Ultimate Member.
+* Tested with WordPress 7.2.
 
 = 1.0.28 =
 * Fixed: With a More texts copy and E-mail texts both on, you got two texts about one Easy Digital Downloads order or one LearnPress enrollment, because these plugins send their e-mail to you later, from another request. Now that e-mail is not texted again when the copy about the same order or enrollment reached each of your E-mail texts numbers in the 15 minutes before; the E-mail texts screen lists it as "More texts already texted you about this". For LearnPress, whose e-mail often comes first, its text is dropped if it is still waiting when the copy goes out; if it already went out, you get both, as before. When a copy was not accepted by one of your numbers, the e-mail is texted as before. No text is held back or delayed for this, and every other e-mail is texted as before.
@@ -417,6 +424,9 @@ This plugin connects to external services to provide certain functionality. Belo
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.29 =
+Security: in Fluent Forms and Forminator, a text to a number typed by a visitor no longer carries a clickable link typed in the form, and such a number gets at most 5 texts in 24 hours. Your own numbers work as before.
 
 = 1.0.28 =
 Fixed: with a More texts copy and E-mail texts both on, an Easy Digital Downloads order or a LearnPress enrollment is no longer texted to you twice when the copy already reached your numbers. For LearnPress, when its e-mail was texted before the copy went out, you still get both.

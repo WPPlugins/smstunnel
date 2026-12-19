@@ -251,18 +251,25 @@ abstract class SMSTunnel_Fluent_Forms_Feed extends IntegrationManagerController 
         $values   = isset($feed['processedValues']) && is_array($feed['processedValues']) ? $feed['processedValues'] : array();
         $template = isset($feed['settings']['recipients']) ? (string) $feed['settings']['recipients'] : '';
         $parser   = '\FluentForm\App\Services\FormBuilder\ShortCodeParser';
+        $can_fill = is_object($entry) && !empty($entry->id) && is_callable(array($parser, 'parse'));
+        $fill     = static function ($item) use ($parser, $entry, $form_data, $form) {
+            return call_user_func(array($parser, 'parse'), $item, $entry->id, $form_data, $form);
+        };
 
-        if ('' !== $template && is_object($entry) && !empty($entry->id) && is_callable(array($parser, 'parse'))) {
+        if ('' !== $template && $can_fill) {
             // Each entry of the setting gives one number, even if a form field holds several.
             $parsed = SMSTunnel_Integrations::resolve_recipients(
                 $template,
-                static function ($item) use ($parser, $entry, $form_data, $form) {
-                    return call_user_func(array($parser, 'parse'), $item, $entry->id, $form_data, $form);
-                },
-                $this->multiple
+                $fill,
+                $this->multiple,
+                function ($item) use ($form, $form_data) {
+                    return $this->is_own_choice($item, $form, $form_data);
+                }
             );
         } else {
             $parsed = SMSTunnel_Integrations::parse_recipients(isset($values['recipients']) ? $values['recipients'] : '', $this->multiple);
+            // Where each number came from can't be told here: with a smartcode in the setting, from a form field.
+            $parsed['typed'] = ('' === $template || false !== strpos($template, '{')) ? $parsed['valid'] : array();
         }
 
         $message = SMSTunnel_Integrations::prepare_message(isset($values['message']) ? $values['message'] : '');
@@ -273,10 +280,174 @@ abstract class SMSTunnel_Fluent_Forms_Feed extends IntegrationManagerController 
             return;
         }
 
-        $report = SMSTunnel_Integrations::send($parsed['valid'], $message, $this->source);
+        // One smartcode of the message, filled in the way Fluent Forms filled in the whole message for this feed.
+        $fill_one = static function ($item) use ($parser, $entry, $form_data, $form, $feed) {
+            $filled = call_user_func(array($parser, 'parse'), array('message' => $item), $entry->id, $form_data, $form, false, isset($feed['meta_key']) ? $feed['meta_key'] : false);
+
+            return is_array($filled) && isset($filled['message']) ? $filled['message'] : '';
+        };
+
+        $visitor_message = empty($parsed['typed'])
+            ? $message
+            : $this->visitor_message($feed, isset($values['message']) ? $values['message'] : '', $message, $can_fill ? $fill_one : null);
+
+        $report = SMSTunnel_Visitor_Texts::send($parsed['valid'], $parsed['typed'], $message, $visitor_message, $this->source);
         $status = (!empty($report['sent']) && empty($report['failed'])) ? 'success' : 'failed';
 
         $this->log_result($feed, $status, SMSTunnel_Integrations::summarize($report, $parsed['rejected']));
+    }
+
+    /**
+     * Whether an entry of the recipient setting is one smartcode of a field with choices (a select, radio buttons,
+     * checkboxes) and what was submitted for it is made only of the choices written for that field in the form: then
+     * its numbers are the owner's own.
+     *
+     * @param string $item      Entry of the setting, e.g. "{inputs.department}".
+     * @param object $form      Form.
+     * @param array  $form_data Submitted data.
+     * @return bool
+     */
+    private function is_own_choice($item, $form, $form_data) {
+        $fields = '\FluentForm\App\Modules\Form\FormFieldsParser';
+
+        if (1 !== preg_match('/^\{inputs\.([^{}.\s]+)\}$/', trim((string) $item), $matches) || !is_array($form_data) || !isset($form_data[$matches[1]])) {
+            return false;
+        }
+
+        try {
+            $inputs = call_user_func(array($fields, 'getShortCodeInputs'), $form, array('admin_label', 'attributes', 'options', 'raw'));
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        $raw = is_array($inputs) && isset($inputs[$matches[1]]['raw']) && is_array($inputs[$matches[1]]['raw']) ? $inputs[$matches[1]]['raw'] : array();
+        if (!isset($raw['element']) || !in_array($raw['element'], array('input_checkbox', 'select', 'input_radio'), true)) {
+            return false;
+        }
+
+        $own     = array();
+        $options = isset($raw['settings']['advanced_options']) && is_array($raw['settings']['advanced_options']) ? $raw['settings']['advanced_options'] : array();
+        array_walk_recursive($options, static function ($value, $key) use (&$own) {
+            if ('value' === $key && is_scalar($value) && '' !== trim((string) $value)) {
+                $own[] = sanitize_text_field((string) $value);
+            }
+        });
+
+        $selected = is_array($form_data[$matches[1]]) ? $form_data[$matches[1]] : array($form_data[$matches[1]]);
+        if (empty($own) || empty($selected)) {
+            return false;
+        }
+
+        foreach ($selected as $value) {
+            if (!is_string($value) || '' === trim($value) || !in_array($value, $own, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The text for a number typed by a visitor: the same words, with the web addresses a visitor typed in the form as
+     * plain words. What the owner wrote in the message, and the addresses of this site, stay as they are.
+     *
+     * @param array         $feed      Feed.
+     * @param mixed         $processed Message as Fluent Forms filled it in.
+     * @param string        $message   The text for the owner's numbers.
+     * @param callable|null $fill      Fills in one smartcode of the message, or null when that can't be done here.
+     * @return string
+     */
+    private function visitor_message($feed, $processed, $message, $fill) {
+        $raw = isset($feed['settings']['message']) && is_string($feed['settings']['message']) ? $feed['settings']['message'] : null;
+
+        if (null === $raw || null === $fill || !is_string($processed)) {
+            return SMSTunnel_Visitor_Texts::message_whole($message);
+        }
+
+        // The same pattern Fluent Forms reads its smartcodes with.
+        $parts  = preg_split('/(\{+.*?\})/', $raw, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts  = is_array($parts) ? $parts : array($raw);
+        $last   = count($parts) - 1;
+        $pieces = array();
+        $at     = 0;
+
+        // The message as Fluent Forms filled it in is read piece by piece, next to the message of the settings.
+        foreach ($parts as $index => $part) {
+            if (0 === $index % 2) {
+                if (substr($processed, $at, strlen($part)) !== $part) {
+                    // Something else on the site fills in the message another way: the pieces can't be told apart.
+                    return SMSTunnel_Visitor_Texts::message_whole($message);
+                }
+
+                $pieces[] = array($part, false);
+                $at      += strlen($part);
+                continue;
+            }
+
+            $value = call_user_func($fill, $part);
+            $value = is_scalar($value) ? (string) $value : '';
+            $next  = $index < $last ? $parts[$index + 1] : '';
+
+            if (substr($processed, $at, strlen($value)) === $value && substr($processed, $at + strlen($value), strlen($next)) === $next) {
+                $pieces[] = array($value, self::is_typed(trim($part, '{}'), $value, $part));
+                $at      += strlen($value);
+                continue;
+            }
+
+            // Filled in with other words when the form was sent (the time, the visitor's address, a part of the page
+            // address): what stands there up to the next words of the settings, read as typed by the visitor.
+            if ('' !== $next) {
+                $end = strpos($processed, $next, $at);
+            } else {
+                $end = $index >= $last - 1 ? strlen($processed) : false;
+            }
+
+            if (false === $end) {
+                return SMSTunnel_Visitor_Texts::message_whole($message);
+            }
+
+            $pieces[] = array(substr($processed, $at, $end - $at), true);
+            $at       = $end;
+        }
+
+        if (strlen($processed) !== $at) {
+            return SMSTunnel_Visitor_Texts::message_whole($message);
+        }
+
+        return SMSTunnel_Visitor_Texts::message($pieces);
+    }
+
+    /**
+     * Whether the words a smartcode stands for were chosen by the visitor (an answer, a list of answers, a part of
+     * the page address, a cookie, the account's own details) and not by the owner or by WordPress.
+     *
+     * @param string $code  Smartcode without its braces, e.g. "inputs.message".
+     * @param string $value What it stands for.
+     * @param string $tag   Smartcode as written.
+     * @return bool
+     */
+    private static function is_typed($code, $value, $tag) {
+        // Not filled in: it stays as the owner wrote it.
+        if ($value === $tag) {
+            return false;
+        }
+
+        // In the order Fluent Forms itself reads them.
+        foreach (array('inputs.' => true, 'labels.' => false, 'user.' => true, 'embed_post.' => false, 'wp.' => false, 'submission.' => false, 'cookie.' => true, 'payment.' => false) as $part => $typed) {
+            if (false !== strpos($code, $part)) {
+                return $typed;
+            }
+        }
+
+        if ('ip' === $code || 0 === strpos($code, 'date.') || 0 === strpos($code, 'browser.') || 0 === strpos($code, 'random_string') || 0 === strpos($code, 'pdf.')) {
+            return false;
+        }
+
+        if ('http_referer' === $code) {
+            return !SMSTunnel_Visitor_Texts::is_own_url($value);
+        }
+
+        return true;
     }
 
     /**

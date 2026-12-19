@@ -50,6 +50,11 @@ final class SMSTunnel_Integrations {
     public static function load() {
         $dir = SMSTUNNEL_PLUGIN_DIR . 'includes/integrations/';
 
+        // Fluent Forms and Forminator: what the texts to a number typed by a visitor have in common.
+        if (self::is_fluent_forms_active() || self::is_forminator_active()) {
+            require_once $dir . 'class-smstunnel-visitor-texts.php';
+        }
+
         if (self::is_fluent_forms_active()) {
             require_once $dir . 'fluent-forms/class-smstunnel-fluent-forms.php';
             SMSTunnel_Fluent_Forms::init();
@@ -516,13 +521,19 @@ final class SMSTunnel_Integrations {
      * @param string   $template Recipient setting, e.g. "+40712345678, {phone-1}".
      * @param callable $replace  Replaces the form plugin's placeholders in one entry.
      * @param bool     $multiple False to use only the first entry (autoresponder).
-     * @return array{valid: string[], rejected: string[]}
+     * @param callable $is_own   Optional. Whether the answer put into an entry with a placeholder is made only of the
+     *                           owner's own choices in the form (a select of departments).
+     * @return array{valid: string[], rejected: string[], typed: string[]} "typed": the valid numbers that came from
+     *         a form field and from nowhere else (not typed in the setting, not one of the owner's own choices).
      */
-    public static function resolve_recipients($template, $replace, $multiple = true) {
+    public static function resolve_recipients($template, $replace, $multiple = true, $is_own = null) {
         $result = array(
             'valid'    => array(),
             'rejected' => array(),
+            'typed'    => array(),
         );
+        $own    = array();
+        $typed  = array();
 
         $entries = preg_split('/[,;\r\n]+/', (string) $template);
         $entries = array_values(array_filter(array_map('trim', (array) $entries), 'strlen'));
@@ -532,17 +543,26 @@ final class SMSTunnel_Integrations {
         }
 
         foreach ($entries as $entry) {
-            $value  = (false !== strpos($entry, '{')) ? (string) call_user_func($replace, $entry) : $entry;
+            $filled = false !== strpos($entry, '{');
+            $value  = $filled ? (string) call_user_func($replace, $entry) : $entry;
             $parsed = self::parse_recipients($value, false);
 
             if (!empty($parsed['valid'])) {
                 if (!in_array($parsed['valid'][0], $result['valid'], true)) {
                     $result['valid'][] = $parsed['valid'][0];
                 }
+                if ($filled && !(is_callable($is_own) && call_user_func($is_own, $entry))) {
+                    $typed[] = $parsed['valid'][0];
+                } else {
+                    $own[] = $parsed['valid'][0];
+                }
             } elseif (!empty($parsed['rejected'])) {
                 $result['rejected'][] = $parsed['rejected'][0];
             }
         }
+
+        // A number that is also typed in the setting, or also one of the owner's own choices, is the owner's.
+        $result['typed'] = array_values(array_unique(array_diff($typed, $own)));
 
         return $result;
     }

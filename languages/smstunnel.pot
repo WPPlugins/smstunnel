@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SMSTunnel 1.0.28\n"
+"Project-Id-Version: SMSTunnel 1.0.29\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smstunnel\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T22:56:48+00:00\n"
+"POT-Creation-Date: 2026-12-19T20:38:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smstunnel\n"
@@ -58,12 +58,12 @@ msgstr ""
 #: includes/class-smstunnel-api.php:458
 #: includes/class-smstunnel-quick-setup.php:578
 #: includes/class-smstunnel-rest-api.php:162
-#: includes/integrations/bookings/class-smstunnel-bookings.php:807
-#: includes/integrations/class-smstunnel-integrations.php:702
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1574
+#: includes/integrations/bookings/class-smstunnel-bookings.php:812
+#: includes/integrations/class-smstunnel-integrations.php:722
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1672
 #: includes/integrations/form-texts/class-smstunnel-form-texts.php:587
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:158
-#: includes/integrations/more-texts/class-smstunnel-more-texts.php:937
+#: includes/integrations/more-texts/class-smstunnel-more-texts.php:963
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:116
 msgid "Unknown error"
 msgstr ""
@@ -807,71 +807,75 @@ msgstr ""
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:795
-#: includes/integrations/class-smstunnel-integrations.php:759
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1557
-#: includes/integrations/more-texts/class-smstunnel-more-texts.php:925
+#: includes/integrations/bookings/class-smstunnel-bookings.php:798
+#: includes/integrations/class-smstunnel-integrations.php:779
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1655
+#: includes/integrations/more-texts/class-smstunnel-more-texts.php:949
 msgid "This site is not linked to your phone yet, so no text can be sent."
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:929
+#: includes/integrations/bookings/class-smstunnel-bookings.php:936
 msgid "New booking"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:930
+#: includes/integrations/bookings/class-smstunnel-bookings.php:937
 msgid "New booking, not confirmed yet"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:931
+#: includes/integrations/bookings/class-smstunnel-bookings.php:938
 msgid "Booking cancelled"
 msgstr ""
 
-#: includes/integrations/bookings/class-smstunnel-bookings.php:932
+#: includes/integrations/bookings/class-smstunnel-bookings.php:939
 msgid "Booking moved"
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:594
+#: includes/integrations/class-smstunnel-integrations.php:614
 msgid "No phone number, nothing was sent."
 msgstr ""
 
 #. translators: %s: what was given instead of one phone number
-#: includes/integrations/class-smstunnel-integrations.php:602
+#: includes/integrations/class-smstunnel-integrations.php:622
 #, php-format
 msgid "One text goes to one number. Nothing was sent to: %s"
 msgstr ""
 
 #. translators: %s: comma-separated values that are not valid phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:620
-#: includes/integrations/class-smstunnel-integrations.php:731
+#: includes/integrations/class-smstunnel-integrations.php:640
+#: includes/integrations/class-smstunnel-integrations.php:751
 #, php-format
 msgid "Skipped (not a valid international number, or a premium-rate number): %s"
 msgstr ""
 
 #. translators: %s: comma-separated phone numbers
-#: includes/integrations/class-smstunnel-integrations.php:721
+#: includes/integrations/class-smstunnel-integrations.php:741
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:163
 #, php-format
 msgid "Text sent to %s."
 msgstr ""
 
 #. translators: 1: phone number, 2: error message
-#: includes/integrations/class-smstunnel-integrations.php:726
+#: includes/integrations/class-smstunnel-integrations.php:746
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:114
 #, php-format
 msgid "Not sent to %1$s: %2$s"
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:735
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1560
+#: includes/integrations/class-smstunnel-integrations.php:755
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1658
 msgid "No valid phone number, nothing was sent."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:748
+#: includes/integrations/class-smstunnel-integrations.php:768
 msgid "The texts go out from your own Android phone and number, through the SMSTunnel app."
 msgstr ""
 
-#: includes/integrations/class-smstunnel-integrations.php:760
+#: includes/integrations/class-smstunnel-integrations.php:780
 msgid "Open SMSTunnel > Quick Setup"
+msgstr ""
+
+#: includes/integrations/class-smstunnel-visitor-texts.php:299
+msgid "This number already got as many texts from the forms of this site as one number may get in 24 hours."
 msgstr ""
 
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:72
@@ -1164,7 +1168,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/integrations/email-texts/class-smstunnel-email-texts-admin.php:549
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:776
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:800
 msgid "(no subject)"
 msgstr ""
 
@@ -1212,46 +1216,46 @@ msgstr ""
 msgid "That e-mail is no longer in the list."
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:502
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:526
 msgid "WordPress: a comment is waiting for approval"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:503
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:527
 msgid "WordPress: a new comment"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:504
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:528
 msgid "WordPress: a new user"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:505
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:529
 msgid "WordPress: a user changed their password"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:506
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:530
 msgid "WordPress: a new password was asked for"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:507
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:531
 msgid "WordPress: the site has a technical issue"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:508
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:532
 msgid "WordPress: an update of WordPress"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:509
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:533
 msgid "WordPress: updates of plugins and themes"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:510
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:534
 msgid "WordPress: a privacy request was confirmed"
 msgstr ""
 
-#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1563
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:271
+#: includes/integrations/email-texts/class-smstunnel-email-texts.php:1661
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:278
 #: includes/integrations/form-texts/class-smstunnel-form-texts.php:489
-#: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:92
+#: includes/integrations/forminator/class-smstunnel-forminator-form-hooks.php:97
 #: includes/integrations/latepoint/class-smstunnel-latepoint.php:148
 #: includes/integrations/uncanny-automator/class-smstunnel-uncanny-automator-send-text.php:104
 msgid "The message is empty, nothing was sent."
@@ -1311,45 +1315,45 @@ msgstr ""
 msgid "Enable this text"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:307
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:478
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:63
 msgid "SMSTunnel SMS"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:316
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:487
 msgid ""
 "New form submission:\n"
 "{all_data}"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:327
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:498
 #: includes/integrations/form-texts/class-smstunnel-form-texts-admin.php:368
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:240
 msgid "Phone number(s)"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:330
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:501
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:245
 msgid "International format with the country code, e.g. +40712345678. Separate several numbers with commas; each number gets its own text."
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:348
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:519
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:67
 msgid "SMSTunnel SMS (2) Autoresponder"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:357
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:528
 #: includes/integrations/forminator/class-smstunnel-forminator-form-settings.php:173
 msgid ""
 "Thank you for contacting us!\n"
 "We have received your message and will get back to you soon."
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:368
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:539
 msgid "Phone number of the person who filled in the form"
 msgstr ""
 
-#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:371
+#: includes/integrations/fluent-forms/class-smstunnel-fluent-forms-feed.php:542
 msgid "Pick the phone field from the smartcodes menu, e.g. {inputs.phone}. The number must include the country code (+40...); numbers without it are skipped."
 msgstr ""
 
@@ -2798,7 +2802,7 @@ msgid "That plugin is not active."
 msgstr ""
 
 #. translators: start of a text about a test donation
-#: includes/integrations/more-texts/class-smstunnel-more-texts.php:1011
+#: includes/integrations/more-texts/class-smstunnel-more-texts.php:1039
 msgid "Test:"
 msgstr ""
 

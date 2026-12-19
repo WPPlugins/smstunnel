@@ -60,6 +60,9 @@ $smstunnel_options_to_delete = array(
     'smstunnel_form_texts_on',
     'smstunnel_form_texts_settings',
     'smstunnel_form_texts_last',
+    // Fluent Forms and Forminator: the texts counted for numbers typed by visitors are transients named
+    // smstunnel_vt_..., deleted with the other transients below. This option held them in an unpublished build.
+    'smstunnel_visitor_texts',
 );
 
 foreach ($smstunnel_options_to_delete as $smstunnel_option) {

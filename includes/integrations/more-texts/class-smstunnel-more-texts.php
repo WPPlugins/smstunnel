@@ -134,9 +134,9 @@ final class SMSTunnel_More_Texts {
     private static $asked = false;
 
     /**
-     * Same words to the same number, already handed over in this request.
+     * Same words to the same number, already handed over in this request: true, or why they were refused.
      *
-     * @var array<string, bool>
+     * @var array<string, bool|string>
      */
     private static $said = array();
 
@@ -154,6 +154,13 @@ final class SMSTunnel_More_Texts {
      * @var array<string, string>
      */
     private static $copy_words = array();
+
+    /**
+     * The owner's numbers that got a copy in this request, by the enrollment or the order ("host|pair") it was about.
+     *
+     * @var array<string, string[]>
+     */
+    private static $owner_about = array();
 
     /**
      * Called on plugins_loaded, only when one of the hosts is active.
@@ -427,6 +434,17 @@ final class SMSTunnel_More_Texts {
         }
 
         return array_values(array_unique($numbers));
+    }
+
+    /**
+     * The owner's numbers that got a copy in this request about this enrollment or order. An e-mail that names its
+     * enrollment or order is held against these, not against every copy of the plugin in the request.
+     *
+     * @param string $about The enrollment or the order, as mail_about() names it.
+     * @return string[]
+     */
+    public static function texted_owner_about($about) {
+        return is_string($about) && isset(self::$owner_about[$about]) ? array_values(array_unique(self::$owner_about[$about])) : array();
     }
 
     /**
@@ -863,6 +881,9 @@ final class SMSTunnel_More_Texts {
             if (null === $answer || '' === $answer) {
                 $sent++;
                 self::$owner_texted[$host][] = $number;
+                if ('' !== $pair) {
+                    self::$owner_about[$pair][] = $number;
+                }
 
                 if ('' === $answer) {
                     // This copy itself was handed to SMSTunnel and accepted.
@@ -912,17 +933,22 @@ final class SMSTunnel_More_Texts {
      * @param string $source  Source saved in SMS History.
      * @param string $about   What this text is about, for the Idempotency-Key.
      * @return string|null '' when it was accepted, the error when it was not, null when the same words already went to
-     *                     this number in this request.
+     *                     this number in this request. When the same words were refused for this number earlier in
+     *                     this request, that error again: they are not handed over a second time, and they are not
+     *                     counted as sent.
      */
     private static function send($phone, $message, $source, $about) {
         $said = md5($phone . '|' . $message);
         if (isset(self::$said[$said])) {
-            return null;
+            // true: accepted, or being handed over right now. A string: why they were refused.
+            return true === self::$said[$said] ? null : self::$said[$said];
         }
         self::$said[$said] = true;
 
         if (!SMSTunnel_Integrations::is_linked() || !function_exists('smstunnel_send_sms')) {
-            return __('This site is not linked to your phone yet, so no text can be sent.', 'smstunnel');
+            self::$said[$said] = __('This site is not linked to your phone yet, so no text can be sent.', 'smstunnel');
+
+            return self::$said[$said];
         }
 
         $result = smstunnel_send_sms($phone, $message, array(
@@ -934,7 +960,9 @@ final class SMSTunnel_More_Texts {
             return '';
         }
 
-        return is_array($result) && !empty($result['error']) && is_string($result['error']) ? $result['error'] : __('Unknown error', 'smstunnel');
+        self::$said[$said] = is_array($result) && !empty($result['error']) && is_string($result['error']) ? $result['error'] : __('Unknown error', 'smstunnel');
+
+        return self::$said[$said];
     }
 
     /**
